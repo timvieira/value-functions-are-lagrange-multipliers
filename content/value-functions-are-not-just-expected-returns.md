@@ -268,6 +268,18 @@ $$
 Policy evaluation is the *backward pass*: it propagates credit from the rewards
 back to the states that lead to them.
 
+The expression in parentheses will keep coming back, so let's name it. For any
+multipliers $\boldsymbol{\lambda}$, the *one-step lookahead* is
+
+$$
+q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+$$
+
+the reward for taking $a$ in $s$, plus the discounted multiplier of where it
+lands. With it, the backward pass reads $\lambda(s) = \sum_a \pi(a \mid s)\,
+q_{\boldsymbol{\lambda}}(s,a)$, and at its solution it is the action value,
+$q_{\mathbf{v}_\pi} = q_\pi$.
+
 Notice that both passes use the same matrix, from opposite sides. The forward
 pass multiplies by $(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$ from the left,
 pushing probability mass forward along transitions, and the backward pass
@@ -316,7 +328,7 @@ gradient is
 
 $$
 \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-= \delta(s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+= \delta(s)\, q_{\boldsymbol{\lambda}}(s,a)
 $$
 
 which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
@@ -541,7 +553,7 @@ $$
 Setting $\partial_{\mu(s,a)} \mathcal{L} = 0$ and solving for the slack gives
 
 $$
-\eta(s,a) = \lambda(s) - \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+\eta(s,a) = \lambda(s) - q_{\boldsymbol{\lambda}}(s,a)
 $$
 
 The requirement that $\eta \ge 0$ turns this into a family of inequalities,
@@ -551,7 +563,7 @@ $$
 \begin{align*}
 \underset{\boldsymbol{\lambda}}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
 \text{s.t.} \quad
-\lambda(s) &\ge r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
+\lambda(s) &\ge q_{\boldsymbol{\lambda}}(s,a) \quad \forall s, a
 \end{align*}
 $$
 
@@ -653,28 +665,26 @@ until it reaches $\mathbf{v}^*$.
 <script src="../figures/polytope.js"></script>
 
 **Why isn't the value polytope convex?** In the figure, the gray region is not
-convex, and Dadashi et al. note that value polytopes generally aren't. The dual
-constraints explain why. For any vector $\mathbf{v}$, write
-$q_{\mathbf{v}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v(s')$ for
-the one-step lookahead, the same expression that appears in the dual constraints.
+convex, and Dadashi et al. note that value polytopes generally aren't. The
+one-step lookahead explains why: it says which multipliers are value functions.
 
 <div class="theorem" markdown="1">
 
-**Proposition:** $\mathbf{v} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
+**Proposition:** $\boldsymbol{\lambda} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
 for every state $s$,<a href="test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank">✓</a>
 $$
-\min_a q_{\mathbf{v}}(s,a) \le v(s) \le \max_a q_{\mathbf{v}}(s,a).
+\min_a q_{\boldsymbol{\lambda}}(s,a) \le \lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a).
 $$
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
 
-If $\mathbf{v} = \mathbf{v}_\pi$, the backward pass says
-$v(s) = \sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a)$, an average of $q_{\mathbf{v}}(s, \cdot)$,
-so it lies between the smallest and the largest. Conversely, if $v(s)$ lies between
+If $\boldsymbol{\lambda} = \mathbf{v}_\pi$, the backward pass says
+$\lambda(s) = \sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a)$, an average of $q_{\boldsymbol{\lambda}}(s, \cdot)$,
+so it lies between the smallest and the largest. Conversely, if $\lambda(s)$ lies between
 them, some mixture $\pi(\cdot \mid s)$ of the worst and the best action has
-$\sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a) = v(s)$. Doing this in every state gives
-$\mathbf{v} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}$, whose only solution is
+$\sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a) = \lambda(s)$. Doing this in every state gives
+$\boldsymbol{\lambda} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \boldsymbol{\lambda}$, whose only solution is
 $\mathbf{v}_\pi$. <span class="qed">$\blacksquare$</span>
 
 </details>
@@ -684,10 +694,10 @@ $\mathbf{v}_\pi$. <span class="qed">$\blacksquare$</span>
 Compare this with dual feasibility, $\lambda(s) \ge q_{\boldsymbol{\lambda}}(s,a)$ for
 *every* action. Each constraint is a half-space, and the dual feasible set is their
 intersection, so it is convex. The polytope's upper bound,
-$v(s) \le \max_a q_{\mathbf{v}}(s,a)$, asks only that $v(s) \le q_{\mathbf{v}}(s,a)$
+$\lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a)$, asks only that $\lambda(s) \le q_{\boldsymbol{\lambda}}(s,a)$
 for *some* action, which is a union of half-spaces, and a union of half-spaces
 needn't be convex. The lower bound is a union too. The two sets meet where
-$v(s) = \max_a q_{\mathbf{v}}(s,a)$ in every state, which is the Bellman optimality
+$\lambda(s) = \max_a q_{\boldsymbol{\lambda}}(s,a)$ in every state, which is the Bellman optimality
 equation, so they meet only at $\mathbf{v}^*$.
 
 Isn't non-convexity what Manne's trick was for? It is, but only for one start
@@ -734,12 +744,11 @@ Policy *gradient* methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
 solve. A *critic* keeps an estimate $\boldsymbol{\lambda}$ of the multipliers
 and improves it incrementally (e.g., by temporal-difference learning), and an
-*actor* steps along the partial derivative
+*actor* steps along the partial derivative, with the critic's one-step lookahead
+in place of $q_\pi$,
 
 $$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a),
-\qquad
-q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
 $$
 
 How wrong is this step when the critic is wrong? The total derivative already
@@ -853,11 +862,10 @@ p_0(s') \sum_s \delta(s)$ becomes $b(s')$ once the total mass is one.
 **Entropy regularization.** Add $\tau$ times the policy's entropy, weighted by
 the occupancy measure, to the objective: $-\tau \sum_{s,a} \mu(s,a) \log
 \pi(a \mid s)$, which is concave in $\mu$. The same derivation goes through
-with one extra term. Write $q(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\,
-\lambda(s')$ for the one-step lookahead with the free multipliers. Setting
-$\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q(s,a) -
-\lambda(s)$, so the policy is a softmax of $q/\tau$, and its normalization forces
-$\lambda(s) = \tau \log \sum_a \exp\left( q(s,a) / \tau \right)$, the "soft"
+with one extra term. Setting
+$\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q_{\boldsymbol{\lambda}}(s,a) -
+\lambda(s)$, so the policy is a softmax of $q_{\boldsymbol{\lambda}}/\tau$, and its normalization forces
+$\lambda(s) = \tau \log \sum_a \exp\left( q_{\boldsymbol{\lambda}}(s,a) / \tau \right)$, the "soft"
 Bellman equation.<a href="test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank">✓</a>
 [Neu, Jonsson, and Gómez (2017)](https://arxiv.org/abs/1705.07798) work out the
 general version of this story.

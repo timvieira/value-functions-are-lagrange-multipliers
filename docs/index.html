@@ -354,6 +354,15 @@ $$</p>
 \mathbf{v}_\pi$, the vector of values $v_\pi(s)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backward_pass_is_policy_evaluation">✓</a>
 Policy evaluation is the <em>backward pass</em>: it propagates credit from the rewards
 back to the states that lead to them.</p>
+<p>The expression in parentheses will keep coming back, so let's name it. For any
+multipliers $\boldsymbol{\lambda}$, the <em>one-step lookahead</em> is</p>
+<p>$$
+q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+$$</p>
+<p>the reward for taking $a$ in $s$, plus the discounted multiplier of where it
+lands. With it, the backward pass reads $\lambda(s) = \sum_a \pi(a \mid s)\,
+q_{\boldsymbol{\lambda}}(s,a)$, and at its solution it is the action value,
+$q_{\mathbf{v}_\pi} = q_\pi$.</p>
 <p>Notice that both passes use the same matrix, from opposite sides. The forward
 pass multiplies by $(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$ from the left,
 pushing probability mass forward along transitions, and the backward pass
@@ -394,7 +403,7 @@ the Lagrangian only through $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, so its
 gradient is</p>
 <p>$$
 \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-= \delta(s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+= \delta(s)\, q_{\boldsymbol{\lambda}}(s,a)
 $$</p>
 <p>which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
 $\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point,
@@ -573,7 +582,7 @@ equations, as before, and $\eta(s,a) \ge 0$ for the nonnegativity constraints,</
 $$</p>
 <p>Setting $\partial_{\mu(s,a)} \mathcal{L} = 0$ and solving for the slack gives</p>
 <p>$$
-\eta(s,a) = \lambda(s) - \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+\eta(s,a) = \lambda(s) - q_{\boldsymbol{\lambda}}(s,a)
 $$</p>
 <p>The requirement that $\eta \ge 0$ turns this into a family of inequalities,
 which are precisely the constraints of the dual linear program,</p>
@@ -581,7 +590,7 @@ which are precisely the constraints of the dual linear program,</p>
 \begin{align*}
 \underset{\boldsymbol{\lambda}}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
 \text{s.t.} \quad
-\lambda(s) &\ge r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
+\lambda(s) &\ge q_{\boldsymbol{\lambda}}(s,a) \quad \forall s, a
 \end{align*}
 $$</p>
 <p>Here's the punchline.</p>
@@ -670,34 +679,32 @@ until it reaches $\mathbf{v}^*$.</p>
 <script src="./figures/polytope.js"></script>
 
 <p><strong>Why isn't the value polytope convex?</strong> In the figure, the gray region is not
-convex, and Dadashi et al. note that value polytopes generally aren't. The dual
-constraints explain why. For any vector $\mathbf{v}$, write
-$q_{\mathbf{v}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v(s')$ for
-the one-step lookahead, the same expression that appears in the dual constraints.</p>
+convex, and Dadashi et al. note that value polytopes generally aren't. The
+one-step lookahead explains why: it says which multipliers are value functions.</p>
 <div class="theorem">
-<p><strong>Proposition:</strong> $\mathbf{v} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
+<p><strong>Proposition:</strong> $\boldsymbol{\lambda} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
 for every state $s$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a>
 $$
-\min_a q_{\mathbf{v}}(s,a) \le v(s) \le \max_a q_{\mathbf{v}}(s,a).
+\min_a q_{\boldsymbol{\lambda}}(s,a) \le \lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a).
 $$</p>
 <details class="derivation">
 <summary>Proof</summary>
-<p>If $\mathbf{v} = \mathbf{v}_\pi$, the backward pass says
-$v(s) = \sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a)$, an average of $q_{\mathbf{v}}(s, \cdot)$,
-so it lies between the smallest and the largest. Conversely, if $v(s)$ lies between
+<p>If $\boldsymbol{\lambda} = \mathbf{v}_\pi$, the backward pass says
+$\lambda(s) = \sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a)$, an average of $q_{\boldsymbol{\lambda}}(s, \cdot)$,
+so it lies between the smallest and the largest. Conversely, if $\lambda(s)$ lies between
 them, some mixture $\pi(\cdot \mid s)$ of the worst and the best action has
-$\sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a) = v(s)$. Doing this in every state gives
-$\mathbf{v} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}$, whose only solution is
+$\sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a) = \lambda(s)$. Doing this in every state gives
+$\boldsymbol{\lambda} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \boldsymbol{\lambda}$, whose only solution is
 $\mathbf{v}_\pi$. <span class="qed">$\blacksquare$</span></p>
 </details>
 </div>
 <p>Compare this with dual feasibility, $\lambda(s) \ge q_{\boldsymbol{\lambda}}(s,a)$ for
 <em>every</em> action. Each constraint is a half-space, and the dual feasible set is their
 intersection, so it is convex. The polytope's upper bound,
-$v(s) \le \max_a q_{\mathbf{v}}(s,a)$, asks only that $v(s) \le q_{\mathbf{v}}(s,a)$
+$\lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a)$, asks only that $\lambda(s) \le q_{\boldsymbol{\lambda}}(s,a)$
 for <em>some</em> action, which is a union of half-spaces, and a union of half-spaces
 needn't be convex. The lower bound is a union too. The two sets meet where
-$v(s) = \max_a q_{\mathbf{v}}(s,a)$ in every state, which is the Bellman optimality
+$\lambda(s) = \max_a q_{\boldsymbol{\lambda}}(s,a)$ in every state, which is the Bellman optimality
 equation, so they meet only at $\mathbf{v}^*$.</p>
 <p>Isn't non-convexity what Manne's trick was for? It is, but only for one start
 distribution. For a fixed $\mathbf{b}$, the occupancy measures $\mu$ form a convex
@@ -738,11 +745,10 @@ the policy improvement theorem).<a href="https://github.com/timvieira/value-func
 on the policy instead of maximizing. Actor–critic methods relax the second
 solve. A <em>critic</em> keeps an estimate $\boldsymbol{\lambda}$ of the multipliers
 and improves it incrementally (e.g., by temporal-difference learning), and an
-<em>actor</em> steps along the partial derivative</p>
+<em>actor</em> steps along the partial derivative, with the critic's one-step lookahead
+in place of $q_\pi$,</p>
 <p>$$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a),
-\qquad
-q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
 $$</p>
 <p>How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
@@ -837,11 +843,10 @@ p_0(s') \sum_s \delta(s)$ becomes $b(s')$ once the total mass is one.</p>
 <p><strong>Entropy regularization.</strong> Add $\tau$ times the policy's entropy, weighted by
 the occupancy measure, to the objective: $-\tau \sum_{s,a} \mu(s,a) \log
 \pi(a \mid s)$, which is concave in $\mu$. The same derivation goes through
-with one extra term. Write $q(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\,
-\lambda(s')$ for the one-step lookahead with the free multipliers. Setting
-$\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q(s,a) -
-\lambda(s)$, so the policy is a softmax of $q/\tau$, and its normalization forces
-$\lambda(s) = \tau \log \sum_a \exp\left( q(s,a) / \tau \right)$, the "soft"
+with one extra term. Setting
+$\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q_{\boldsymbol{\lambda}}(s,a) -
+\lambda(s)$, so the policy is a softmax of $q_{\boldsymbol{\lambda}}/\tau$, and its normalization forces
+$\lambda(s) = \tau \log \sum_a \exp\left( q_{\boldsymbol{\lambda}}(s,a) / \tau \right)$, the "soft"
 Bellman equation.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank" data-snippets="test_value_functions.py::test_entropy_regularized">✓</a>
 <a href="https://arxiv.org/abs/1705.07798">Neu, Jonsson, and Gómez (2017)</a> work out the
 general version of this story.</p>
