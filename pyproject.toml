@@ -1,0 +1,20 @@
+[project]
+name = "value-functions-are-lagrange-multipliers"
+version = "0.1.0"
+description = "Value functions are Lagrange multipliers: the article and the code that checks it"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "torch"]
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py", "saddle_lp.py"]
+
+[tool.blog]
+static = ["figures"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E741", "E402", "E701", "E702", "E731"]
