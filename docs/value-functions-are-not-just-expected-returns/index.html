@@ -894,24 +894,99 @@ wrote about in an earlier post.</p>
 <a href="https://timvieira.github.io/blog/backprop-is-not-just-the-chain-rule/">Backprop Is Not Just the Chain Rule</a>.</p>
 </blockquote>
 <h2 id="code">Code</h2>
-<p>I have coded up and tested every claim in this post. The code only needs numpy
-and scipy, plus PyTorch for the backprop check:
-<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py">test_value_functions.py</a>.
-Its <code>MDP</code> class uses the post's notation, with methods such as <code>δ_π</code>, <code>v_π</code>,
-<code>q_π</code> and <code>J</code>, and
-<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py">saddle_lp.py</a> uses the same
-class for the saddle-point comparison. Here's the heart of it: the Lagrangian's partial derivatives,
-and the check that the partial derivative with respect to the policy, at the
-solutions of the forward and backward passes, is the total derivative of the
-return.</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">grad_L</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">,</span> <span class="n">λ</span><span class="p">):</span>
-    <span class="s2">&quot;Partial derivatives of L with respect to π, δ, λ.&quot;</span>
-    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">(</span><span class="n">λ</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">δ</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">q</span><span class="p">,</span>                 <span class="c1"># ∂L/∂π(a|s) = δ(s) q(s,a)</span>
-            <span class="p">(</span><span class="n">π</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">λ</span><span class="p">,</span>        <span class="c1"># ∂_δ L = 0  &lt;=&gt;  λ = v_π  (backward pass)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">constraint</span><span class="p">(</span><span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">))</span>          <span class="c1"># ∂_λ L = 0  &lt;=&gt;  δ = δ_π  (forward pass)</span>
+<p>Every ✓ in this post links to the check behind it, and all of them live in
+<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers">this article's repository</a>. To run them yourself:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/timvieira/value-functions-are-lagrange-multipliers.git
+<span class="nb">cd</span><span class="w"> </span>value-functions-are-lagrange-multipliers
+pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>scipy<span class="w"> </span>pytest<span class="w"> </span>torch<span class="w">    </span><span class="c1"># PyTorch is only for the backprop check</span>
+make<span class="w"> </span><span class="nb">test</span><span class="w">                               </span><span class="c1"># all the checks, in a few seconds</span>
+</code></pre></div>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">test_policy_gradient_theorem</span><span class="p">():</span>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py">test_value_functions.py</a></td>
+<td>The <code>MDP</code> class, and one test per claim, in the order the post makes them</td>
+</tr>
+<tr>
+<td><a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py">saddle_lp.py</a></td>
+<td>The saddle-point solvers and their comparison (<code>make compare</code> prints it)</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>MDP</code> class uses the post's notation. Here is the part of it the post is about: the
+program, its Lagrangian and the two passes. The rest of the class adds the optimal values and
+the two linear programs.</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MDP</span><span class="p">:</span>
+    <span class="s2">&quot;A random finite MDP: p[s,a,s&#39;] = p(s&#39;|s,a), rewards r[s,a], initial distribution p0.&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">γ</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">I</span> <span class="o">=</span> <span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">γ</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">S</span><span class="p">))</span>                  <span class="c1"># p0 &gt; 0 everywhere</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">b</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s2">&quot;Restart mass, b = (1-γ) p0.&quot;</span>
+        <span class="k">return</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">p0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">policy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s2">&quot;A random stochastic policy π[s,a].&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">A</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">r_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">):</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">&#39;sa,sa-&gt;s&#39;</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">P_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">):</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">&#39;sa,sat-&gt;st&#39;</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">)</span>
+
+    <span class="c1"># The program and its Lagrangian</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">δ_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="s2">&quot;Forward pass: the occupancy measure, δᵀ = bᵀ + γ δᵀ P_π.&quot;</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">I</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">P_π</span><span class="p">(</span><span class="n">π</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="k">if</span> <span class="n">b</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">b</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">J</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="s2">&quot;The objective J(π, δ) = δᵀ r_π.  Without δ, the return J_π = J(π, δ_π).&quot;</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">δ_π</span><span class="p">(</span><span class="n">π</span><span class="p">)</span> <span class="k">if</span> <span class="n">δ</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">δ</span><span class="p">)</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">r_π</span><span class="p">(</span><span class="n">π</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">constraint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">):</span>
+        <span class="s2">&quot;bᵀ + γ δᵀ P_π - δᵀ, which is zero at δ = δ_π.&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span> <span class="o">*</span> <span class="n">δ</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">P_π</span><span class="p">(</span><span class="n">π</span><span class="p">)</span> <span class="o">-</span> <span class="n">δ</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">L</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">,</span> <span class="n">λ</span><span class="p">):</span>
+        <span class="s2">&quot;The Lagrangian, L(π, δ, λ) = J(π, δ) + (bᵀ + γ δᵀ P_π - δᵀ) λ.&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">J</span><span class="p">(</span><span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraint</span><span class="p">(</span><span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">)</span> <span class="o">@</span> <span class="n">λ</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">grad_L</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">,</span> <span class="n">λ</span><span class="p">):</span>
+        <span class="s2">&quot;Partial derivatives of L with respect to π, δ, λ.&quot;</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">(</span><span class="n">λ</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">δ</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">q</span><span class="p">,</span>                 <span class="c1"># ∂L/∂π(a|s) = δ(s) q(s,a)</span>
+                <span class="p">(</span><span class="n">π</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">λ</span><span class="p">,</span>        <span class="c1"># ∂_δ L = 0  &lt;=&gt;  λ = v_π  (backward pass)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">constraint</span><span class="p">(</span><span class="n">π</span><span class="p">,</span> <span class="n">δ</span><span class="p">))</span>          <span class="c1"># ∂_λ L = 0  &lt;=&gt;  δ = δ_π  (forward pass)</span>
+
+    <span class="c1"># Values</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">v_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">):</span>
+        <span class="s2">&quot;Backward pass: λ = r_π + γ P_π λ.&quot;</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">I</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">P_π</span><span class="p">(</span><span class="n">π</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">r_π</span><span class="p">(</span><span class="n">π</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">λ</span><span class="p">):</span>
+        <span class="s2">&quot;One-step lookahead with multipliers λ: q(s,a) = r(s,a) + γ Σ_s&#39; p(s&#39;|s,a) λ(s&#39;).&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">r</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">γ</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">@</span> <span class="n">λ</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">q_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">):</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v_π</span><span class="p">(</span><span class="n">π</span><span class="p">))</span>
+</code></pre></div>
+
+<p>With it, the policy gradient theorem is a three-line check: the partial derivative of
+$\mathcal{L}$ with respect to $\pi$, taken at the solutions of the forward and backward
+passes, matches a finite-difference derivative of the return.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_policy_gradient_theorem</span><span class="p">():</span>
     <span class="s2">&quot;dJ_π/dπ(a|s) = ∂L/∂π(a|s) at δ = δ_π, λ = v_π, which is δ_π(s) q_π(s,a).&quot;</span>
     <span class="n">M</span> <span class="o">=</span> <span class="n">MDP</span><span class="p">()</span>
     <span class="n">π</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">policy</span><span class="p">()</span>

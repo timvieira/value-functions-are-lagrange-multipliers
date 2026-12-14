@@ -928,25 +928,91 @@ wrote about in an earlier post.
 
 ## Code
 
-I have coded up and tested every claim in this post. The code only needs numpy
-and scipy, plus PyTorch for the backprop check:
-[test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py).
-Its `MDP` class uses the post's notation, with methods such as `δ_π`, `v_π`,
-`q_π` and `J`, and
-[saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py) uses the same
-class for the saddle-point comparison. Here's the heart of it: the Lagrangian's partial derivatives,
-and the check that the partial derivative with respect to the policy, at the
-solutions of the forward and backward passes, is the total derivative of the
-return.
+Every ✓ in this post links to the check behind it, and all of them live in
+[this article's repository](https://github.com/timvieira/value-functions-are-lagrange-multipliers). To run them yourself:
+
+```bash
+git clone https://github.com/timvieira/value-functions-are-lagrange-multipliers.git
+cd value-functions-are-lagrange-multipliers
+pip install numpy scipy pytest torch    # PyTorch is only for the backprop check
+make test                               # all the checks, in a few seconds
+```
+
+| File | What's in it |
+|---|---|
+| [test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py) | The `MDP` class, and one test per claim, in the order the post makes them |
+| [saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py) | The saddle-point solvers and their comparison (`make compare` prints it) |
+
+The `MDP` class uses the post's notation. Here is the part of it the post is about: the
+program, its Lagrangian and the two passes. The rest of the class adds the optimal values and
+the two linear programs.
 
 ```python
-def grad_L(self, π, δ, λ):
-    "Partial derivatives of L with respect to π, δ, λ."
-    q = self.q(λ)
-    return (δ[:, None] * q,                 # ∂L/∂π(a|s) = δ(s) q(s,a)
-            (π * q).sum(axis=1) - λ,        # ∂_δ L = 0  <=>  λ = v_π  (backward pass)
-            self.constraint(π, δ))          # ∂_λ L = 0  <=>  δ = δ_π  (forward pass)
+class MDP:
+    "A random finite MDP: p[s,a,s'] = p(s'|s,a), rewards r[s,a], initial distribution p0."
 
+    def __init__(self, S=12, A=4, γ=0.9, seed=0):
+        self.rng = np.random.default_rng(seed)
+        self.S, self.A, self.γ, self.I = S, A, γ, np.eye(S)
+        self.p = self.rng.dirichlet(np.full(S, 0.3), size=(S, A))
+        self.r = self.rng.uniform(-1, 1, size=(S, A))
+        self.p0 = self.rng.dirichlet(np.ones(S))                  # p0 > 0 everywhere
+
+    @property
+    def b(self):
+        "Restart mass, b = (1-γ) p0."
+        return (1 - self.γ) * self.p0
+
+    def policy(self):
+        "A random stochastic policy π[s,a]."
+        return self.rng.dirichlet(np.ones(self.A), size=self.S)
+
+    def r_π(self, π): return np.einsum('sa,sa->s', π, self.r)
+    def P_π(self, π): return np.einsum('sa,sat->st', π, self.p)
+
+    # The program and its Lagrangian
+
+    def δ_π(self, π, b=None):
+        "Forward pass: the occupancy measure, δᵀ = bᵀ + γ δᵀ P_π."
+        return np.linalg.solve(self.I - self.γ * self.P_π(π).T, self.b if b is None else b)
+
+    def J(self, π, δ=None):
+        "The objective J(π, δ) = δᵀ r_π.  Without δ, the return J_π = J(π, δ_π)."
+        return (self.δ_π(π) if δ is None else δ) @ self.r_π(π)
+
+    def constraint(self, π, δ):
+        "bᵀ + γ δᵀ P_π - δᵀ, which is zero at δ = δ_π."
+        return self.b + self.γ * δ @ self.P_π(π) - δ
+
+    def L(self, π, δ, λ):
+        "The Lagrangian, L(π, δ, λ) = J(π, δ) + (bᵀ + γ δᵀ P_π - δᵀ) λ."
+        return self.J(π, δ) + self.constraint(π, δ) @ λ
+
+    def grad_L(self, π, δ, λ):
+        "Partial derivatives of L with respect to π, δ, λ."
+        q = self.q(λ)
+        return (δ[:, None] * q,                 # ∂L/∂π(a|s) = δ(s) q(s,a)
+                (π * q).sum(axis=1) - λ,        # ∂_δ L = 0  <=>  λ = v_π  (backward pass)
+                self.constraint(π, δ))          # ∂_λ L = 0  <=>  δ = δ_π  (forward pass)
+
+    # Values
+
+    def v_π(self, π):
+        "Backward pass: λ = r_π + γ P_π λ."
+        return np.linalg.solve(self.I - self.γ * self.P_π(π), self.r_π(π))
+
+    def q(self, λ):
+        "One-step lookahead with multipliers λ: q(s,a) = r(s,a) + γ Σ_s' p(s'|s,a) λ(s')."
+        return self.r + self.γ * self.p @ λ
+
+    def q_π(self, π): return self.q(self.v_π(π))
+```
+
+With it, the policy gradient theorem is a three-line check: the partial derivative of
+$\mathcal{L}$ with respect to $\pi$, taken at the solutions of the forward and backward
+passes, matches a finite-difference derivative of the return.
+
+```python
 def test_policy_gradient_theorem():
     "dJ_π/dπ(a|s) = ∂L/∂π(a|s) at δ = δ_π, λ = v_π, which is δ_π(s) q_π(s,a)."
     M = MDP()

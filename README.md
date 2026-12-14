@@ -22,6 +22,7 @@ make test                              # or: python -m pytest -v
 | File | Contents |
 |---|---|
 | `test_value_functions.py` | The `MDP` class and one test per claim in the article |
+| `test_article.py` | Checks that the code quoted in the article matches the source |
 | `saddle_lp.py` | Saddle-point solvers for the LP (extragradient, PDHG, restarts) and their comparison: `make compare` |
 | `content/` | The article's source, built with the [blog](https://github.com/timvieira/blog)'s `blog` tool |
 
