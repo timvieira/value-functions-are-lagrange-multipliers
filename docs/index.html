@@ -151,17 +151,11 @@ p(\cdot \mid s_t, a_t)$.</p>
 <p>The usual story introduces the value function $v_\pi(s)$ as the expected
 return starting from state $s$, shows that it satisfies the Bellman equation,</p>
 <p>$$
-\begin{align*}
-& v_\pi(s) = \sum_a \pi(a \mid s) \Big( r(s,a) \\
-& \qquad {} + \gamma \sum_{s'} p(s' \mid s, a) \, v_\pi(s') \Big)
-\end{align*}
+v_\pi(s) = \sum_a \pi(a \mid s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s, a) \, v_\pi(s') \right)
 $$</p>
 <p>and defines the action value</p>
 <p>$$
-\begin{align*}
-q_\pi(s,a) &= r(s,a) \\
-&\quad {} + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
-\end{align*}
+q_\pi(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
 $$</p>
 <p>and the advantage, $q_\pi(s,a) - v_\pi(s)$.</p>
 <p>Then come the theorems:
@@ -283,11 +277,9 @@ they take once the constraints are solved.</p>
 <p>Attach a multiplier $\lambda(s')$ to each balance equation, i.e., a vector
 $\boldsymbol{\lambda}$ of multipliers:</p>
 <p>$$
-\begin{align*}
 \mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda})
-&= \boldsymbol{\delta}^\top \mathbf{r}_\pi \\
-&\quad {} + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
-\end{align*}
+= \boldsymbol{\delta}^\top \mathbf{r}_\pi
++ \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
 $$</p>
 <p>Let's set the partial derivatives of $\mathcal{L}$ to zero, one variable type
 at a time.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lagrangian_gradients test_value_functions.py::test_vector_form">✓</a></p>
@@ -320,10 +312,7 @@ multipliers,</p>
 $$</p>
 <p>Written out one entry at a time, the condition is</p>
 <p>$$
-\begin{align*}
-& \lambda(s) = \sum_a \pi(a \mid s) \Big( r(s,a) \\
-& \qquad {} + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \Big)
-\end{align*}
+\lambda(s) = \sum_a \pi(a \mid s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \right)
 $$</p>
 <p><em>Key observation</em>: This equation should look very familiar. It is
 <em>exactly</em> the Bellman equation! Its unique solution is $\boldsymbol{\lambda}_\pi =
@@ -369,11 +358,8 @@ function is a function of <em>every</em> state.</p>
 the Lagrangian only through $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, so its
 gradient is</p>
 <p>$$
-\begin{align*}
-& \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-= \delta(s) \Big( r(s,a) \\
-& \qquad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \Big)
-\end{align*}
+\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
+= \delta(s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
 $$</p>
 <p>which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
 $\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point,
@@ -390,11 +376,9 @@ vanish.</p>
 <div class="theorem">
 <p><strong>Proposition (policy gradient theorem):</strong> For any policy $\pi$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_policy_gradient_theorem" title="test_policy_gradient_theorem" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_gradient_theorem">✓</a></p>
 <p>$$
-\begin{align*}
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-&= \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi} \\
-&= \delta_\pi(s)\, q_\pi(s,a)
-\end{align*}
+= \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi}
+= \delta_\pi(s)\, q_\pi(s,a)
 $$</p>
 <details class="derivation">
 <summary>Proof</summary>
@@ -405,11 +389,9 @@ $\boldsymbol{\delta}_\pi$ depends on $\pi$ (by the
 <a href="https://en.wikipedia.org/wiki/Implicit_function_theorem">implicit function theorem</a>,
 because $\mathbf{I} - \gamma \mathbf{P}_\pi$ is invertible):<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank" data-snippets="test_value_functions.py::test_total_derivative_is_direct_plus_indirect">✓</a></p>
 <p>$$
-\begin{align*}
-& \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-= \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \\
-& \qquad {} + \sum_{s''} \frac{\partial \mathcal{L}}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
-\end{align*}
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
+= \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
++ \sum_{s''} \frac{\partial \mathcal{L}}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
 $$</p>
 <p>The second term is the indirect effect: it needs the derivative of the
 occupancy measure with respect to the policy. But we get to choose
@@ -426,9 +408,9 @@ multipliers of the constraints that the policy feeds into.</p>
 <p>For a parameterized policy $\pi = \pi_\theta$, the chain rule finishes the job,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a></p>
 <p>$$
 \begin{align*}
-& \frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta} \\
-&\quad = \sum_{s,a} \delta_\pi(s)\, q_\pi(s,a)\, \frac{\mathrm{d} \pi_\theta(a \mid s)}{\mathrm{d} \theta} \\
-&\quad = \mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\left[ q_\pi(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta} \right]
+\frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta}
+&= \sum_{s,a} \delta_\pi(s)\, q_\pi(s,a)\, \frac{\mathrm{d} \pi_\theta(a \mid s)}{\mathrm{d} \theta} \\
+&= \mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\left[ q_\pi(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta} \right]
 \end{align*}
 $$</p>
 <p>which is the usual
@@ -458,11 +440,9 @@ $\mathrm{d} J_\pi / \mathrm{d}\mathbf{b} = \mathbf{v}_\pi$.<a href="https://gith
 <details class="derivation">
 <summary>Proof</summary>
 <p>$$
-\begin{align*}
 J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi
-&= \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi \\
-&= \mathbf{b}^\top \mathbf{v}_\pi
-\end{align*}
+= \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi
+= \mathbf{b}^\top \mathbf{v}_\pi
 $$</p>
 <p>which is linear in $\mathbf{b}$ with gradient $\mathbf{v}_\pi$, since $\mathbf{v}_\pi$ doesn't depend on $\mathbf{b}$. <span class="qed">$\blacksquare$</span></p>
 </details>
@@ -482,10 +462,9 @@ restart mass $\mathbf{b}$ and the policy $\pi$ as its inputs. The gradient
 that it returns for $\mathbf{b}$ is the value function, and the gradient for
 $\pi$ is the policy gradient,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_backprop_computes_value_function" title="test_backprop_computes_value_function" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backprop_computes_value_function">✓</a></p>
 <p>$$
-\begin{gather*}
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi \\
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
+\qquad
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} = \delta_\pi(s)\, q_\pi(s,a)
-\end{gather*}
 $$</p>
 <details class="derivation">
 <summary>Proof</summary>
@@ -539,8 +518,9 @@ $\mu(s,a) = \delta(s)\, \pi(a \mid s)$. Everything becomes linear:</p>
 <p>$$
 \begin{align*}
 \underset{\mu \ge 0}{\text{max}}\ & \sum_{s,a} \mu(s,a)\, r(s,a) \\
-\text{s.t.}\ & \sum_a \mu(s',a) = b(s') \\
-& \quad {} + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \quad \forall s'
+\text{s.t.} \quad
+\sum_a \mu(s',a) &= b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
+& \qquad \forall s'
 \end{align*}
 $$</p>
 <p>We can recover the original variables from a solution:
@@ -551,26 +531,22 @@ equations, as before, and $\eta(s,a) \ge 0$ for the nonnegativity constraints,</
 <p>$$
 \begin{align*}
 & \mathcal{L}(\mu, \boldsymbol{\lambda}, \eta) = \sum_{s,a} \mu(s,a)\, r(s,a) \\
-& \quad {} + \sum_{s'} \lambda(s') \Big( b(s') \\
-& \qquad\qquad {} + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
-& \qquad\qquad {} - \sum_a \mu(s',a) \Big) \\
-& \quad {} + \sum_{s,a} \eta(s,a)\, \mu(s,a)
+& \quad + \sum_{s'} \lambda(s') \Big( b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
+& \qquad\qquad - \sum_a \mu(s',a) \Big) \\
+& \quad + \sum_{s,a} \eta(s,a)\, \mu(s,a)
 \end{align*}
 $$</p>
 <p>Setting $\partial_{\mu(s,a)} \mathcal{L} = 0$ and solving for the slack gives</p>
 <p>$$
-\begin{align*}
-& \eta(s,a) = \lambda(s) - \Big( r(s,a) \\
-& \qquad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \Big)
-\end{align*}
+\eta(s,a) = \lambda(s) - \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
 $$</p>
 <p>The requirement that $\eta \ge 0$ turns this into a family of inequalities,
 which are precisely the constraints of the dual linear program,</p>
 <p>$$
 \begin{align*}
 \underset{\boldsymbol{\lambda}}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
-\text{s.t.}\ & \lambda(s) \ge r(s,a) \\
-& \quad {} + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
+\text{s.t.} \quad
+\lambda(s) &\ge r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
 \end{align*}
 $$</p>
 <p>Here's the punchline.</p>
@@ -729,11 +705,9 @@ solve. A <em>critic</em> keeps an estimate $\boldsymbol{\lambda}$ of the multipl
 and improves it incrementally (e.g., by temporal-difference learning), and an
 <em>actor</em> steps along the partial derivative</p>
 <p>$$
-\begin{align*}
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} &= \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a), \\
-q_{\boldsymbol{\lambda}}(s,a) &= r(s,a) \\
-&\quad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
-\end{align*}
+\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a),
+\qquad
+q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
 $$</p>
 <p>How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
@@ -744,10 +718,8 @@ temporal-difference error. Call it $\mathbf{e}$.</p>
 <p><strong>Proposition (critic bias):</strong> For any policy $\pi$ and any multipliers
 $\boldsymbol{\lambda}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
 <p>$$
-\begin{align*}
-& \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a) = {} \\
-& \quad \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
-\end{align*}
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
+= \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
 $$</p>
 <p>where $\mathbf{M}_\pi \mathbf{e} = \mathbf{v}_\pi - \boldsymbol{\lambda}$.</p>
 <details class="derivation">
@@ -786,10 +758,8 @@ equation for it.</p>
 <p><strong>Which critic errors matter.</strong> With a parameterized policy $\pi_\theta$, the
 actor uses the critic's $\hat{q}$ only through</p>
 <p>$$
-\begin{gather*}
-\sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta}, \\
-\mu(s,a) = \delta_\pi(s)\, \pi_\theta(a \mid s)
-\end{gather*}
+\sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta},
+\qquad \mu(s,a) = \delta_\pi(s)\, \pi_\theta(a \mid s)
 $$</p>
 <p>an inner product of $\hat{q}$ with the score features $\mathrm{d} \log
 \pi_\theta(a \mid s) / \mathrm{d}\theta$, weighted by the occupancy measure.
@@ -816,10 +786,7 @@ gets its own multiplier, $g$. At the optimum, $g^*$ is the optimal average
 reward, and the balance multipliers $h^*$ satisfy the average-reward Bellman
 equation,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_average_reward_multiplier_is_gain" title="test_average_reward_multiplier_is_gain" class="verified" target="_blank" data-snippets="test_value_functions.py::test_average_reward_multiplier_is_gain">✓</a></p>
 <p>$$
-\begin{align*}
-& g^* + h^*(s) = \max_a \Big( r(s,a) \\
-& \qquad {} + \sum_{s'} p(s' \mid s,a)\, h^*(s') \Big)
-\end{align*}
+g^* + h^*(s) = \max_a \left( r(s,a) + \sum_{s'} p(s' \mid s,a)\, h^*(s') \right)
 $$</p>
 <p>I always found the extra $g$ in the average-reward Bellman equation a bit
 mysterious. It's just the multiplier on the normalization constraint that the
