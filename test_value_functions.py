@@ -686,6 +686,27 @@ def test_compatible_critic():
     assert np.allclose(actor(q + err), exact, atol=1e-7)
 
 
+def test_compatible_critic_weights_are_natural_gradient():
+    """Kakade (2002), Theorem 1: the compatible critic's least-squares weights are the natural
+    gradient, w = F⁻¹ dJ/dθ, where F = Σ_{s,a} μ(s,a) ψ ψᵀ (ψ = d log π_θ(a|s)/dθ) is the Fisher
+    information of the policy under δ_π.  Here F is computed independently, as the Hessian of the
+    δ_π-weighted KL divergence between π_θ and π_θ'."""
+    M = MDP()
+    feats = M.rng.normal(size=(M.S, M.A, 3))
+    policy = lambda θ: softmax(feats @ θ, axis=1)
+    θ = M.rng.normal(size=3)
+    π = policy(θ)
+    δ = M.δ_π(π)
+    μ = δ[:, None] * π
+    ψ = fd_grad(lambda t: np.log(policy(t)), θ)            # scores, by finite differences
+    w = np.linalg.lstsq(np.sqrt(μ).reshape(-1, 1) * ψ.reshape(-1, 3),
+                        (np.sqrt(μ) * M.q_π(π)).ravel(), rcond=None)[0]   # μ-weighted fit to q_π
+    kl = lambda t: δ @ (π * (np.log(π) - np.log(policy(t)))).sum(axis=1)
+    fisher = fd_grad(lambda t: fd_grad(kl, t, eps=1e-4), θ, eps=1e-4)     # Hessian of the KL at θ
+    dJ = fd_grad(lambda t: M.J(policy(t)), θ)
+    assert np.allclose(w, np.linalg.solve(fisher, dJ), rtol=1e-4, atol=1e-6)
+
+
 def test_restarted_pdhg():
     """Saddle-point methods on the LP, max over μ >= 0 and min over λ of
     L(μ, λ) = Σ μ r + λᵀ(b - K μ), where (K μ)(s') = Σ_a μ(s',a) - γ Σ_{s,a} p(s'|s,a) μ(s,a).
