@@ -58,13 +58,19 @@ The usual story introduces the value function $v_\pi(s)$ as the expected
 return starting from state $s$, shows that it satisfies the Bellman equation,
 
 $$
-v_\pi(s) = \sum_a \pi(a \mid s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s, a) \, v_\pi(s') \right)
+\begin{align*}
+& v_\pi(s) = \sum_a \pi(a \mid s) \Big( r(s,a) \\
+& \qquad {} + \gamma \sum_{s'} p(s' \mid s, a) \, v_\pi(s') \Big)
+\end{align*}
 $$
 
 and defines the action value
 
 $$
-q_\pi(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
+\begin{align*}
+q_\pi(s,a) &= r(s,a) \\
+&\quad {} + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
+\end{align*}
 $$
 
 and the advantage, $q_\pi(s,a) - v_\pi(s)$.
@@ -199,9 +205,11 @@ Attach a multiplier $\lambda(s')$ to each balance equation, i.e., a vector
 $\boldsymbol{\lambda}$ of multipliers:
 
 $$
+\begin{align*}
 \mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda})
-= \boldsymbol{\delta}^\top \mathbf{r}_\pi
-+ \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
+&= \boldsymbol{\delta}^\top \mathbf{r}_\pi \\
+&\quad {} + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
+\end{align*}
 $$
 
 Let's set the partial derivatives of $\mathcal{L}$ to zero, one variable type
@@ -242,7 +250,10 @@ $$
 Written out one entry at a time, the condition is
 
 $$
-\lambda(s) = \sum_a \pi(a \mid s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \right)
+\begin{align*}
+& \lambda(s) = \sum_a \pi(a \mid s) \Big( r(s,a) \\
+& \qquad {} + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \Big)
+\end{align*}
 $$
 
 *Key observation*: This equation should look very familiar. It is
@@ -298,8 +309,11 @@ the Lagrangian only through $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, so its
 gradient is
 
 $$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-= \delta(s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+\begin{align*}
+& \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
+= \delta(s) \Big( r(s,a) \\
+& \qquad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \Big)
+\end{align*}
 $$
 
 which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
@@ -320,9 +334,11 @@ vanish.
 **Proposition (policy gradient theorem):** For any policy $\pi$,<a href="test_value_functions.py#test_policy_gradient_theorem" title="test_policy_gradient_theorem" class="verified" target="_blank">✓</a>
 
 $$
+\begin{align*}
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-= \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi}
-= \delta_\pi(s)\, q_\pi(s,a)
+&= \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi} \\
+&= \delta_\pi(s)\, q_\pi(s,a)
+\end{align*}
 $$
 
 <details class="derivation" markdown="1">
@@ -336,9 +352,11 @@ $\boldsymbol{\delta}_\pi$ depends on $\pi$ (by the
 because $\mathbf{I} - \gamma \mathbf{P}_\pi$ is invertible):<a href="test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-= \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-+ \sum_{s''} \frac{\partial \mathcal{L}}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
+\begin{align*}
+& \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
+= \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \\
+& \qquad {} + \sum_{s''} \frac{\partial \mathcal{L}}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
+\end{align*}
 $$
 
 The second term is the indirect effect: it needs the derivative of the
@@ -361,9 +379,9 @@ For a parameterized policy $\pi = \pi_\theta$, the chain rule finishes the job,<
 
 $$
 \begin{align*}
-\frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta}
-&= \sum_{s,a} \delta_\pi(s)\, q_\pi(s,a)\, \frac{\mathrm{d} \pi_\theta(a \mid s)}{\mathrm{d} \theta} \\
-&= \mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\left[ q_\pi(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta} \right]
+& \frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta} \\
+&\quad = \sum_{s,a} \delta_\pi(s)\, q_\pi(s,a)\, \frac{\mathrm{d} \pi_\theta(a \mid s)}{\mathrm{d} \theta} \\
+&\quad = \mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\left[ q_\pi(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta} \right]
 \end{align*}
 $$
 
@@ -401,9 +419,11 @@ $\mathrm{d} J_\pi / \mathrm{d}\mathbf{b} = \mathbf{v}_\pi$.<a href="test_value_f
 <summary>Proof</summary>
 
 $$
+\begin{align*}
 J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi
-= \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi
-= \mathbf{b}^\top \mathbf{v}_\pi
+&= \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi \\
+&= \mathbf{b}^\top \mathbf{v}_\pi
+\end{align*}
 $$
 
 which is linear in $\mathbf{b}$ with gradient $\mathbf{v}_\pi$, since $\mathbf{v}_\pi$ doesn't depend on $\mathbf{b}$. <span class="qed">$\blacksquare$</span>
@@ -431,9 +451,10 @@ that it returns for $\mathbf{b}$ is the value function, and the gradient for
 $\pi$ is the policy gradient,<a href="test_value_functions.py#test_backprop_computes_value_function" title="test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
-\qquad
+\begin{gather*}
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi \\
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} = \delta_\pi(s)\, q_\pi(s,a)
+\end{gather*}
 $$
 
 <details class="derivation" markdown="1">
@@ -499,9 +520,8 @@ $\mu(s,a) = \delta(s)\, \pi(a \mid s)$. Everything becomes linear:
 $$
 \begin{align*}
 \underset{\mu \ge 0}{\text{max}}\ & \sum_{s,a} \mu(s,a)\, r(s,a) \\
-\text{s.t.} \quad
-\sum_a \mu(s',a) &= b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
-& \qquad \forall s'
+\text{s.t.}\ & \sum_a \mu(s',a) = b(s') \\
+& \quad {} + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \quad \forall s'
 \end{align*}
 $$
 
@@ -515,16 +535,20 @@ equations, as before, and $\eta(s,a) \ge 0$ for the nonnegativity constraints,
 $$
 \begin{align*}
 & \mathcal{L}(\mu, \boldsymbol{\lambda}, \eta) = \sum_{s,a} \mu(s,a)\, r(s,a) \\
-& \quad + \sum_{s'} \lambda(s') \Big( b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
-& \qquad\qquad - \sum_a \mu(s',a) \Big) \\
-& \quad + \sum_{s,a} \eta(s,a)\, \mu(s,a)
+& \quad {} + \sum_{s'} \lambda(s') \Big( b(s') \\
+& \qquad\qquad {} + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
+& \qquad\qquad {} - \sum_a \mu(s',a) \Big) \\
+& \quad {} + \sum_{s,a} \eta(s,a)\, \mu(s,a)
 \end{align*}
 $$
 
 Setting $\partial_{\mu(s,a)} \mathcal{L} = 0$ and solving for the slack gives
 
 $$
-\eta(s,a) = \lambda(s) - \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \right)
+\begin{align*}
+& \eta(s,a) = \lambda(s) - \Big( r(s,a) \\
+& \qquad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s') \Big)
+\end{align*}
 $$
 
 The requirement that $\eta \ge 0$ turns this into a family of inequalities,
@@ -533,8 +557,8 @@ which are precisely the constraints of the dual linear program,
 $$
 \begin{align*}
 \underset{\boldsymbol{\lambda}}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
-\text{s.t.} \quad
-\lambda(s) &\ge r(s,a) + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
+\text{s.t.}\ & \lambda(s) \ge r(s,a) \\
+& \quad {} + \gamma \sum_{s'} p(s' \mid s, a)\, \lambda(s') \quad \forall s, a
 \end{align*}
 $$
 
@@ -720,9 +744,11 @@ and improves it incrementally (e.g., by temporal-difference learning), and an
 *actor* steps along the partial derivative
 
 $$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a),
-\qquad
-q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+\begin{align*}
+\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} &= \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a), \\
+q_{\boldsymbol{\lambda}}(s,a) &= r(s,a) \\
+&\quad {} + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+\end{align*}
 $$
 
 How wrong is this step when the critic is wrong? The total derivative already
@@ -737,8 +763,10 @@ temporal-difference error. Call it $\mathbf{e}$.
 $\boldsymbol{\lambda}$,<a href="test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
-= \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
+\begin{align*}
+& \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a) = {} \\
+& \quad \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
+\end{align*}
 $$
 
 where $\mathbf{M}_\pi \mathbf{e} = \mathbf{v}_\pi - \boldsymbol{\lambda}$.
@@ -786,8 +814,10 @@ equation for it.
 actor uses the critic's $\hat{q}$ only through
 
 $$
-\sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta},
-\qquad \mu(s,a) = \delta_\pi(s)\, \pi_\theta(a \mid s)
+\begin{gather*}
+\sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta}, \\
+\mu(s,a) = \delta_\pi(s)\, \pi_\theta(a \mid s)
+\end{gather*}
 $$
 
 an inner product of $\hat{q}$ with the score features $\mathrm{d} \log
@@ -817,7 +847,10 @@ reward, and the balance multipliers $h^*$ satisfy the average-reward Bellman
 equation,<a href="test_value_functions.py#test_average_reward_multiplier_is_gain" title="test_average_reward_multiplier_is_gain" class="verified" target="_blank">✓</a>
 
 $$
-g^* + h^*(s) = \max_a \left( r(s,a) + \sum_{s'} p(s' \mid s,a)\, h^*(s') \right)
+\begin{align*}
+& g^* + h^*(s) = \max_a \Big( r(s,a) \\
+& \qquad {} + \sum_{s'} p(s' \mid s,a)\, h^*(s') \Big)
+\end{align*}
 $$
 
 I always found the extra $g$ in the average-reward Bellman equation a bit
