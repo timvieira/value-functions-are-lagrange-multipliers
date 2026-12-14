@@ -910,6 +910,11 @@ you can afford it. The interesting cases are the ones where you can't.</p>
   opposite sides, because the constraints are cyclic.</p>
 </li>
 <li>
+<p>As a multiplier, $v_\pi(s)$ is a derivative, $\mathrm{d}J_\pi / \mathrm{d}b(s)$:
+  how much the return goes up when extra probability mass shows up in state
+  $s$. So backprop through the program for $J_\pi$ computes the value function.</p>
+</li>
+<li>
 <p>The policy gradient theorem is the Lagrangian's gradient with respect to the
   policy, once the forward and backward passes have run: the total derivative of
   the return equals a partial derivative of the Lagrangian.</p>
@@ -917,7 +922,22 @@ you can afford it. The interesting cases are the ones where you can't.</p>
 <li>
 <p>The optimal value function is the solution of the dual linear program, the
   advantage is the (negated) dual slack, and policy iteration is a
-  block-coordinate method for the Lagrangian.</p>
+  block-coordinate method for the Lagrangian. In a picture, the value polytope
+  and the dual feasible region meet only at $\mathbf{v}^*$. The dual region is
+  convex because its constraints hold for every action; the polytope needn't
+  be, because its upper bound asks only for some action.</p>
+</li>
+<li>
+<p>Actor–critic methods solve the backward pass inexactly. The critic's error
+  biases the policy gradient through $\mathbf{M}_\pi \mathbf{e}$, which is why
+  the critic runs on a faster timescale, and only the part of the error that the
+  policy's score functions can see matters.</p>
+</li>
+<li>
+<p>The same calculation covers average reward, entropy regularization and
+  function approximation. And once the problem is a linear program, its
+  toolbox applies: restarted PDHG with a primal weight converges where naive
+  saddle-point methods stall.</p>
 </li>
 <li>
 <p>The notation can follow the program: bare symbols are its free variables, a
