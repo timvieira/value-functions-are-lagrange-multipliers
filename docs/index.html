@@ -872,14 +872,10 @@ $$</p>
 <p>I always found the extra $g$ in the average-reward Bellman equation a bit
 mysterious. It's just the multiplier on the normalization constraint that the
 discounted case gets for free.</p>
-<p>In fact, the discounted objective is itself an average reward: $J_\pi =
-\sum_{s,a} \delta_\pi(s)\, \pi(a \mid s)\, r(s,a)$ is the long-run average
-reward per step of the restart process from earlier, the one that jumps back
-to $p_0$ with probability $1-\gamma$ at every
-step.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a>
-The discounted balance equations are that process's stationarity conditions
-with the normalization already folded in: the restart term $(1-\gamma)\,
-p_0(s') \sum_s \delta(s)$ becomes $b(s')$ once the total mass is one.</p>
+<p>In fact, the discounted objective is itself an average reward: $J_\pi$ is the
+long-run average reward per step of the restart process from earlier, and the
+discounted balance equations are its stationarity
+conditions.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a></p>
 <p><strong>Entropy regularization.</strong> Add $\tau$ times the policy's entropy, weighted by
 the occupancy measure, to the objective: $-\tau \sum_{s,a} \mu(s,a) \log
 \pi(a \mid s)$, which is concave in $\mu$. The same derivation goes through
