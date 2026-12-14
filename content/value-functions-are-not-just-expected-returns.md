@@ -422,9 +422,17 @@ the probability mass that enters state $s$ by restarting.
 
 <div class="theorem" markdown="1">
 
-**Proposition:** Treat the restart mass $\mathbf{b}$ as a variable, so that
-$\boldsymbol{\delta}_\pi$ and $J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$ depend on it. Then
-$\mathrm{d} J_\pi / \mathrm{d}\mathbf{b} = \mathbf{v}_\pi$.<a href="test_value_functions.py#test_value_is_shadow_price" title="test_value_is_shadow_price" class="verified" target="_blank">✓</a>
+**Proposition (the value function is a shadow price, and backprop computes it):**
+Treat the restart mass $\mathbf{b}$ as an input of the program for $J_\pi$,
+alongside the policy $\pi$. Then<a href="test_value_functions.py#test_value_is_shadow_price" title="test_value_is_shadow_price, test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
+
+$$
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
+$$
+
+and reverse-mode automatic differentiation (backprop) of the program returns it
+as the gradient for $\mathbf{b}$. The gradient that it returns for $\pi$ is the
+policy gradient, $\delta_\pi(s)\, q_\pi(s,a)$.
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
@@ -435,39 +443,8 @@ J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi
 = \mathbf{b}^\top \mathbf{v}_\pi
 $$
 
-which is linear in $\mathbf{b}$ with gradient $\mathbf{v}_\pi$, since $\mathbf{v}_\pi$ doesn't depend on $\mathbf{b}$. <span class="qed">$\blacksquare$</span>
-
-</details>
-
-</div>
-
-So $v_\pi(s)$ is how much the return goes up if a little extra probability mass
-shows up in state $s$. That's precisely the informal meaning of "the value of
-being in state $s$," but now it's a *derivative*, not a definition. It's a
-total derivative, because the extra mass flows on through
-$\boldsymbol{\delta}_\pi$ to every state that $s$ can reach: in automatic
-differentiation terms, $\mathbf{v}_\pi$ is the adjoint of $\mathbf{b}$.
-
-That suggests a way to compute the value function without ever writing down a
-Bellman equation: differentiate the program for $J_\pi$.
-
-<div class="theorem" markdown="1">
-
-**Proposition (backprop computes the value function):** Run reverse-mode
-automatic differentiation (backprop) on the program for $J_\pi$, with the
-restart mass $\mathbf{b}$ and the policy $\pi$ as its inputs. The gradient
-that it returns for $\mathbf{b}$ is the value function, and the gradient for
-$\pi$ is the policy gradient,<a href="test_value_functions.py#test_backprop_computes_value_function" title="test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
-
-$$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
-\qquad
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} = \delta_\pi(s)\, q_\pi(s,a)
-$$
-
-<details class="derivation" markdown="1">
-<summary>Proof</summary>
-
+which is linear in $\mathbf{b}$ with gradient $\mathbf{v}_\pi$, since $\mathbf{v}_\pi$
+doesn't depend on $\mathbf{b}$. Backprop gets the same answer one step at a time.
 The program solves the balance equations,
 $\boldsymbol{\delta}_\pi = \mathbf{A}^{-1} \mathbf{b}$ with
 $\mathbf{A} = \mathbf{I} - \gamma \mathbf{P}_\pi^\top$, and returns
@@ -485,6 +462,15 @@ evaluates. <span class="qed">$\blacksquare$</span>
 </details>
 
 </div>
+
+So $v_\pi(s)$ is how much the return goes up if a little extra probability mass
+shows up in state $s$. That's precisely the informal meaning of "the value of
+being in state $s$," but now it's a *derivative*, not a definition. It's a
+total derivative, because the extra mass flows on through
+$\boldsymbol{\delta}_\pi$ to every state that $s$ can reach: in automatic
+differentiation terms, $\mathbf{v}_\pi$ is the adjoint of $\mathbf{b}$. And it
+means we can compute the value function without ever writing down a Bellman
+equation: differentiate the program for $J_\pi$.
 
 <details class="derivation" markdown="1">
 <summary>In code</summary>
