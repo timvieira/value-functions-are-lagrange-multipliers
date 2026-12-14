@@ -785,7 +785,7 @@ leads to it. The bias vanishes exactly when the critic has solved the backward
 pass, $\mathbf{e} = \mathbf{0}$.
 
 **Two timescales.** This is why actor–critic methods run the critic on a faster
-timescale than the actor ([Konda and Tsitsiklis, 1999](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
+timescale than the actor ([Konda and Tsitsiklis, 2000](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
 At $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$, the constraint term is zero,
 so $\mathcal{L}$ doesn't depend on $\boldsymbol{\lambda}$ at all. The critic
 isn't optimizing anything; it's solving the stationarity condition
@@ -824,7 +824,7 @@ $q_\pi$ onto the scores, and a critic built from the scores themselves,
 $\hat{q} = \mathbf{w}^\top \mathrm{d} \log \pi_\theta / \mathrm{d}\theta$, fit to
 $q_\pi$ by least squares weighted by $\mu$, gives the exact gradient even though
 $\hat{q} \ne q_\pi$.<a href="test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank">✓</a> These are the *compatible* features of
-[Sutton et al. (1999)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
+[Sutton et al. (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\boldsymbol{\delta}_\pi$.
