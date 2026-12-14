@@ -379,7 +379,10 @@ J_\pi = \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\
 $$</p>
 <p>Grouping the left pair first gives $\boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$
 (forward), and grouping the right pair first gives $\mathbf{b}^\top
-\mathbf{v}_\pi$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a></p>
+\mathbf{v}_\pi$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a>
+Note that $\mathbf{v}_\pi$ keeps its usual, unnormalized definition: the
+$(1-\gamma)$ in $J_\pi$ lives in
+$\mathbf{b}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
 <p>The shared matrix has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
 \gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
 the <em>successor representation</em> (<a href="https://doi.org/10.1162/neco.1993.5.4.613">Dayan, 1993</a>): $M_\pi(s, s')$ is the expected
@@ -544,10 +547,6 @@ equation: differentiate the program for $J_\pi$.</p>
 the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.</p>
-<p>This is also where the $(1-\gamma)$ in $J_\pi$ went. The value function keeps its
-usual, unnormalized definition, and the factor lives in the restart mass
-$\mathbf{b} = (1-\gamma)\, \mathbf{p}_0$, so $J_\pi = \mathbf{b}^\top
-\mathbf{v}_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
 <h2 id="the-optimal-value-function-is-the-optimal-multiplier">The Optimal Value Function Is the Optimal Multiplier</h2>
 <p>So far, the policy has been fixed. What about optimizing it? Let's put $\pi$
 back in as a decision variable, along with its constraints, $\pi(a \mid s) \ge

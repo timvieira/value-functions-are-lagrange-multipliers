@@ -298,6 +298,9 @@ $$
 Grouping the left pair first gives $\boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$
 (forward), and grouping the right pair first gives $\mathbf{b}^\top
 \mathbf{v}_\pi$ (backward).<a href="test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank">✓</a>
+Note that $\mathbf{v}_\pi$ keeps its usual, unnormalized definition: the
+$(1-\gamma)$ in $J_\pi$ lives in
+$\mathbf{b}$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
 The shared matrix has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
 \gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
@@ -498,12 +501,6 @@ The backward pass through the linear solve *is* policy evaluation: it solves
 the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.
-
-This is also where the $(1-\gamma)$ in $J_\pi$ went. The value function keeps its
-usual, unnormalized definition, and the factor lives in the restart mass
-$\mathbf{b} = (1-\gamma)\, \mathbf{p}_0$, so $J_\pi = \mathbf{b}^\top
-\mathbf{v}_\pi$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
-
 
 ## The Optimal Value Function Is the Optimal Multiplier
 
