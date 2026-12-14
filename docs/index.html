@@ -628,6 +628,9 @@ $\mu^*(s,a) > 0$ only where $q^*(s,a) = v^*(s)$.
 <span class="qed">$\blacksquare$</span></p>
 </details>
 </div>
+<details class="derivation">
+<summary>Aside: what if p<sub>0</sub> misses some states?
+</summary>
 <p>If some states have $p_0(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
 solutions. The uniqueness step pins $\boldsymbol{\lambda}$ down only where
@@ -643,6 +646,7 @@ T\boldsymbol{\lambda} \ge T^2\boldsymbol{\lambda} \ge \cdots \to \mathbf{v}^*$. 
 the least element of the dual feasible set, every $\mathbf{b} > 0$ picks it out,
 and the same policy is optimal from every start
 distribution.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank" data-snippets="test_value_functions.py::test_least_element">✓</a></span></p>
+</details>
 <p><strong>A picture.</strong> With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
 two-state, two-action MDP from <a href="https://arxiv.org/abs/1901.11524">Dadashi et al. (2019)</a>. The gray region is the
@@ -671,7 +675,10 @@ until it reaches $\mathbf{v}^*$.</p>
 </div>
 <script src="./figures/polytope.js"></script>
 
-<p><strong>Why isn't the value polytope convex?</strong> In the figure, the gray region is not
+<details class="derivation">
+<summary>Aside: why isn't the value polytope convex?
+</summary>
+<p>In the figure, the gray region is not
 convex, and Dadashi et al. note that value polytopes generally aren't. The
 one-step lookahead explains why: it says which multipliers are value functions.</p>
 <div class="theorem">
@@ -711,6 +718,7 @@ $\pi_1$ and $\pi_2$ in state $s'$ with weights $\delta_{\pi_1}(s')$ and
 $\delta_{\pi_2}(s')$. Those weights depend on where you start, so the averages for
 different start states are generally different policies, and no single policy has the
 averaged values.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a></p>
+</details>
 <p>So, the optimal value function is not just the expected return of the optimal
 policy. It's the vector of prices on the balance constraints. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
@@ -795,7 +803,10 @@ This is a different algorithm from the saddle-point methods in
 <a href="#saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</a>, where the
 critic plays against the actor on the linear program; here it solves an
 equation for it.</p>
-<p><strong>Which critic errors matter.</strong> With a parameterized policy $\pi_\theta$, the
+<details class="derivation">
+<summary>Aside: which critic errors matter?
+</summary>
+<p>With a parameterized policy $\pi_\theta$, the
 actor uses the critic's $\hat{q}$ only through</p>
 <p>$$
 \sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta},
@@ -815,6 +826,7 @@ $\hat{q} \ne q_\pi$.<a href="https://github.com/timvieira/value-functions-are-la
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\boldsymbol{\delta}_\pi$.</p>
+</details>
 <h3 id="saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</h3>
 <p>Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,

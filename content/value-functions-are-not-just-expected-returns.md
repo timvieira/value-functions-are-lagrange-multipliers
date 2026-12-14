@@ -605,6 +605,9 @@ $\mu^*(s,a) > 0$ only where $q^*(s,a) = v^*(s)$.
 
 </div>
 
+<details class="derivation" markdown="1">
+<summary>Aside: what if p<sub>0</sub> misses some states?</summary>
+
 If some states have $p_0(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
 solutions. The uniqueness step pins $\boldsymbol{\lambda}$ down only where
@@ -620,6 +623,8 @@ T\boldsymbol{\lambda} \ge T^2\boldsymbol{\lambda} \ge \cdots \to \mathbf{v}^*$. 
 the least element of the dual feasible set, every $\mathbf{b} > 0$ picks it out,
 and the same policy is optimal from every start
 distribution.<a href="test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank">✓</a></footnote>
+
+</details>
 
 **A picture.** With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
@@ -650,7 +655,10 @@ until it reaches $\mathbf{v}^*$.
 <div id="vf-polytope"><img src="../figures/value-functions-polytope.png" alt="The value polytope and the dual feasible region of a two-state MDP" style="max-width:100%"></div>
 <script src="../figures/polytope.js"></script>
 
-**Why isn't the value polytope convex?** In the figure, the gray region is not
+<details class="derivation" markdown="1">
+<summary>Aside: why isn't the value polytope convex?</summary>
+
+In the figure, the gray region is not
 convex, and Dadashi et al. note that value polytopes generally aren't. The
 one-step lookahead explains why: it says which multipliers are value functions.
 
@@ -698,6 +706,8 @@ $\pi_1$ and $\pi_2$ in state $s'$ with weights $\delta_{\pi_1}(s')$ and
 $\delta_{\pi_2}(s')$. Those weights depend on where you start, so the averages for
 different start states are generally different policies, and no single policy has the
 averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank">✓</a>
+
+</details>
 
 So, the optimal value function is not just the expected return of the optimal
 policy. It's the vector of prices on the balance constraints. The Bellman
@@ -803,7 +813,10 @@ This is a different algorithm from the saddle-point methods in
 critic plays against the actor on the linear program; here it solves an
 equation for it.
 
-**Which critic errors matter.** With a parameterized policy $\pi_\theta$, the
+<details class="derivation" markdown="1">
+<summary>Aside: which critic errors matter?</summary>
+
+With a parameterized policy $\pi_\theta$, the
 actor uses the critic's $\hat{q}$ only through
 
 $$
@@ -825,6 +838,8 @@ $\hat{q} \ne q_\pi$.<a href="test_value_functions.py#test_compatible_critic" tit
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\boldsymbol{\delta}_\pi$.
+
+</details>
 
 ### Saddle-Point Methods for the Linear Program
 
