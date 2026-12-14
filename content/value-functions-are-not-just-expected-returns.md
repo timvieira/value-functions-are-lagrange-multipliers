@@ -392,19 +392,11 @@ Bellman equation and pushes the derivative through an infinite sum. The
 Lagrangian version says *why* $q_\pi$ shows up: it's assembled from the
 multipliers of the constraints that the policy feeds into.
 
-For a parameterized policy $\pi = \pi_\theta$, the chain rule finishes the job,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
-
-$$
-\begin{align*}
-\frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta}
-&= \sum_{s,a} \delta_\pi(s)\, q_\pi(s,a)\, \frac{\mathrm{d} \pi_\theta(a \mid s)}{\mathrm{d} \theta} \\
-&= \mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\left[ q_\pi(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta} \right]
-\end{align*}
-$$
-
-which is the usual
-[likelihood-ratio form](https://timvieira.github.io/blog/the-likelihood-ratio-gradient/).
-For a softmax policy, $\pi_\theta(a \mid s) \propto \exp \theta(s,a)$, it's
+For a parameterized policy $\pi_\theta$, the chain rule turns this into the
+usual [likelihood-ratio form](https://timvieira.github.io/blog/the-likelihood-ratio-gradient/),
+$\mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\big[ q_\pi(s,a)\, \mathrm{d} \log \pi_\theta(a \mid s) / \mathrm{d} \theta \big]$,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
+and for a softmax policy, $\pi_\theta(a \mid s) \propto \exp \theta(s,a)$, the
+gradient with respect to $\theta(s,a)$ is
 $\delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
 
 *Where's the advantage?* The constraint has more than one correct way to write
