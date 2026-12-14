@@ -24,8 +24,8 @@ What the comparison shows (costs in matrix-vector products with K or Kᵀ):
 
   * Extragradient with a guessed step size (α = 0.1) is very slow; on a 50-state MDP it makes
     no progress in 40,000 products.
-  * PDHG (Chambolle and Pock, 2011) with a step size tied to the constraint matrix, α < 1/‖K‖,
-    converges, but sublinearly.
+  * PDHG, the primal-dual hybrid gradient method (Chambolle and Pock, 2011), with a step size
+    tied to the constraint matrix, α < 1/‖K‖, converges, but sublinearly.
   * Restarting from the running average once the KKT error has dropped enough gives linear
     convergence on linear programs (Applegate, Hinder, Lu, and Lubin, 2023).
   * A primal weight ω, with primal step α/ω and dual step α ω (Applegate et al., 2021, PDLP),

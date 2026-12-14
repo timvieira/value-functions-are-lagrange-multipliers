@@ -313,19 +313,19 @@ $$
 $$
 
 which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
-$\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point,
-it's also the derivative of the return, and it's worth being precise about
-which derivative. The policy moves the return in two ways: *directly*, through
-$\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, and *indirectly*, by changing the
-occupancy measure $\boldsymbol{\delta}_\pi$. The total derivative, written with
-$\mathrm{d}$, follows a change through the solved quantities, so
-$\mathrm{d}J_\pi / \mathrm{d}\pi$ counts both effects. A partial derivative,
-written with $\partial$, of
-$\mathcal{L}$ counts only the direct one, because it holds
-$\boldsymbol{\delta}$ and $\boldsymbol{\lambda}$ fixed. (In automatic
-differentiation, these are the adjoint and the local derivative; in economics,
-the total and the direct effect.) The right multipliers make the indirect effect
-vanish.
+$\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point
+it's also the derivative of the return, but a different *kind* of
+derivative.<footnote>A partial derivative ($\partial$) nudges one variable and
+holds the others fixed; a total derivative ($\mathrm{d}$) lets the variables
+that the constraints tie to it follow along.
+For more, see Wikipedia on
+[total derivatives with indirect dependencies](https://en.wikipedia.org/wiki/Derivative_%28multivariable_calculus%29#Example:_Differentiation_with_indirect_dependencies).</footnote>
+The policy moves the return *directly*, through $\mathbf{r}_\pi$ and
+$\mathbf{P}_\pi$, and *indirectly*, through $\boldsymbol{\delta}_\pi$. The total
+derivative $\mathrm{d}J_\pi/\mathrm{d}\pi$ counts both, while the partial
+derivative $\partial\mathcal{L}/\partial\pi$ counts only the direct one. The
+right multipliers make the indirect effect vanish. (In automatic
+differentiation, these are the adjoint and the local derivative.)
 
 <div class="theorem" markdown="1">
 
@@ -850,9 +850,11 @@ A word of caution: the naive versions of these saddle-point methods that I
 tried converged far more slowly than policy iteration on small tabular
 problems. The fix comes from the linear programming literature, which is the
 point of this whole post: once a problem has an optimization form, its toolbox
-comes for free. Use PDHG
-([Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)) with
-a step size tied to the norm of the constraint matrix. Restart it from its
+comes for free. Use the primal–dual hybrid gradient method (PDHG;
+[Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)). It is
+gradient descent–ascent with one change: the step on $\boldsymbol{\lambda}$ is
+taken at an extrapolated primal point, one step further along $\mu$'s last
+move. Give it a step size tied to the norm of the constraint matrix. Restart it from its
 running average, which gives linear convergence on linear programs
 ([Applegate et al., 2023](https://doi.org/10.1007/s10107-022-01901-9)). Add a
 *primal weight* that balances the primal and dual step sizes
@@ -958,7 +960,7 @@ The value function does not have to be introduced as a definition.
 
 * The same calculation covers average reward, entropy regularization and
   function approximation. And once the problem is a linear program, its
-  toolbox applies: restarted PDHG with a primal weight converges where naive
+  toolbox applies: restarted primal–dual hybrid gradient (PDHG) with a primal weight converges where naive
   saddle-point methods stall.
 
 * The notation can follow the program: bare symbols are its free variables, a
