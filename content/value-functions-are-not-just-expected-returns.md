@@ -829,6 +829,15 @@ and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\boldsymbol{\delta}_\pi$.
 
+The critic's weights are useful in their own right. The least-squares
+conditions say $\mathbf{F}_\theta\, \mathbf{w} = \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$, where
+$\mathbf{F}_\theta = \sum_{s,a} \mu(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta} \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta}^{\!\top}$
+is the policy's Fisher information. So
+$\mathbf{w} = \mathbf{F}_\theta^{-1}\, \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$ is the
+*natural* gradient, and an actor that steps along $\mathbf{w}$ gets it for
+free, without forming $\mathbf{F}_\theta$
+([Kakade, 2002](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html)).<a href="test_value_functions.py#test_compatible_critic_weights_are_natural_gradient" title="test_compatible_critic_weights_are_natural_gradient" class="verified" target="_blank">✓</a>
+
 </details>
 
 ### Saddle-Point Methods for the Linear Program
@@ -1009,9 +1018,9 @@ connection has paid off. Gradient TD's auxiliary weight vector is the dual
 variable of a convex–concave saddle-point problem, which gave the first
 finite-sample bounds for the family and new, faster variants (Liu et al.).
 Policy iteration is the exact semismooth Newton method on the Bellman equation,
-with local quadratic convergence (Gargiani et al.). The natural policy gradient
-moves toward the greedy action that one step of policy iteration would choose
-(Kakade). And SBEED smooths the Bellman optimality equation into a primal–dual
+with local quadratic convergence (Gargiani et al.). The compatible critic's weights
+are the natural policy gradient, which moves toward the greedy action that one
+step of policy iteration would choose (Kakade). And SBEED smooths the Bellman optimality equation into a primal–dual
 problem with convergence guarantees under nonlinear function approximation
 (Dai et al.).
 
