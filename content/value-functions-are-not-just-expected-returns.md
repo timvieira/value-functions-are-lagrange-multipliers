@@ -89,12 +89,9 @@ $$
 
 and the advantage, $q_\pi(s,a) - v_\pi(s)$.
 
-Then come the theorems:
-the policy gradient theorem, policy improvement, the linear programming
-formulation, ... each with its own proof and its own bag of tricks.
-
-The value function is presented as a *definition* that turns out to be useful.
-Let's see where it comes from instead, and why it keeps showing up.
+Then come the theorems: the policy gradient theorem, policy improvement, the
+linear programming formulation, ... each with its own proof and its own bag of
+tricks. Here, they all come from one Lagrangian.
 
 
 ## Value Functions by the Method of Lagrange Multipliers
@@ -208,10 +205,9 @@ they take once the constraints are solved.
   J(\pi, \boldsymbol{\delta}_\pi)$. A star marks the optimum, as in $\pi^*$
   and $J^*$.
 
-* $\mathrm{d}$ is a total derivative, which follows a change through the
-  solved quantities. $\partial$ is a partial derivative, which holds the other
-  free variables fixed; $\partial_{\boldsymbol{\lambda}} \mathcal{L}$ is short
-  for $\partial \mathcal{L} / \partial \boldsymbol{\lambda}$.
+* $\partial_{\boldsymbol{\lambda}} \mathcal{L}$ is short for the partial
+  derivative $\partial \mathcal{L} / \partial \boldsymbol{\lambda}$, which
+  holds the other free variables fixed.
 
 ### The Lagrangian
 
@@ -302,27 +298,6 @@ Note that $\mathbf{v}_\pi$ keeps its usual, unnormalized definition: the
 $(1-\gamma)$ in $J_\pi$ lives in
 $\mathbf{b}$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
-The shared matrix has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
-\gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
-the *successor representation* ([Dayan, 1993](https://doi.org/10.1162/neco.1993.5.4.613)): $M_\pi(s, s')$ is the expected
-discounted number of visits to $s'$ starting from $s$. Each row of
-$\mathbf{M}_\pi$, times $1-\gamma$, is the occupancy measure of a run that
-starts in that row's state, and $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top
-\mathbf{M}_\pi$ mixes the rows by the start distribution. Each column says how
-much the values depend on the reward in that column's state, $\mathbf{v}_\pi =
-\mathbf{M}_\pi \mathbf{r}_\pi$. Its entries are derivatives of both passes,
-
-$$
-M_\pi(s, s') = \frac{d\delta_\pi(s')}{db(s)} = \frac{dv_\pi(s)}{dr_\pi(s')}
-$$
-
-so the forward and backward passes are two readings of one table. If the
-rewards are linear in features, $\mathbf{r}_\pi = \boldsymbol{\Phi}
-\mathbf{w}$, then $\mathbf{v}_\pi = \boldsymbol{\Psi}_\pi \mathbf{w}$, where
-$\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$ are the *successor
-features* of [Barreto et al. (2017)](https://arxiv.org/abs/1606.05312), who put the features on transitions
-$(s, a, s')$ rather than states.<a href="test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank">✓</a>
-
 Also notice what's missing: $\boldsymbol{\delta}$ dropped out. The Lagrangian is linear in
 $\boldsymbol{\delta}$, so the multipliers don't depend on where the policy actually goes. We
 can evaluate a policy in states that it never visits. That's why the value
@@ -342,8 +317,10 @@ $\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better
 it's also the derivative of the return, and it's worth being precise about
 which derivative. The policy moves the return in two ways: *directly*, through
 $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, and *indirectly*, by changing the
-occupancy measure $\boldsymbol{\delta}_\pi$. The total derivative
-$\mathrm{d}J_\pi / \mathrm{d}\pi$ counts both effects. A partial derivative of
+occupancy measure $\boldsymbol{\delta}_\pi$. The total derivative, written with
+$\mathrm{d}$, follows a change through the solved quantities, so
+$\mathrm{d}J_\pi / \mathrm{d}\pi$ counts both effects. A partial derivative,
+written with $\partial$, of
 $\mathcal{L}$ counts only the direct one, because it holds
 $\boldsymbol{\delta}$ and $\boldsymbol{\lambda}$ fixed. (In automatic
 differentiation, these are the adjoint and the local derivative; in economics,
@@ -493,6 +470,28 @@ The backward pass through the linear solve *is* policy evaluation: it solves
 the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.
+
+Both passes share one matrix, and it has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
+\gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
+the *successor representation* ([Dayan, 1993](https://doi.org/10.1162/neco.1993.5.4.613)): $M_\pi(s, s')$ is the expected
+discounted number of visits to $s'$ starting from $s$. Each row of
+$\mathbf{M}_\pi$, times $1-\gamma$, is the occupancy measure of a run that
+starts in that row's state, and $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top
+\mathbf{M}_\pi$ mixes the rows by the start distribution. Each column says how
+much the values depend on the reward in that column's state, $\mathbf{v}_\pi =
+\mathbf{M}_\pi \mathbf{r}_\pi$. Its entries are derivatives of both passes,
+
+$$
+M_\pi(s, s') = \frac{\mathrm{d}\delta_\pi(s')}{\mathrm{d}b(s)} = \frac{\mathrm{d}v_\pi(s)}{\mathrm{d}r_\pi(s')}
+$$
+
+so the forward and backward passes are two readings of one table. If the
+rewards are linear in features, $\mathbf{r}_\pi = \boldsymbol{\Phi}
+\mathbf{w}$, then $\mathbf{v}_\pi = \boldsymbol{\Psi}_\pi \mathbf{w}$, where
+$\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$ are the *successor
+features* of [Barreto et al. (2017)](https://arxiv.org/abs/1606.05312), who put the features on transitions
+$(s, a, s')$ rather than states.<a href="test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank">✓</a>
+
 
 ## The Optimal Value Function Is the Optimal Multiplier
 
