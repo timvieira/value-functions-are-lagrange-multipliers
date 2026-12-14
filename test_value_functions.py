@@ -685,7 +685,8 @@ def test_restarted_pdhg():
     On a 50-state MDP, extragradient with a guessed step size makes no progress in 40,000
     matrix-vector products; PDHG with a step size tied to ‖K‖, restarts from the running
     average, and primal weight ω = 1/(1-γ) reaches ‖λ - v*‖∞ < 1e-8 in about 5,000.  Value
-    iteration needs about 200.  (saddle_lp.py, in this folder, has the full comparison.)"""
+    iteration needs about 200.  The primal weight balances the scales: Σ μ* = 1, while v* has
+    entries of size up to ‖r‖/(1-γ).  (saddle_lp.py, in this folder, has the full comparison.)"""
     M = MDP(S=50, A=5)
     S, A, γ, r, b = M.S, M.A, M.γ, M.r.ravel(), M.b
     K = np.repeat(M.I, A, axis=1) - γ * M.p.reshape(S * A, S).T      # μ flattened to [s*A + a]
@@ -717,6 +718,9 @@ def test_restarted_pdhg():
     λ, t = np.zeros(S), 0
     while np.abs(λ - v_star).max() >= 1e-8: λ, t = M.q(λ).max(axis=1), t + 1   # value iteration
     assert t < 250
+    π_star = greedy(M.q(v_star))                    # why ω = 1/(1-γ): the scales of μ* and v*
+    assert np.isclose((M.δ_π(π_star)[:, None] * π_star).sum(), 1)      # Σ μ* = 1
+    assert np.abs(v_star).max() <= np.abs(M.r).max() / (1 - γ)          # |v*| <= ‖r‖/(1-γ)
 
 
 # ----------------------------------------------------------------------------

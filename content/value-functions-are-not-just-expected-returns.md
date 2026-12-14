@@ -852,8 +852,8 @@ running average, which gives linear convergence on linear programs
 *primal weight* that balances the primal and dual step sizes
 ([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
 $1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
-$\lVert r \rVert/(1-\gamma)$, while the primal variables carry total mass only
-$1-\gamma$. On a random 50-state MDP, these changes take the method from no
+$\lVert r \rVert/(1-\gamma)$, while the primal variables sum to one,
+$\sum_{s,a} \mu(s,a) = 1$. On a random 50-state MDP, these changes take the method from no
 progress in 40,000 matrix–vector products to $\lVert \mathbf{v} - \mathbf{v}^*
 \rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value iteration needs
 about 200. (The naive and improved solvers are side by side in

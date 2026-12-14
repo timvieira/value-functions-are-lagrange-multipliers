@@ -30,7 +30,7 @@ What the comparison shows (costs in matrix-vector products with K or Kᵀ):
     convergence on linear programs (Applegate, Hinder, Lu, and Lubin, 2023).
   * A primal weight ω, with primal step α/ω and dual step α ω (Applegate et al., 2021, PDLP),
     removes most of the slow start.  ω = 1/(1-γ) works well: v* has entries of size
-    ‖r‖/(1-γ), while the primal variables carry total mass only Σ μ = 1-γ.
+    ‖r‖/(1-γ), while the primal variables sum to one, Σ μ = 1.
   * Even then, value iteration needs far fewer products, because it exploits the contraction.
 
 Best response.  Against fixed multipliers λ, the Lagrangian is linear in μ, with coefficient
