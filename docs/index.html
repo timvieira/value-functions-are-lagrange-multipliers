@@ -146,7 +146,7 @@ decision processes, policies, value functions, and the Bellman equation. You're
 also comfortable with multivariable calculus and a little linear algebra:
 gradients, the chain rule, and solving linear systems. Some exposure to
 Lagrange multipliers and linear programming duality helps.</p>
-<p><a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py" class="verified" target="_blank" data-snippets="test_value_functions.py::__file__">✓</a> = numerically verified. Each check mark links to the test file,
+<p><a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py" class="verified" target="_blank" data-snippets="test_value_functions.py::__file__">✓</a> = numerically verified. Each check mark links to the test file,
 <a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py::__whole__">test_value_functions.py</a>,
 and clicking one shows the code of its test.</p>
 <div class="toc">
@@ -225,11 +225,11 @@ $\mathbf{b} = (1-\gamma)\, \mathbf{p}_0$. In code,</p>
     <span class="k">return</span> <span class="n">δ</span> <span class="o">@</span> <span class="n">r_π</span>                             <span class="c1"># the average reward under δ</span>
 </code></pre></div>
 
-<p>This program is tested.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_program_for_J" title="test_program_for_J" class="verified" target="_blank" data-snippets="test_value_functions.py::test_program_for_J">✓</a></p>
+<p>This program is tested.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_program_for_J" title="test_program_for_J" class="verified" target="_blank" data-snippets="test_value_functions.py::test_program_for_J">✓</a></p>
 <p>In math, $J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$, where
 $\boldsymbol{\delta}_\pi$ is the unique solution to the <em>balance
 equations</em>, written, as usual for distributions, with $\boldsymbol{\delta}_\pi$ as a
-row vector that multiplies $\mathbf{P}_\pi$ from the left,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
+row vector that multiplies $\mathbf{P}_\pi$ from the left,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
 <p>$$
 \boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi
 $$</p>
@@ -243,17 +243,17 @@ restart, $b(s') = (1-\gamma)\, p_0(s')$, or flowed in along a transition
 (possibly from $s'$ itself). The restart is literal: $\boldsymbol{\delta}_\pi$ is
 the stationary distribution of the process that, at every step, jumps to a
 fresh state $s \sim p_0$ with probability $1-\gamma$, and otherwise follows
-$\pi$ and $p$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a><label class="sidenote-number"></label><span class="margin-note">Equivalently,
+$\pi$ and $p$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a><label class="sidenote-number"></label><span class="margin-note">Equivalently,
 $\delta_\pi(s) = (1-\gamma) \sum_{t=0}^\infty \gamma^t \Pr[s_t = s]$: a visit at time
 $t$ counts $\gamma^t$, and the factor $(1-\gamma)$ makes the weights sum to
-one.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_series" title="test_occupancy_series" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_series">✓</a> Summing the balance equations over $s'$
+one.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_series" title="test_occupancy_series" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_series">✓</a> Summing the balance equations over $s'$
 gives the same normalization: the total mass $m = \sum_s \delta_\pi(s)$ satisfies
 $m = (1-\gamma) + \gamma m$, so $m = 1$, and we never need to add a sum-to-one
 constraint (but see the average-reward case
 <a href="#vf-generalizations">below</a>). A related reading <em>ends</em> the episode
 with probability $1-\gamma$ at each step, e.g., by moving to an absorbing state
 with zero reward. Then $\delta_\pi(s)$ is $(1-\gamma)$ times the expected number of
-visits to $s$ before the episode ends.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_absorbing_reading" title="test_occupancy_absorbing_reading" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_absorbing_reading">✓</a> That is <em>not</em> the stationary
+visits to $s$ before the episode ends.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_absorbing_reading" title="test_occupancy_absorbing_reading" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_absorbing_reading">✓</a> That is <em>not</em> the stationary
 distribution of the chain with the absorbing state, which puts all its mass on
 the absorbing state, so the restart version is the one to keep in
 mind.</span></p>
@@ -318,7 +318,7 @@ $\boldsymbol{\lambda}$ of multipliers:</p>
 + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
 $$</p>
 <p>Let's set the partial derivatives of $\mathcal{L}$ to zero, one variable type
-at a time.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lagrangian_gradients test_value_functions.py::test_vector_form">✓</a></p>
+at a time.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lagrangian_gradients test_value_functions.py::test_vector_form">✓</a></p>
 <p><strong>Multipliers</strong> ($\boldsymbol{\lambda}$): Setting the gradient with respect to the
 multipliers to zero gives back the constraints,</p>
 <p>$$
@@ -331,7 +331,7 @@ multipliers to zero gives back the constraints,</p>
 \end{align*}
 $$</p>
 <p>So $\boldsymbol{\delta}$ must be the occupancy measure,
-$\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank" data-snippets="test_value_functions.py::test_forward_pass_is_occupancy">✓</a>
+$\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank" data-snippets="test_value_functions.py::test_forward_pass_is_occupancy">✓</a>
 This is the <em>forward pass</em>: it computes the intermediate variables from the
 inputs.</p>
 <p><strong>Intermediate variables</strong> ($\boldsymbol{\delta}$): Setting the gradient with
@@ -352,7 +352,7 @@ $$</p>
 $$</p>
 <p><em>Key observation</em>: This equation should look very familiar. It is
 <em>exactly</em> the Bellman equation! Its unique solution is $\boldsymbol{\lambda}_\pi =
-\mathbf{v}_\pi$, the vector of values $v_\pi(s)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backward_pass_is_policy_evaluation">✓</a>
+\mathbf{v}_\pi$, the vector of values $v_\pi(s)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backward_pass_is_policy_evaluation">✓</a>
 Policy evaluation is the <em>backward pass</em>: it propagates credit from the rewards
 back to the states that lead to them.</p>
 <p>The expression in parentheses will keep coming back, so let's name it. For any
@@ -376,7 +376,7 @@ J_\pi = \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\
 $$</p>
 <p>Grouping the left pair first gives $\boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$
 (forward), and grouping the right pair first gives $\mathbf{b}^\top
-\mathbf{v}_\pi$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a></p>
+\mathbf{v}_\pi$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a></p>
 <p>The shared matrix has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
 \gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
 the <em>successor representation</em> (<a href="https://doi.org/10.1162/neco.1993.5.4.613">Dayan, 1993</a>): $M_\pi(s, s')$ is the expected
@@ -394,7 +394,7 @@ rewards are linear in features, $\mathbf{r}_\pi = \boldsymbol{\Phi}
 \mathbf{w}$, then $\mathbf{v}_\pi = \boldsymbol{\Psi}_\pi \mathbf{w}$, where
 $\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$ are the <em>successor
 features</em> of <a href="https://arxiv.org/abs/1606.05312">Barreto et al. (2017)</a>, who put the features on transitions
-$(s, a, s')$ rather than states.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_successor_representation">✓</a></p>
+$(s, a, s')$ rather than states.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_successor_representation">✓</a></p>
 <p>Also notice what's missing: $\boldsymbol{\delta}$ dropped out. The Lagrangian is linear in
 $\boldsymbol{\delta}$, so the multipliers don't depend on where the policy actually goes. We
 can evaluate a policy in states that it never visits. That's why the value
@@ -419,7 +419,7 @@ differentiation, these are the adjoint and the local derivative; in economics,
 the total and the direct effect.) The right multipliers make the indirect effect
 vanish.</p>
 <div class="theorem">
-<p><strong>Proposition (policy gradient theorem):</strong> For any policy $\pi$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_policy_gradient_theorem" title="test_policy_gradient_theorem" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_gradient_theorem">✓</a></p>
+<p><strong>Proposition (policy gradient theorem):</strong> For any policy $\pi$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_policy_gradient_theorem" title="test_policy_gradient_theorem" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_gradient_theorem">✓</a></p>
 <p>$$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
 = \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi}
@@ -429,10 +429,10 @@ $$</p>
 <summary>Proof</summary>
 <p>Since $\boldsymbol{\delta}_\pi$ satisfies the constraints, the second term of the Lagrangian
 is zero, so $J_\pi = \mathcal{L}(\pi, \boldsymbol{\delta}_\pi, \boldsymbol{\lambda})$ for <em>any</em>
-$\boldsymbol{\lambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank" data-snippets="test_value_functions.py::test_return_is_lagrangian_for_any_multipliers">✓</a> Differentiate both sides with respect to $\pi$, remembering that
+$\boldsymbol{\lambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank" data-snippets="test_value_functions.py::test_return_is_lagrangian_for_any_multipliers">✓</a> Differentiate both sides with respect to $\pi$, remembering that
 $\boldsymbol{\delta}_\pi$ depends on $\pi$ (by the
 <a href="https://en.wikipedia.org/wiki/Implicit_function_theorem">implicit function theorem</a>,
-because $\mathbf{I} - \gamma \mathbf{P}_\pi$ is invertible):<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank" data-snippets="test_value_functions.py::test_total_derivative_is_direct_plus_indirect">✓</a></p>
+because $\mathbf{I} - \gamma \mathbf{P}_\pi$ is invertible):<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank" data-snippets="test_value_functions.py::test_total_derivative_is_direct_plus_indirect">✓</a></p>
 <p>$$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
 = \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
@@ -450,7 +450,7 @@ computed, $\delta_\pi(s)\, q_\pi(s,a)$. <span class="qed">$\blacksquare$</span><
 Bellman equation and pushes the derivative through an infinite sum. The
 Lagrangian version says <em>why</em> $q_\pi$ shows up: it's assembled from the
 multipliers of the constraints that the policy feeds into.</p>
-<p>For a parameterized policy $\pi = \pi_\theta$, the chain rule finishes the job,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a></p>
+<p>For a parameterized policy $\pi = \pi_\theta$, the chain rule finishes the job,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a></p>
 <p>$$
 \begin{align*}
 \frac{\mathrm{d} J_{\pi_\theta}}{\mathrm{d} \theta}
@@ -461,13 +461,13 @@ $$</p>
 <p>which is the usual
 <a href="https://timvieira.github.io/blog/the-likelihood-ratio-gradient/">likelihood-ratio form</a>.
 For a softmax policy, $\pi_\theta(a \mid s) \propto \exp \theta(s,a)$, it's
-$\delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_softmax_policy_gradient">✓</a></p>
+$\delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_softmax_policy_gradient">✓</a></p>
 <p><em>Where's the advantage?</em> The constraint has more than one correct way to write
 it. Since $\sum_a \pi(a \mid s) = 1$, we could have written its left-hand side
 as $\sum_{a} \delta(s')\, \pi(a \mid s')$ instead of $\delta(s')$. That
 Lagrangian has the same multipliers, but its gradient with respect to the
 policy is $\delta_\pi(s) \left( q_\pi(s,a) - v_\pi(s) \right)$ instead of $\delta_\pi(s)\,
-q_\pi(s,a)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_equivalent_constraint_gives_advantage" title="test_equivalent_constraint_gives_advantage" class="verified" target="_blank" data-snippets="test_value_functions.py::test_equivalent_constraint_gives_advantage">✓</a>
+q_\pi(s,a)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_equivalent_constraint_gives_advantage" title="test_equivalent_constraint_gives_advantage" class="verified" target="_blank" data-snippets="test_value_functions.py::test_equivalent_constraint_gives_advantage">✓</a>
 The two differ by $\delta_\pi(s)\, v_\pi(s)$, which is the same for every
 action, so it's invisible to any change of the policy that keeps it a
 distribution. In other words, the advantage form of the policy gradient, with its
@@ -481,7 +481,7 @@ the probability mass that enters state $s$ by restarting.</p>
 <div class="theorem">
 <p><strong>Proposition (the value function is a shadow price, and backprop computes it):</strong>
 Treat the restart mass $\mathbf{b}$ as an input of the program for $J_\pi$,
-alongside the policy $\pi$. Then<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_value_is_shadow_price" title="test_value_is_shadow_price, test_backprop_computes_value_function" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_is_shadow_price test_value_functions.py::test_backprop_computes_value_function">✓</a></p>
+alongside the policy $\pi$. Then<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_is_shadow_price" title="test_value_is_shadow_price, test_backprop_computes_value_function" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_is_shadow_price test_value_functions.py::test_backprop_computes_value_function">✓</a></p>
 <p>$$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
 $$</p>
@@ -544,7 +544,7 @@ knows nothing about MDPs.</p>
 <p>This is also where the $(1-\gamma)$ in $J_\pi$ went. The value function keeps its
 usual, unnormalized definition, and the factor lives in the restart mass
 $\mathbf{b} = (1-\gamma)\, \mathbf{p}_0$, so $J_\pi = \mathbf{b}^\top
-\mathbf{v}_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
+\mathbf{v}_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
 <h2 id="the-optimal-value-function-is-the-optimal-multiplier">The Optimal Value Function Is the Optimal Multiplier</h2>
 <p>So far, the policy has been fixed. What about optimizing it? Let's put $\pi$
 back in as a decision variable, along with its constraints, $\pi(a \mid s) \ge
@@ -590,7 +590,7 @@ $$</p>
 <div class="theorem">
 <p><strong>Proposition:</strong> Suppose $p_0(s) > 0$ for every state. Then the dual linear
 program has the unique solution $\boldsymbol{\lambda}^* = \mathbf{v}^*$, the optimal value
-function.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_lp_multipliers_are_optimal_values" title="test_lp_multipliers_are_optimal_values" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_multipliers_are_optimal_values">✓</a> Moreover, at the optimum,</p>
+function.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lp_multipliers_are_optimal_values" title="test_lp_multipliers_are_optimal_values" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_multipliers_are_optimal_values">✓</a> Moreover, at the optimum,</p>
 <ul>
 <li>the slack is the negated optimal advantage, $\eta^*(s,a) = v^*(s) - q^*(s,a) \ge 0$;</li>
 <li>complementary slackness, $\mu^*(s,a)\, \eta^*(s,a) = 0$, says that an
@@ -605,7 +605,7 @@ function.<a href="https://github.com/timvieira/value-functions-are-lagrange-mult
 equation, $v^*(s) = \max_a q^*(s,a)$, has a unique solution $\mathbf{v}^*$, and a
 policy $\pi^*$ that is greedy with respect to $q^*$ has $\mathbf{v}_{\pi^*} =
 \mathbf{v}^*$ (<a href="https://doi.org/10.1002/9780470316887">Puterman, 1994</a>, Chapter 6). The rest is linear
-programming duality.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_lp_duality_proof" title="test_lp_duality_proof" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_duality_proof">✓</a></p>
+programming duality.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lp_duality_proof" title="test_lp_duality_proof" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_duality_proof">✓</a></p>
 <p><em>Dual feasibility.</em> $v^*(s) = \max_a q^*(s,a) \ge q^*(s,a)$ for every $s$ and
 $a$, so $\boldsymbol{\lambda} = \mathbf{v}^*$ satisfies every dual constraint, with
 slack $\eta^*(s,a) = v^*(s) - q^*(s,a) \ge 0$.</p>
@@ -622,7 +622,7 @@ $\boldsymbol{\lambda}$ satisfies that action's constraint with equality:
 $\boldsymbol{\lambda} = \mathbf{r}_{\pi^*} + \gamma \mathbf{P}_{\pi^*} \boldsymbol{\lambda}$. That's the
 backward pass for $\pi^*$, and its unique solution is $\mathbf{v}_{\pi^*} =
 \mathbf{v}^*$.</p>
-<p>The remaining claims are the KKT conditions:<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_kkt_at_optimum" title="test_kkt_at_optimum" class="verified" target="_blank" data-snippets="test_value_functions.py::test_kkt_at_optimum">✓</a>
+<p>The remaining claims are the KKT conditions:<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_kkt_at_optimum" title="test_kkt_at_optimum" class="verified" target="_blank" data-snippets="test_value_functions.py::test_kkt_at_optimum">✓</a>
 stationarity gave us $\eta^*(s,a) = v^*(s) - q^*(s,a)$, and complementary slackness says that
 $\mu^*(s,a) > 0$ only where $q^*(s,a) = v^*(s)$.
 <span class="qed">$\blacksquare$</span></p>
@@ -633,7 +633,7 @@ and it still solves the dual program, but the dual program can have other
 solutions. The uniqueness step pins $\boldsymbol{\lambda}$ down only where
 $\delta_{\pi^*}(s) > 0$: every dual optimum equals $\mathbf{v}^*$ on the states that
 $p_0$ reaches by taking optimal actions, and elsewhere it can be anything
-feasible.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank" data-snippets="test_value_functions.py::test_dual_lp_without_full_support">✓</a><label class="sidenote-number"></label><span class="margin-note">Why doesn't the
+feasible.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank" data-snippets="test_value_functions.py::test_dual_lp_without_full_support">✓</a><label class="sidenote-number"></label><span class="margin-note">Why doesn't the
 dual's solution depend on $\mathbf{b}$? The dual constraints say $\boldsymbol{\lambda} \ge
 T\boldsymbol{\lambda}$, where $T$ is the Bellman optimality operator: the right
 side of the Bellman optimality equation, with $\boldsymbol{\lambda}$ in place of
@@ -642,7 +642,7 @@ $\mathbf{v}^*$, so every feasible $\boldsymbol{\lambda}$ satisfies $\boldsymbol{
 T\boldsymbol{\lambda} \ge T^2\boldsymbol{\lambda} \ge \cdots \to \mathbf{v}^*$. So $\mathbf{v}^*$ is
 the least element of the dual feasible set, every $\mathbf{b} > 0$ picks it out,
 and the same policy is optimal from every start
-distribution.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank" data-snippets="test_value_functions.py::test_least_element">✓</a></span></p>
+distribution.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank" data-snippets="test_value_functions.py::test_least_element">✓</a></span></p>
 <p><strong>A picture.</strong> With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
 two-state, two-action MDP from <a href="https://arxiv.org/abs/1901.11524">Dadashi et al. (2019)</a>. The gray region is the
@@ -653,7 +653,7 @@ pair.</p>
 <p>The two regions touch at exactly one point, the star, $\mathbf{v}^*$. Every value
 function is below it and every feasible multiplier is above it, which is weak
 duality in coordinates: $J_\pi = \mathbf{b}^\top \mathbf{v}_\pi \le \mathbf{b}^\top \mathbf{v}^* \le \mathbf{b}^\top
-\boldsymbol{\lambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_and_dual_region">✓</a>
+\boldsymbol{\lambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_and_dual_region">✓</a>
 The dotted line is the level set $\mathbf{b}^\top \boldsymbol{\lambda} = J^*$: it supports both
 regions at $\mathbf{v}^*$, and that is strong duality. The two regions also share their
 walls. Dadashi et al. showed that policies that agree in every state but one
@@ -676,7 +676,7 @@ convex, and Dadashi et al. note that value polytopes generally aren't. The
 one-step lookahead explains why: it says which multipliers are value functions.</p>
 <div class="theorem">
 <p><strong>Proposition:</strong> $\boldsymbol{\lambda} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
-for every state $s$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a>
+for every state $s$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a>
 $$
 \min_a q_{\boldsymbol{\lambda}}(s,a) \le \lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a).
 $$</p>
@@ -710,7 +710,7 @@ occupancy measure of the policy $\pi(a \mid s') = \mu(s',a)/\delta(s')$, which m
 $\pi_1$ and $\pi_2$ in state $s'$ with weights $\delta_{\pi_1}(s')$ and
 $\delta_{\pi_2}(s')$. Those weights depend on where you start, so the averages for
 different start states are generally different policies, and no single policy has the
-averaged values.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a></p>
+averaged values.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a></p>
 <p>So, the optimal value function is not just the expected return of the optimal
 policy. It's the vector of prices on the balance constraints. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
@@ -738,7 +738,7 @@ policy iteration can skip step 1 entirely. That's why you never see occupancy
 measures in policy iteration: they're there, but their only job is to scale
 the gradient, and greedy steps don't care about scale. The steps reach the
 optimum of the linear program, and $J_\pi$ never decreases along the way (that's
-the policy improvement theorem).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_policy_iteration_is_block_coordinate" title="test_policy_iteration_is_block_coordinate" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_iteration_is_block_coordinate">✓</a></p>
+the policy improvement theorem).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_policy_iteration_is_block_coordinate" title="test_policy_iteration_is_block_coordinate" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_iteration_is_block_coordinate">✓</a></p>
 <h3 id="actorcritic-methods-solve-the-backward-pass-inexactly">Actor–Critic Methods Solve the Backward Pass Inexactly</h3>
 <p>Policy <em>gradient</em> methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
@@ -756,7 +756,7 @@ $\partial_{\boldsymbol{\delta}} \mathcal{L} = \mathbf{r}_\pi + \gamma \mathbf{P}
 temporal-difference error. Call it $\mathbf{e}$.</p>
 <div class="theorem">
 <p><strong>Proposition (critic bias):</strong> For any policy $\pi$ and any multipliers
-$\boldsymbol{\lambda}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
+$\boldsymbol{\lambda}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
 <p>$$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
 = \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
@@ -789,7 +789,7 @@ pass, $\boldsymbol{\lambda} \leftarrow \mathbf{r}_\pi + \gamma \mathbf{P}_\pi
 \boldsymbol{\lambda}$, shrinks $\mathbf{v}_\pi - \boldsymbol{\lambda}$ by a
 factor of $\gamma$ (in the max norm), so after $K$ sweeps from
 $\boldsymbol{\lambda}_0$ the bias is at most $\gamma^{K+1}\, \delta_\pi(s)\,
-\lVert \mathbf{v}_\pi - \boldsymbol{\lambda}_0 \rVert_\infty$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank" data-snippets="test_value_functions.py::test_critic_sweeps">✓</a>
+\lVert \mathbf{v}_\pi - \boldsymbol{\lambda}_0 \rVert_\infty$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank" data-snippets="test_value_functions.py::test_critic_sweeps">✓</a>
 Policy iteration is the limit $K = \infty$, with a greedy step for the actor.
 This is a different algorithm from the saddle-point methods in
 <a href="#saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</a>, where the
@@ -810,7 +810,7 @@ every action was invisible. So the critic only needs the projection of
 $q_\pi$ onto the scores, and a critic built from the scores themselves,
 $\hat{q} = \mathbf{w}^\top \mathrm{d} \log \pi_\theta / \mathrm{d}\theta$, fit to
 $q_\pi$ by least squares weighted by $\mu$, gives the exact gradient even though
-$\hat{q} \ne q_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank" data-snippets="test_value_functions.py::test_compatible_critic">✓</a> These are the <em>compatible</em> features of
+$\hat{q} \ne q_\pi$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank" data-snippets="test_value_functions.py::test_compatible_critic">✓</a> These are the <em>compatible</em> features of
 <a href="https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html">Sutton et al. (1999)</a>,
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
@@ -842,7 +842,7 @@ $1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
 $\lVert r \rVert/(1-\gamma)$, while the primal variables carry total mass only
 $1-\gamma$. On a random 50-state MDP, these changes take the method from no
 progress in 40,000 matrix–vector products to $\lVert \mathbf{v} - \mathbf{v}^*
-\rVert_\infty < 10^{-8}$ in about 5,000.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank" data-snippets="test_value_functions.py::test_restarted_pdhg">✓</a> Value iteration needs
+\rVert_\infty < 10^{-8}$ in about 5,000.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank" data-snippets="test_value_functions.py::test_restarted_pdhg">✓</a> Value iteration needs
 about 200. (The naive and improved solvers are side by side in
 <a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py::__whole__">saddle_lp.py</a>.) Value iteration
 exploits a contraction that a generic LP method knows nothing
@@ -857,7 +857,7 @@ from the balance equations. Now the balance equations no longer pin down the
 total mass, so we have to add the constraint $\sum_{s,a} \mu(s,a) = 1$, and it
 gets its own multiplier, $g$. At the optimum, $g^*$ is the optimal average
 reward, and the balance multipliers $h^*$ satisfy the average-reward Bellman
-equation,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_average_reward_multiplier_is_gain" title="test_average_reward_multiplier_is_gain" class="verified" target="_blank" data-snippets="test_value_functions.py::test_average_reward_multiplier_is_gain">✓</a></p>
+equation,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_average_reward_multiplier_is_gain" title="test_average_reward_multiplier_is_gain" class="verified" target="_blank" data-snippets="test_value_functions.py::test_average_reward_multiplier_is_gain">✓</a></p>
 <p>$$
 g^* + h^*(s) = \max_a \left( r(s,a) + \sum_{s'} p(s' \mid s,a)\, h^*(s') \right)
 $$</p>
@@ -868,7 +868,7 @@ discounted case gets for free.</p>
 \sum_{s,a} \delta_\pi(s)\, \pi(a \mid s)\, r(s,a)$ is the long-run average
 reward per step of the restart process from earlier, the one that jumps back
 to $p_0$ with probability $1-\gamma$ at every
-step.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a>
+step.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a>
 The discounted balance equations are that process's stationarity conditions
 with the normalization already folded in: the restart term $(1-\gamma)\,
 p_0(s') \sum_s \delta(s)$ becomes $b(s')$ once the total mass is one.</p>
@@ -879,7 +879,7 @@ with one extra term. Setting
 $\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q_{\boldsymbol{\lambda}}(s,a) -
 \lambda(s)$, so the policy is a softmax of $q_{\boldsymbol{\lambda}}/\tau$, and its normalization forces
 $\lambda(s) = \tau \log \sum_a \exp\left( q_{\boldsymbol{\lambda}}(s,a) / \tau \right)$, the "soft"
-Bellman equation.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/claude/merge-shadow-price/test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank" data-snippets="test_value_functions.py::test_entropy_regularized">✓</a>
+Bellman equation.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank" data-snippets="test_value_functions.py::test_entropy_regularized">✓</a>
 <a href="https://arxiv.org/abs/1705.07798">Neu, Jonsson, and Gómez (2017)</a> work out the
 general version of this story.</p>
 <p><strong>Other dynamic programs.</strong> Nothing here was specific to reinforcement
