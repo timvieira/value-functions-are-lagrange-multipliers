@@ -917,7 +917,9 @@ $\boldsymbol{\lambda} = \boldsymbol{\Phi} \mathbf{w}$, gives the approximate lin
 dynamic programming
 ([de Farias and Van Roy, 2003](https://doi.org/10.1287/opre.51.6.850.24925)).
 More generally, a learned critic is a learned *approximation of the
-multipliers*. The analogy also runs in the other direction: approximating
+multipliers*. Gradient TD is a concrete case: its auxiliary weight vector is the
+dual variable of a saddle-point problem
+([Liu et al., 2015](https://auai.org/uai2015/proceedings/papers/38.pdf)).<a href="test_value_functions.py#test_gradient_td_auxiliary_is_dual_variable" title="test_gradient_td_auxiliary_is_dual_variable" class="verified" target="_blank">✓</a> The analogy also runs in the other direction: approximating
 backprop's intermediate gradients with a learned function is what "synthetic
 gradients" do
 ([Jaderberg et al., 2017](https://arxiv.org/abs/1608.05343)). I suspect that
@@ -1001,6 +1003,29 @@ line segments, are from Dadashi et al.
 
 > Robert Dadashi, Adrien Ali Taïga, Nicolas Le Roux, Dale Schuurmans, and Marc G. Bellemare. (2019)
 > [The Value Function Polytope in Reinforcement Learning](https://arxiv.org/abs/1901.11524). *ICML*.
+
+Several RL algorithms turn out to be optimization methods in disguise, and the
+connection has paid off. Gradient TD's auxiliary weight vector is the dual
+variable of a convex–concave saddle-point problem, which gave the first
+finite-sample bounds for the family and new, faster variants (Liu et al.).
+Policy iteration is the exact semismooth Newton method on the Bellman equation,
+with local quadratic convergence (Gargiani et al.). The natural policy gradient
+moves toward the greedy action that one step of policy iteration would choose
+(Kakade). And SBEED smooths the Bellman optimality equation into a primal–dual
+problem with convergence guarantees under nonlinear function approximation
+(Dai et al.).
+
+> Bo Liu, Ji Liu, Mohammad Ghavamzadeh, Sridhar Mahadevan, and Marek Petrik. (2015)
+> [Finite-Sample Analysis of Proximal Gradient TD Algorithms](https://auai.org/uai2015/proceedings/papers/38.pdf). *UAI*.
+
+> Matilde Gargiani, Andrea Zanelli, Dominic Liao-McPherson, Tyler Summers, and John Lygeros. (2022)
+> [Dynamic Programming Through the Lens of Semismooth Newton-Type Methods](https://arxiv.org/abs/2203.08678).
+
+> Sham M. Kakade. (2002)
+> [A Natural Policy Gradient](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html). *NeurIPS*.
+
+> Bo Dai, Albert Shaw, Lihong Li, Lin Xiao, Niao He, Zhen Liu, Jianshu Chen, and Le Song. (2018)
+> [SBEED: Convergent Reinforcement Learning with Nonlinear Function Approximation](https://arxiv.org/abs/1712.10285). *ICML*.
 
 In continuous-time optimal control, the analogous story is Pontryagin's
 maximum principle, where the multipliers are called *costates*. Ben Recht has a

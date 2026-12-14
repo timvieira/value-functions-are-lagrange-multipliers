@@ -771,6 +771,36 @@ def test_entropy_regularized():
 
 
 
+def test_gradient_td_auxiliary_is_dual_variable():
+    """Gradient TD (Liu et al., 2015).  With features Φ and on-policy weights D = diag(δ_π), let
+    A = ΦᵀD(I - γP_π)Φ, b = ΦᵀD r_π, C = ΦᵀDΦ.  The saddle function L(θ, y) = (b - Aθ)ᵀy - ½ yᵀCy
+    has max_y L = ½ MSPBE(θ) = ½ ‖b - Aθ‖²_{C⁻¹}, attained at y*(θ) = C⁻¹(b - Aθ), and GTD2's
+    expected updates, θ += α Aᵀy and y += α (b - Aθ - Cy), are gradient descent in θ and ascent
+    in y on L.  So GTD2's auxiliary weight vector y is the dual variable, and the iteration
+    reaches the saddle point: the TD fixed point θ = A⁻¹b, with y = 0."""
+    M = MDP()
+    π = M.policy()
+    Φ = M.rng.normal(size=(M.S, 3))
+    D = np.diag(M.δ_π(π))
+    A = Φ.T @ D @ (np.eye(M.S) - M.γ * M.P_π(π)) @ Φ
+    b, C = Φ.T @ D @ M.r_π(π), Φ.T @ D @ Φ
+    L = lambda θ, y: (b - A @ θ) @ y - y @ C @ y / 2
+    mspbe = lambda θ: (b - A @ θ) @ np.linalg.solve(C, b - A @ θ)
+
+    θ = M.rng.normal(size=3)
+    y_star = np.linalg.solve(C, b - A @ θ)
+    assert np.allclose(fd_grad(lambda y: L(θ, y), y_star), 0, atol=1e-8)        # y* maximizes L
+    assert np.isclose(L(θ, y_star), mspbe(θ) / 2)
+    y = M.rng.normal(size=3)
+    assert np.allclose(fd_grad(lambda t: L(t, y), θ), -A.T @ y, atol=1e-8)       # GTD2's θ step
+    assert np.allclose(fd_grad(lambda u: L(θ, u), y), b - A @ θ - C @ y, atol=1e-8)  # its y step
+
+    α = 0.5 / np.linalg.norm(np.block([[np.zeros((3, 3)), A.T], [-A, -C]]), 2)
+    for _ in range(200_000):
+        θ, y = θ + α * A.T @ y, y + α * (b - A @ θ - C @ y)
+    assert np.allclose(θ, np.linalg.solve(A, b), atol=1e-6) and np.allclose(y, 0, atol=1e-6)
+
+
 if __name__ == '__main__':
     import inspect
     tests = [f for _, f in sorted(globals().items(), key=lambda kv: inspect.getsourcelines(kv[1])[1]
