@@ -8,47 +8,50 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 
 The value function is usually introduced as an expected return: $v_\pi(s)$ is
 the expected discounted reward of following the policy $\pi$ from state $s$.
-That's a perfectly good definition, but it isn't the only way to arrive at the
-value function, and the other way explains quite a bit.
+That's a perfectly good definition, but there is another one that explains
+quite a bit: the value function is a
+[Lagrange multiplier](https://en.wikipedia.org/wiki/Lagrange_multiplier).
+Write the return of a policy as a constrained optimization problem, whose
+constraints say how probability flows between states. The value function is
+the multiplier on those constraints, so $v_\pi(s)$ is the price of one more
+unit of probability in state $s$.
 
-In this post, I'll show how value functions arise as
-[Lagrange multipliers](https://en.wikipedia.org/wiki/Lagrange_multiplier) when
-we write policy optimization as a constrained optimization problem. Several
-standard results then come out of the same calculation:
+Several standard results come out of that one calculation:
 
-* Policy evaluation is a "backward pass" that propagates credit from rewards
-  back to the states that lead to them. The value of a state is the derivative
-  of the return with respect to extra probability mass in that state, so
-  backprop through the program for the return computes the value function.
+* **[Value functions](#value-functions-by-the-method-of-lagrange-multipliers).**
+  Policy evaluation is the backward pass of the program for the return, so
+  backprop computes the value function, and the policy gradient theorem falls
+  out in a few lines.
 
-* The policy gradient theorem falls out of the same Lagrangian in a few lines.
+* **[Optimal value functions](#the-optimal-value-function-is-the-optimal-multiplier).**
+  The optimal value function is the optimal multiplier: it solves the dual of
+  a linear program over state–action frequencies, and the negated advantage is
+  the slack in the dual's constraints.
 
-* The optimal value function is the solution to the *dual* of a linear
-  program over state–action frequencies, and the (negated) advantage function
-  is the slack in the dual's constraints. With two states, both programs fit
-  in one picture, which also shows why the set of value functions isn't convex.
+* **[Algorithms](#algorithms-are-strategies-for-the-lagrangian).** Policy
+  iteration, actor–critic and saddle-point methods are different strategies
+  for the same Lagrangian. They differ in which of its conditions they solve
+  exactly, and which they solve only approximately.
 
-* Policy iteration is block-coordinate ascent on the Lagrangian, and
-  actor–critic methods solve its backward pass inexactly. That explains why
-  the critic runs on a faster timescale, and which errors in the critic matter.
-
-* The same calculation extends to average reward, entropy regularization and
-  function approximation, and the optimization view says how to make
-  saddle-point methods for the linear program converge quickly.
+* **[Generalizations](#generalizations).** The same calculation covers average
+  reward, entropy regularization and function approximation.
 
 None of these facts is new on its own (the linear programming view goes back
 to [Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)), but I don't often see them presented together, as
-consequences of one idea.
+consequences of one idea. These connections have been in the back of my mind
+for about a decade, and this post is where I finally work them all out. That
+makes it longer than my usual posts, partly thanks to AI helpers, which made it
+easy to chase down every loose end and to test every claim. The main thread
+stands on its own, and the side trips are collapsed into asides, so feel free
+to skip them.
 
-**What I assume.** You've seen the basics of reinforcement learning: Markov
-decision processes, policies, value functions, and the Bellman equation. You're
-also comfortable with multivariable calculus and a little linear algebra:
-gradients, the chain rule, and solving linear systems. Some exposure to
-Lagrange multipliers and linear programming duality helps.
-
-<a href="test_value_functions.py" class="verified" target="_blank">✓</a> = numerically verified. Each check mark links to the test file,
-[test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py),
-and clicking one shows the code of its test.
+**Before you start.** I assume you've seen Markov decision processes, policies,
+value functions and the Bellman equation, and that you're comfortable with
+gradients, the chain rule and solving linear systems. Some exposure to Lagrange
+multipliers and LP duality helps. A
+<a href="test_value_functions.py" class="verified" target="_blank">✓</a> marks
+a claim that is numerically verified: click it to see its test in
+[test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py).
 
 [TOC]
 
