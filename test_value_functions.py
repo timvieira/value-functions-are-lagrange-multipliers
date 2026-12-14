@@ -19,7 +19,7 @@ Contents:
                   Value Functions by the Method of Lagrange Multipliers
                   The Optimal Value Function Is the Optimal Multiplier
                   Generalizations
-                  Other Methods for Optimization?
+                  Saddle-Point Methods for the Linear Program
 
 The class MDP follows the post's notation:
   bare symbols are free variables:   π[s,a] = π(a|s),  δ[s],  λ[s],  J(π, δ) = δᵀ r_π
@@ -717,7 +717,7 @@ def test_entropy_regularized():
 
 
 # ----------------------------------------------------------------------------
-# Other Methods for Optimization?
+# Saddle-Point Methods for the Linear Program
 
 def test_restarted_pdhg():
     """Saddle-point methods on the LP, max over μ >= 0 and min over λ of

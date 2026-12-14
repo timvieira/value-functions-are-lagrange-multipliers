@@ -17,26 +17,43 @@ we write policy optimization as a constrained optimization problem. Several
 standard results then come out of the same calculation:
 
 * Policy evaluation is a "backward pass" that propagates credit from rewards
-  back to the states that lead to them.
+  back to the states that lead to them. The value of a state is the derivative
+  of the return with respect to extra probability mass in that state, so
+  backprop through the program for the return computes the value function.
 
 * The policy gradient theorem falls out of the same Lagrangian in a few lines.
 
 * The optimal value function is the solution to the *dual* of a linear
   program over state–action frequencies, and the (negated) advantage function
-  is the slack in the dual's constraints.
+  is the slack in the dual's constraints. With two states, both programs fit
+  in one picture, which also shows why the set of value functions isn't convex.
 
-* Policy iteration is block-coordinate ascent on the Lagrangian.
+* Policy iteration is block-coordinate ascent on the Lagrangian, and
+  actor–critic methods solve its backward pass inexactly. That explains why
+  the critic runs on a faster timescale, and which errors in the critic matter.
+
+* The same calculation extends to average reward, entropy regularization and
+  function approximation, and the optimization view says how to make
+  saddle-point methods for the linear program converge quickly.
 
 None of these facts is new on its own (the linear programming view goes back
 to [Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)), but I don't often see them presented together, as
 consequences of one idea.
 
+**What I assume.** You've seen the basics of reinforcement learning: Markov
+decision processes, policies, value functions, and the Bellman equation. You're
+also comfortable with multivariable calculus and a little linear algebra:
+gradients, the chain rule, and solving linear systems. Some exposure to
+Lagrange multipliers and linear programming duality helps.
+
 <a href="test_value_functions.py" class="verified" target="_blank">✓</a> = numerically verified. Each check mark links to the test file,
 [test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py),
-and hovering over it shows the name of the test.
+and clicking one shows the code of its test.
+
+[TOC]
 
 
-### The Usual Story
+## The Usual Story
 
 Take a Markov decision process with finitely many states and actions: an
 initial-state distribution $p_0(s)$, transition probabilities $p(s' \mid s,
@@ -193,7 +210,7 @@ they take once the constraints are solved.
   free variables fixed; $\partial_{\boldsymbol{\lambda}} \mathcal{L}$ is short
   for $\partial \mathcal{L} / \partial \boldsymbol{\lambda}$.
 
-#### The Lagrangian
+### The Lagrangian
 
 Attach a multiplier $\lambda(s')$ to each balance equation, i.e., a vector
 $\boldsymbol{\lambda}$ of multipliers:
@@ -384,7 +401,7 @@ distribution. In other words, the advantage form of the policy gradient, with it
 baseline of $\mathbf{v}_\pi$, comes from a choice about how to write down the
 constraint.
 
-#### What Does the Multiplier Mean?
+### What Does the Multiplier Mean?
 
 The textbook interpretation of a Lagrange multiplier is a *shadow price*: how
 much the optimal objective would improve if the constraint were loosened a
@@ -691,7 +708,7 @@ policy. It's the vector of prices on the balance constraints. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.
 
-#### Policy Iteration Is Block-Coordinate Ascent
+### Policy Iteration Is Block-Coordinate Ascent
 
 Policy iteration is a particular strategy for optimizing the Lagrangian:
 block-coordinate steps that solve exactly for the intermediate variables, then
@@ -711,7 +728,7 @@ the gradient, and greedy steps don't care about scale. The steps reach the
 optimum of the linear program, and $J_\pi$ never decreases along the way (that's
 the policy improvement theorem).<a href="test_value_functions.py#test_policy_iteration_is_block_coordinate" title="test_policy_iteration_is_block_coordinate" class="verified" target="_blank">✓</a>
 
-#### Actor–Critic Methods Solve the Backward Pass Inexactly
+### Actor–Critic Methods Solve the Backward Pass Inexactly
 
 Policy *gradient* methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
@@ -778,7 +795,7 @@ $\boldsymbol{\lambda}_0$ the bias is at most $\gamma^{K+1}\, \delta_\pi(s)\,
 \lVert \mathbf{v}_\pi - \boldsymbol{\lambda}_0 \rVert_\infty$.<a href="test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank">✓</a>
 Policy iteration is the limit $K = \infty$, with a greedy step for the actor.
 This is a different algorithm from the saddle-point methods in
-[Other Methods for Optimization?](#other-methods-for-optimization), where the
+[Saddle-Point Methods for the Linear Program](#saddle-point-methods-for-the-linear-program), where the
 critic plays against the actor on the linear program; here it solves an
 equation for it.
 
@@ -807,7 +824,7 @@ $\boldsymbol{\delta}_\pi$.
 
 
 <div id="vf-generalizations"></div>
-### Generalizations
+## Generalizations
 
 **Average reward.** For the average reward criterion, drop $\gamma$ and $\mathbf{b}$
 from the balance equations. Now the balance equations no longer pin down the
@@ -865,7 +882,7 @@ gradients" do
 the two literatures have more to teach each other.
 
 
-### Other Methods for Optimization?
+## Saddle-Point Methods for the Linear Program
 
 Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,
