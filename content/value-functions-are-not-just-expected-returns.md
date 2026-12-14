@@ -324,8 +324,7 @@ The policy moves the return *directly*, through $\mathbf{r}_\pi$ and
 $\mathbf{P}_\pi$, and *indirectly*, through $\boldsymbol{\delta}_\pi$. The total
 derivative $\mathrm{d}J_\pi/\mathrm{d}\pi$ counts both, while the partial
 derivative $\partial\mathcal{L}/\partial\pi$ counts only the direct one. The
-right multipliers make the indirect effect vanish. (In automatic
-differentiation, these are the adjoint and the local derivative.)
+right multipliers make the indirect effect vanish.
 
 <div class="theorem" markdown="1">
 
