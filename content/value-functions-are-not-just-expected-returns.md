@@ -395,9 +395,9 @@ multipliers of the constraints that the policy feeds into.
 For a parameterized policy $\pi_\theta$, the chain rule turns this into the
 usual [likelihood-ratio form](https://timvieira.github.io/blog/the-likelihood-ratio-gradient/),
 $\mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\big[ q_\pi(s,a)\, \mathrm{d} \log \pi_\theta(a \mid s) / \mathrm{d} \theta \big]$,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
-and for a softmax policy, $\pi_\theta(a \mid s) \propto \exp \theta(s,a)$, the
-gradient with respect to $\theta(s,a)$ is
-$\delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
+and for a log-linear policy,
+$\pi_\theta(a \mid s) \propto \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(s,a)\big)$, it is
+$\sum_{s,a} \delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right) \boldsymbol{\phi}(s,a)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
 
 *Where's the advantage?* The constraint has more than one correct way to write
 it. Since $\sum_a \pi(a \mid s) = 1$, we could have written its left-hand side

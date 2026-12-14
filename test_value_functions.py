@@ -345,12 +345,19 @@ def test_parameterized_policy_gradient():
 
 
 def test_softmax_policy_gradient():
-    "For π = softmax(θ):  dJ/dθ(s,a) = δ_π(s) π(a|s) (q_π(s,a) - v_π(s))."
+    """For a log-linear policy π_θ(a|s) ∝ exp(θᵀφ(s,a)):
+        dJ/dθ = Σ_{s,a} δ_π(s) π(a|s) (q_π(s,a) - v_π(s)) φ(s,a).
+    One-hot features give the tabular softmax, dJ/dθ(s,a) = δ_π(s) π(a|s) (q_π(s,a) - v_π(s))."""
     M = MDP()
-    θ = M.rng.normal(size=(M.S, M.A))
-    π = softmax(θ, axis=1)
-    want = M.δ_π(π)[:, None] * π * (M.q_π(π) - M.v_π(π)[:, None])
-    assert np.allclose(want, fd_grad(lambda t: M.J(softmax(t, axis=1)), θ), atol=1e-8)
+    one_hot = np.eye(M.S * M.A).reshape(M.S, M.A, -1)
+    for φ in (M.rng.normal(size=(M.S, M.A, 3)), one_hot):
+        π_θ = lambda θ: softmax(φ @ θ, axis=1)
+        θ = M.rng.normal(size=φ.shape[2])
+        π = π_θ(θ)
+        weight = M.δ_π(π)[:, None] * π * (M.q_π(π) - M.v_π(π)[:, None])
+        want = np.einsum('sa,sak->k', weight, φ)
+        assert np.allclose(want, fd_grad(lambda t: M.J(π_θ(t)), θ), atol=1e-8)
+    assert np.allclose(want, weight.ravel())             # one-hot: the gradient for θ(s,a) itself
 
 
 def test_equivalent_constraint_gives_advantage():
