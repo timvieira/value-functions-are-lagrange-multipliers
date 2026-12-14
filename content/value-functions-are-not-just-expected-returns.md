@@ -718,11 +718,20 @@ policy. It's the vector of prices on the balance constraints. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.
 
+
+## Algorithms Are Strategies for the Lagrangian
+
+The stationarity conditions of the Lagrangian say what each block of variables
+must satisfy at the optimum. An algorithm is a strategy for getting there:
+which conditions it solves exactly, which it solves only approximately, and in
+what order. Policy iteration solves each block exactly in turn, actor–critic
+methods solve the backward pass inexactly, and saddle-point methods move all
+the blocks at once.
+
 ### Policy Iteration Is Block-Coordinate Ascent
 
-Policy iteration is a particular strategy for optimizing the Lagrangian:
-block-coordinate steps that solve exactly for the intermediate variables, then
-for the multipliers, and then for the policy:
+Policy iteration takes block-coordinate steps that solve exactly for the
+intermediate variables, then for the multipliers, and then for the policy:
 
 1. Solve $\partial_{\boldsymbol{\lambda}} \mathcal{L} = 0$ for $\boldsymbol{\delta}$: $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.
 2. Solve $\partial_{\boldsymbol{\delta}} \mathcal{L} = 0$ for $\boldsymbol{\lambda}$: $\boldsymbol{\lambda} = \mathbf{v}_\pi$ (policy evaluation).
@@ -831,6 +840,42 @@ and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\boldsymbol{\delta}_\pi$.
 
+### Saddle-Point Methods for the Linear Program
+
+Nothing forces us to use the block-coordinate strategy. The
+Lagrangian of the linear program is a saddle-point problem,
+$\max_{\mu \ge 0} \min_{\boldsymbol{\lambda}} \mathcal{L}(\mu, \boldsymbol{\lambda})$, and we can attack it
+with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
+ADMM. This gives a game-theoretic view of actor–critic methods, in which a
+"weighted actor" $\mu$ plays against a "dual critic" $\boldsymbol{\lambda}$, with no
+separate policy-evaluation phase. Dai et al.
+([2018a](https://arxiv.org/abs/1712.10282), [2018b](https://arxiv.org/abs/1712.10285))
+develop algorithms along these lines, and
+[Nachum and Dai (2020)](https://arxiv.org/abs/2001.01866) survey the broader
+family of duality-based methods for RL.
+
+A word of caution: the naive versions of these saddle-point methods that I
+tried converged far more slowly than policy iteration on small tabular
+problems. The fix comes from the linear programming literature, which is the
+point of this whole post: once a problem has an optimization form, its toolbox
+comes for free. Use PDHG
+([Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)) with
+a step size tied to the norm of the constraint matrix. Restart it from its
+running average, which gives linear convergence on linear programs
+([Applegate et al., 2023](https://doi.org/10.1007/s10107-022-01901-9)). Add a
+*primal weight* that balances the primal and dual step sizes
+([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
+$1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
+$\lVert r \rVert/(1-\gamma)$, while the primal variables carry total mass only
+$1-\gamma$. On a random 50-state MDP, these changes take the method from no
+progress in 40,000 matrix–vector products to $\lVert \mathbf{v} - \mathbf{v}^*
+\rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value iteration needs
+about 200. (The naive and improved solvers are side by side in
+[saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).) Value iteration
+exploits a contraction that a generic LP method knows nothing
+about, and exact policy evaluation is a really good block-coordinate step when
+you can afford it. The interesting cases are the ones where you can't.
+
 
 <div id="vf-generalizations"></div>
 ## Generalizations
@@ -888,43 +933,6 @@ backprop's intermediate gradients with a learned function is what "synthetic
 gradients" do
 ([Jaderberg et al., 2017](https://arxiv.org/abs/1608.05343)). I suspect that
 the two literatures have more to teach each other.
-
-
-## Saddle-Point Methods for the Linear Program
-
-Nothing forces us to use the block-coordinate strategy. The
-Lagrangian of the linear program is a saddle-point problem,
-$\max_{\mu \ge 0} \min_{\boldsymbol{\lambda}} \mathcal{L}(\mu, \boldsymbol{\lambda})$, and we can attack it
-with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
-ADMM. This gives a game-theoretic view of actor–critic methods, in which a
-"weighted actor" $\mu$ plays against a "dual critic" $\boldsymbol{\lambda}$, with no
-separate policy-evaluation phase. Dai et al.
-([2018a](https://arxiv.org/abs/1712.10282), [2018b](https://arxiv.org/abs/1712.10285))
-develop algorithms along these lines, and
-[Nachum and Dai (2020)](https://arxiv.org/abs/2001.01866) survey the broader
-family of duality-based methods for RL.
-
-A word of caution: the naive versions of these saddle-point methods that I
-tried converged far more slowly than policy iteration on small tabular
-problems. The fix comes from the linear programming literature, which is the
-point of this whole post: once a problem has an optimization form, its toolbox
-comes for free. Use PDHG
-([Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)) with
-a step size tied to the norm of the constraint matrix. Restart it from its
-running average, which gives linear convergence on linear programs
-([Applegate et al., 2023](https://doi.org/10.1007/s10107-022-01901-9)). Add a
-*primal weight* that balances the primal and dual step sizes
-([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
-$1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
-$\lVert r \rVert/(1-\gamma)$, while the primal variables carry total mass only
-$1-\gamma$. On a random 50-state MDP, these changes take the method from no
-progress in 40,000 matrix–vector products to $\lVert \mathbf{v} - \mathbf{v}^*
-\rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value iteration needs
-about 200. (The naive and improved solvers are side by side in
-[saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).) Value iteration
-exploits a contraction that a generic LP method knows nothing
-about, and exact policy evaluation is a really good block-coordinate step when
-you can afford it. The interesting cases are the ones where you can't.
 
 
 ## Summary

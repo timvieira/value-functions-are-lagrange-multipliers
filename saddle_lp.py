@@ -1,6 +1,6 @@
 """
 Saddle-point methods for the linear program in "Value Functions Are Not Just Expected Returns,"
-compared with value iteration.  See the post's section "Saddle-Point Methods for the Linear Program".
+compared with value iteration.  See the post's subsection "Saddle-Point Methods for the Linear Program".
 Run with
 
     python saddle_lp.py        # prints the comparison; or: pytest saddle_lp.py

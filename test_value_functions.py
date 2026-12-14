@@ -18,8 +18,8 @@ Contents:
   the tests, in the order of the post's sections:
                   Value Functions by the Method of Lagrange Multipliers
                   The Optimal Value Function Is the Optimal Multiplier
+                  Algorithms Are Strategies for the Lagrangian
                   Generalizations
-                  Saddle-Point Methods for the Linear Program
 
 The class MDP follows the post's notation:
   bare symbols are free variables:   π[s,a] = π(a|s),  δ[s],  λ[s],  J(π, δ) = δᵀ r_π
@@ -601,6 +601,9 @@ def test_kkt_at_optimum():
     assert np.allclose(μ * η, 0)                                          # complementary slackness
 
 
+# ----------------------------------------------------------------------------
+# Algorithms Are Strategies for the Lagrangian
+
 def test_policy_iteration_is_block_coordinate():
     """Solve for δ, solve for λ, then maximize L over π in the simplex: policy iteration.  It
     reaches the LP's optimum, and J_π never decreases."""
@@ -676,6 +679,46 @@ def test_compatible_critic():
     assert np.allclose(actor(q + err), exact, atol=1e-7)
 
 
+def test_restarted_pdhg():
+    """Saddle-point methods on the LP, max over μ >= 0 and min over λ of
+    L(μ, λ) = Σ μ r + λᵀ(b - K μ), where (K μ)(s') = Σ_a μ(s',a) - γ Σ_{s,a} p(s'|s,a) μ(s,a).
+    On a 50-state MDP, extragradient with a guessed step size makes no progress in 40,000
+    matrix-vector products; PDHG with a step size tied to ‖K‖, restarts from the running
+    average, and primal weight ω = 1/(1-γ) reaches ‖λ - v*‖∞ < 1e-8 in about 5,000.  Value
+    iteration needs about 200.  (saddle_lp.py, in this folder, has the full comparison.)"""
+    M = MDP(S=50, A=5)
+    S, A, γ, r, b = M.S, M.A, M.γ, M.r.ravel(), M.b
+    K = np.repeat(M.I, A, axis=1) - γ * M.p.reshape(S * A, S).T      # μ flattened to [s*A + a]
+    v_star = M.v_star()
+    kkt = lambda μ, λ: np.sqrt(np.sum((K @ μ - b)**2) + np.sum(np.maximum(0, r - K.T @ λ)**2)
+                               + (r @ μ - b @ λ)**2)
+    def products(step, cost, budget):
+        μ, λ = np.zeros(S * A), np.zeros(S)
+        for t in range(1, budget // cost + 1):
+            μ, λ = step(μ, λ)
+            if np.abs(λ - v_star).max() < 1e-8: return t * cost
+    def extragradient(μ, λ, α=0.1):
+        μh, λh = np.maximum(μ + α * (r - K.T @ λ), 0), λ - α * (b - K @ μ)
+        return np.maximum(μ + α * (r - K.T @ λh), 0), λ - α * (b - K @ μh)
+    assert products(extragradient, 4, 40000) is None
+    α, ω = 0.9 / np.linalg.norm(K, 2), 1 / (1 - γ)
+    st = dict(n=0, sum_μ=0, sum_λ=0, e0=kkt(np.zeros(S * A), np.zeros(S)))
+    def restarted_pdhg(μ, λ):
+        μ_new = np.maximum(μ + α / ω * (r - K.T @ λ), 0)
+        λ = λ - α * ω * (b - K @ (2 * μ_new - μ)); μ = μ_new
+        st['n'] += 1; st['sum_μ'] = st['sum_μ'] + μ; st['sum_λ'] = st['sum_λ'] + λ
+        if st['n'] % 64 == 0:
+            avg = (st['sum_μ'] / st['n'], st['sum_λ'] / st['n'])
+            e, μ_r, λ_r = min([(kkt(*avg), *avg), (kkt(μ, λ), μ, λ)], key=lambda c: c[0])
+            if e <= 0.2 * st['e0']: μ, λ = μ_r, λ_r; st.update(n=0, sum_μ=0, sum_λ=0, e0=e)
+        return μ, λ
+    n = products(restarted_pdhg, 2, 40000)
+    assert n is not None and n < 6000
+    λ, t = np.zeros(S), 0
+    while np.abs(λ - v_star).max() >= 1e-8: λ, t = M.q(λ).max(axis=1), t + 1   # value iteration
+    assert t < 250
+
+
 # ----------------------------------------------------------------------------
 # Generalizations
 
@@ -715,48 +758,6 @@ def test_entropy_regularized():
     for _ in range(20):
         assert J_τ(M.policy()) <= J_τ(π) + 1e-12
 
-
-# ----------------------------------------------------------------------------
-# Saddle-Point Methods for the Linear Program
-
-def test_restarted_pdhg():
-    """Saddle-point methods on the LP, max over μ >= 0 and min over λ of
-    L(μ, λ) = Σ μ r + λᵀ(b - K μ), where (K μ)(s') = Σ_a μ(s',a) - γ Σ_{s,a} p(s'|s,a) μ(s,a).
-    On a 50-state MDP, extragradient with a guessed step size makes no progress in 40,000
-    matrix-vector products; PDHG with a step size tied to ‖K‖, restarts from the running
-    average, and primal weight ω = 1/(1-γ) reaches ‖λ - v*‖∞ < 1e-8 in about 5,000.  Value
-    iteration needs about 200.  (saddle_lp.py, in this folder, has the full comparison.)"""
-    M = MDP(S=50, A=5)
-    S, A, γ, r, b = M.S, M.A, M.γ, M.r.ravel(), M.b
-    K = np.repeat(M.I, A, axis=1) - γ * M.p.reshape(S * A, S).T      # μ flattened to [s*A + a]
-    v_star = M.v_star()
-    kkt = lambda μ, λ: np.sqrt(np.sum((K @ μ - b)**2) + np.sum(np.maximum(0, r - K.T @ λ)**2)
-                               + (r @ μ - b @ λ)**2)
-    def products(step, cost, budget):
-        μ, λ = np.zeros(S * A), np.zeros(S)
-        for t in range(1, budget // cost + 1):
-            μ, λ = step(μ, λ)
-            if np.abs(λ - v_star).max() < 1e-8: return t * cost
-    def extragradient(μ, λ, α=0.1):
-        μh, λh = np.maximum(μ + α * (r - K.T @ λ), 0), λ - α * (b - K @ μ)
-        return np.maximum(μ + α * (r - K.T @ λh), 0), λ - α * (b - K @ μh)
-    assert products(extragradient, 4, 40000) is None
-    α, ω = 0.9 / np.linalg.norm(K, 2), 1 / (1 - γ)
-    st = dict(n=0, sum_μ=0, sum_λ=0, e0=kkt(np.zeros(S * A), np.zeros(S)))
-    def restarted_pdhg(μ, λ):
-        μ_new = np.maximum(μ + α / ω * (r - K.T @ λ), 0)
-        λ = λ - α * ω * (b - K @ (2 * μ_new - μ)); μ = μ_new
-        st['n'] += 1; st['sum_μ'] = st['sum_μ'] + μ; st['sum_λ'] = st['sum_λ'] + λ
-        if st['n'] % 64 == 0:
-            avg = (st['sum_μ'] / st['n'], st['sum_λ'] / st['n'])
-            e, μ_r, λ_r = min([(kkt(*avg), *avg), (kkt(μ, λ), μ, λ)], key=lambda c: c[0])
-            if e <= 0.2 * st['e0']: μ, λ = μ_r, λ_r; st.update(n=0, sum_μ=0, sum_λ=0, e0=e)
-        return μ, λ
-    n = products(restarted_pdhg, 2, 40000)
-    assert n is not None and n < 6000
-    λ, t = np.zeros(S), 0
-    while np.abs(λ - v_star).max() >= 1e-8: λ, t = M.q(λ).max(axis=1), t + 1   # value iteration
-    assert t < 250
 
 
 if __name__ == '__main__':
