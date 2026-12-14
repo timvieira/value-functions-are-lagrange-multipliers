@@ -495,14 +495,20 @@ def test_least_element():
     assert len(policies) == 1
 
 
-def test_value_polytope_and_dual_region():
-    """The two-state MDP in the figure (example (d) of Dadashi et al., 2019).  Every v_π lies
-    below v*, every feasible λ lies above it, and they meet only at v*.  A policy that always
-    plays a in s has v_π on the line where constraint (s, a) holds with equality."""
+def figure_mdp():
+    "The two-state, two-action MDP in the figure (example (d) of Dadashi et al., 2019)."
     M = MDP(S=2, A=2)
     M.p = np.array([[0.7, 0.3], [0.99, 0.01], [0.2, 0.8], [0.99, 0.01]]).reshape(2, 2, 2)
     M.r = np.array([-0.45, -0.1, 0.5, 0.5]).reshape(2, 2)
     M.p0 = np.ones(2) / 2
+    return M
+
+
+def test_value_polytope_and_dual_region():
+    """The two-state MDP in the figure (example (d) of Dadashi et al., 2019).  Every v_π lies
+    below v*, every feasible λ lies above it, and they meet only at v*.  A policy that always
+    plays a in s has v_π on the line where constraint (s, a) holds with equality."""
+    M = figure_mdp()
     v_star, b = M.v_star(), M.b
     rng = np.random.default_rng(0)
     for _ in range(500):
@@ -521,6 +527,60 @@ def test_value_polytope_and_dual_region():
     assert np.all(M.slack(v_star) >= -1e-12)
     assert np.all(np.isclose(M.slack(v_star), 0, atol=1e-10).sum(axis=1) == 1)  # one tight line per state
     assert np.allclose(M.dual_lp(), v_star, atol=1e-8)
+
+
+def test_value_polytope_is_not_convex():
+    """v is some v_π iff  min_a q_v(s,a) <= v(s) <= max_a q_v(s,a)  for every s.  The upper
+    bound asks for *some* action, a union of half-spaces, so the value polytope need not be
+    convex; the dual constraints ask it of *every* action, an intersection.  Occupancy measures
+    for one b are convex all the same, and so is the set of returns J_π = bᵀv_π."""
+    M = figure_mdp()
+    rng = np.random.default_rng(0)
+
+    def in_bracket(v):
+        q = M.q(v)
+        return np.all(q.min(axis=1) <= v + 1e-10) and np.all(v <= q.max(axis=1) + 1e-10)
+
+    def policy_for(v):
+        "Mix the worst and best actions under q_v so that Σ_a π(a|s) q_v(s,a) = v(s)."
+        q, π = M.q(v), np.zeros((M.S, M.A))
+        for s in range(M.S):
+            lo, hi = q[s].argmin(), q[s].argmax()
+            w = 1.0 if q[s, hi] == q[s, lo] else (v[s] - q[s, lo]) / (q[s, hi] - q[s, lo])
+            π[s, hi] += w; π[s, lo] += 1 - w
+        return π
+
+    def random_policy():
+        x = rng.uniform(size=2)
+        return np.stack([x, 1 - x], axis=1)
+
+    # Every value function is in the bracket ...
+    for _ in range(2000):
+        assert in_bracket(M.v_π(random_policy()))
+    # ... and every point in the bracket is a value function.
+    hits = 0
+    for _ in range(20000):
+        v = rng.uniform([-2.6, -1.9], [0.2, 1.9])
+        if in_bracket(v):
+            hits += 1
+            assert np.allclose(M.v_π(policy_for(v)), v)
+    assert hits > 100
+
+    # Not convex: the midpoint of two value functions can leave the bracket, so no policy has it.
+    corners = [M.v_π(np.eye(2)[[a0, a1]]) for a0 in range(2) for a1 in range(2)]
+    mids = [(u + w) / 2 for u in corners for w in corners]
+    assert any(not in_bracket(m) for m in mids)
+
+    # For one b, occupancy measures are convex: the midpoint μ of two occupancy measures is
+    # the occupancy measure of π(a|s) = μ(s,a)/δ(s), and its return is the midpoint of theirs.
+    for _ in range(100):
+        π1, π2 = random_policy(), random_policy()
+        μ1, μ2 = M.δ_π(π1)[:, None] * π1, M.δ_π(π2)[:, None] * π2
+        μ = (μ1 + μ2) / 2
+        δ = μ.sum(axis=1)
+        π = μ / δ[:, None]
+        assert np.allclose(M.δ_π(π)[:, None] * π, μ)
+        assert np.isclose(M.J(π), (M.J(π1) + M.J(π2)) / 2)
 
 
 def test_kkt_at_optimum():

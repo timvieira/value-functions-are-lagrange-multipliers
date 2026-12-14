@@ -635,6 +635,57 @@ until it reaches $\mathbf{v}^*$.
 <div id="vf-polytope"><img src="../figures/value-functions-polytope.png" alt="The value polytope and the dual feasible region of a two-state MDP" style="max-width:100%"></div>
 <script src="../figures/polytope.js"></script>
 
+**Why isn't the value polytope convex?** In the figure, the gray region is not
+convex, and Dadashi et al. note that value polytopes generally aren't. The dual
+constraints explain why. For any vector $\mathbf{v}$, write
+$q_{\mathbf{v}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v(s')$ for
+the one-step lookahead, the same expression that appears in the dual constraints.
+
+<div class="theorem" markdown="1">
+
+**Proposition:** $\mathbf{v} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
+for every state $s$,<a href="test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank">✓</a>
+$$
+\min_a q_{\mathbf{v}}(s,a) \le v(s) \le \max_a q_{\mathbf{v}}(s,a).
+$$
+
+<details class="derivation" markdown="1">
+<summary>Proof</summary>
+
+If $\mathbf{v} = \mathbf{v}_\pi$, the backward pass says
+$v(s) = \sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a)$, an average of $q_{\mathbf{v}}(s, \cdot)$,
+so it lies between the smallest and the largest. Conversely, if $v(s)$ lies between
+them, some mixture $\pi(\cdot \mid s)$ of the worst and the best action has
+$\sum_a \pi(a \mid s)\, q_{\mathbf{v}}(s,a) = v(s)$. Doing this in every state gives
+$\mathbf{v} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}$, whose only solution is
+$\mathbf{v}_\pi$. <span class="qed">$\blacksquare$</span>
+
+</details>
+
+</div>
+
+Compare this with dual feasibility, $\lambda(s) \ge q_{\boldsymbol{\lambda}}(s,a)$ for
+*every* action. Each constraint is a half-space, and the dual feasible set is their
+intersection, so it is convex. The polytope's upper bound,
+$v(s) \le \max_a q_{\mathbf{v}}(s,a)$, asks only that $v(s) \le q_{\mathbf{v}}(s,a)$
+for *some* action, which is a union of half-spaces, and a union of half-spaces
+needn't be convex. The lower bound is a union too. The two sets meet where
+$v(s) = \max_a q_{\mathbf{v}}(s,a)$ in every state, which is the Bellman optimality
+equation, so they meet only at $\mathbf{v}^*$.
+
+Isn't non-convexity what Manne's trick was for? It is, but only for one start
+distribution. For a fixed $\mathbf{b}$, the occupancy measures $\mu$ form a convex
+polytope (the linear program's feasible set), so the returns
+$J_\pi = \mathbf{b}^\top \mathbf{v}_\pi$, its image under a linear map, form an interval. The
+vector $\mathbf{v}_\pi$ asks for more: $v_\pi(s)$ is the return from starting in $s$,
+so it needs an occupancy measure for each start state, all with the same policy.
+Averaging the occupancy measures of two policies $\pi_1$ and $\pi_2$ gives the
+occupancy measure of the policy $\pi(a \mid s') = \mu(s',a)/\delta(s')$, which mixes
+$\pi_1$ and $\pi_2$ in state $s'$ with weights $\delta_{\pi_1}(s')$ and
+$\delta_{\pi_2}(s')$. Those weights depend on where you start, so the averages for
+different start states are generally different policies, and no single policy has the
+averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank">✓</a>
+
 So, the optimal value function is not just the expected return of the optimal
 policy. It's the vector of prices on the balance constraints. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
