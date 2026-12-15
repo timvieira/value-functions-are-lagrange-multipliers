@@ -39,6 +39,9 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \newcommand{\btd}{\mathbf{e}}
 \newcommand{\bFisher}{\mathbf{F}}
 \newcommand{\temp}{\tau}
+\newcommand{\cost}{c}
+\newcommand{\budget}{C}
+\newcommand{\costmult}{\nu}
 \newcommand{\gain}{g}
 \newcommand{\bias}{h}
 \newcommand{\E}{\mathbb{E}}
@@ -108,6 +111,10 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \Bellman :: The Bellman optimality operator: the right side of the Bellman optimality equation, with $\bmult$ in place of $\bval^*$.
 \btd :: The critic's expected temporal-difference error, $\btd = \brew_\pol + \disc \bTrans_\pol \bmult - \bmult$.
 \bFisher_\param :: The Fisher information matrix of the policy, weighted by $\freq$.
+\cost :: A cost: $\cost(s,a)$ is the cost of taking action $a$ in state $s$, in a constrained MDP.
+\budget :: The budget on the normalized expected cost, $\sum_{s,a} \freq(s,a)\, \cost(s,a) \le \budget$.
+\costmult :: The multiplier on the budget constraint, $\costmult \ge 0$. At the optimum, $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$.
+\costmult^* :: The optimal multiplier on the budget constraint, $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$.
 \temp :: The temperature: the weight on the entropy regularizer.
 \gain :: The multiplier on the normalization constraint $\sum_{s,a} \freq(s,a) = 1$ in the average-reward problem.
 \gain^* :: The optimal average reward: the optimal multiplier on the normalization constraint.
@@ -1025,6 +1032,30 @@ $\mult(s) = \temp \log \sum_a \exp\left( \qval_{\bmult}(s,a) / \temp \right)$, t
 Bellman equation.<a href="test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank">✓</a>
 [Neu, Jonsson, and Gómez (2017)](https://arxiv.org/abs/1705.07798) work out the
 general version of this story.
+
+**Constrained MDPs.** Add a cost $\cost(s,a)$ and a budget on its normalized
+expected value, $\sum_{s,a} \freq(s,a)\, \cost(s,a) \le \budget$
+([Altman, 1999](https://doi.org/10.1201/9781315140223)). The budget gets its own
+multiplier, $\costmult \ge 0$, and the derivation goes through with the reward
+$\rew - \costmult\, \cost$: at the optimum, $\bmult^*$ is the optimal value function for
+the reward $\rew - \costmult^* \cost$, and $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$ is the
+marginal value of budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> For a fixed
+policy, the program now has two outputs, so it has two backward passes, one for
+the rewards and one for the costs, and the gradient of the Lagrangian with respect
+to the policy is $\occ_\pol(s)$ times the difference of the two action values,
+the second one scaled by $\costmult$.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a>
+Two things are new. Counting shows the first: a vertex of the linear program has
+at most one more positive entry than there are states, and every state needs one,
+so an optimal policy randomizes in at most one state (with $K$ budgets, $K$
+states; Altman's Theorem 3.8), between two actions that tie in the one-step lookahead for
+$\rew - \costmult^* \cost$, and a deterministic policy can fall
+short.<a href="test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank">✓</a> And the optimal
+policy now depends on the start distribution: the budget is spent on average over
+$\init$, so the mixing weights move with it, and a policy that is optimal from one
+start distribution may not even be feasible from another (Altman's Remark 2.2). $\costmult^*$ moves only in
+jumps: it is always a value of $\costmult$ at which the greedy policy for
+$\rew - \costmult \cost$ changes, and those values don't depend on
+$\init$.<a href="test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank">✓</a>
 
 **Other dynamic programs.** Nothing here was specific to reinforcement
 learning. Any dynamic program that computes a total over paths has a
