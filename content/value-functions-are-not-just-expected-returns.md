@@ -163,6 +163,9 @@ multipliers and LP duality helps. A
 <a href="test_value_functions.py" class="verified" target="_blank">✓</a> marks
 a claim that is numerically verified: click it to see its test in
 [test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py).
+That file is also clean reference code for everything in the post: one small
+`MDP` class with the program, its Lagrangian and both passes, written in the
+post's notation (see [Code](#code)).
 
 [TOC]
 
