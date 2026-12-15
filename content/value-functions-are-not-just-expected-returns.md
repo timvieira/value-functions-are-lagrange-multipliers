@@ -9,12 +9,67 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 </macros>
 
 <symbols>
-\boldsymbol{\lambda} :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
-\mathbf{v}_\pi :: The value function of $\pi$: the solution of the backward pass, $\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi$.
+\pi :: The policy: $\pi(a \mid s)$ is the probability of taking action $a$ in state $s$.
+\pi^* :: An optimal policy, which maximizes $J_\pi$. It is greedy with respect to $q^*$.
+\pi_\theta :: A parametric policy with parameters $\theta$, e.g., log-linear: $\pi_\theta(a \mid s) \propto \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(s,a)\big)$.
+\theta :: The parameters of the policy $\pi_\theta$.
+\boldsymbol{\theta} :: The parameters of the policy $\pi_\theta$.
+\boldsymbol{\phi} :: The features of a state–action pair, $\boldsymbol{\phi}(s,a)$, used by a log-linear policy.
+\gamma :: The discount factor, $0 \le \gamma < 1$.
+p :: The transition probabilities: $p(s' \mid s,a)$ is the probability of moving to $s'$ after taking action $a$ in state $s$.
+p_0 :: The initial-state distribution.
+\mathbf{p}_0 :: The initial-state distribution, as a vector.
+r :: The reward: $r(s,a)$ is the reward for taking action $a$ in state $s$.
+\mathbf{b} :: The restart mass, $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$: the right-hand side of the balance equations.
+b :: The restart mass, $b(s) \defeq (1-\gamma)\, p_0(s)$: the right-hand side of the balance equations.
+\mathbf{r}_\pi :: The policy's expected reward in each state, $r_\pi(s) \defeq \sum_a \pi(a \mid s)\, r(s,a)$.
+r_\pi :: The policy's expected reward in state $s$, $r_\pi(s) \defeq \sum_a \pi(a \mid s)\, r(s,a)$.
+\mathbf{P}_\pi :: The policy's state-to-state transition matrix, $P_\pi(s,s') \defeq \sum_a \pi(a \mid s)\, p(s' \mid s,a)$.
+P_\pi :: The policy's state-to-state transition matrix, $P_\pi(s,s') \defeq \sum_a \pi(a \mid s)\, p(s' \mid s,a)$.
+J_\pi :: The return of $\pi$: the normalized expected discounted reward, $J_\pi \defeq (1-\gamma)\, \mathbb{E}\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right] = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$.
+J_{\pi_\theta} :: The return of the parametric policy $\pi_\theta$, a function of $\theta$.
+J_{\pi^*} :: The return of an optimal policy, $J^*$.
+J^* :: The optimal return, $J^* = \max_\pi J_\pi = \mathbf{b}^\top \mathbf{v}^*$.
+J :: The objective of the constrained problem, $J(\pi, \boldsymbol{\delta}) \defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi$, a function of the policy and a free vector $\boldsymbol{\delta}$.
 \boldsymbol{\delta}_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi$.
+\delta_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\delta_\pi(s') = b(s') + \gamma \sum_s \delta_\pi(s)\, P_\pi(s,s')$.
+\boldsymbol{\delta}_{\pi^*} :: The occupancy measure of an optimal policy $\pi^*$.
+\delta_{\pi^*} :: The occupancy measure of an optimal policy $\pi^*$.
+\boldsymbol{\delta} :: A free vector of state masses, which the balance equations pin to $\boldsymbol{\delta}_\pi$.
+\delta :: A free vector of state masses, which the balance equations pin to $\boldsymbol{\delta}_\pi$.
+\mathcal{L} :: The Lagrangian, $\mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda}) \defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}$; for the linear program, $\mathcal{L}(\mu, \boldsymbol{\lambda}, \eta)$.
+\boldsymbol{\lambda} :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
+\lambda :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
+\boldsymbol{\lambda}_\pi :: The solution of the backward pass for $\pi$, which is $\mathbf{v}_\pi$.
+\boldsymbol{\lambda}^* :: The solution of the dual linear program, which is $\mathbf{v}^*$.
+\boldsymbol{\lambda}_0 :: The critic's initial estimate of the multipliers.
+\mathbf{v}_\pi :: The value function of $\pi$: the solution of the backward pass, $\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi$.
+v_\pi :: The value function of $\pi$: $v_\pi(s)$ is the expected discounted reward of following $\pi$ from state $s$.
+\mathbf{v}_{\pi^*} :: The value function of an optimal policy, which is $\mathbf{v}^*$.
+\mathbf{v}^* :: The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \max_a q^*(s,a)$.
+v^* :: The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \max_a q^*(s,a)$.
+\mathbf{v} :: A value-function iterate.
+q_\pi :: The action value of $\pi$, $q_\pi(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')$.
+q^* :: The optimal action value: the action value $q_\pi$ of an optimal policy.
 q_{\boldsymbol{\lambda}} :: The one-step lookahead, $q_{\boldsymbol{\lambda}}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')$.
-\mathbf{b} :: The restart mass, $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$.
+q_{\mathbf{v}_\pi} :: The one-step lookahead with $\boldsymbol{\lambda} = \mathbf{v}_\pi$, which is the action value $q_\pi$.
+\hat{q} :: The critic's estimate of the action value, as used by the actor.
 \mathbf{M}_\pi :: The successor representation, $\mathbf{M}_\pi \defeq (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$.
+M_\pi :: The successor representation, $\mathbf{M}_\pi \defeq (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$: $M_\pi(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.
+\boldsymbol{\Phi} :: A matrix of state features, one row per state.
+\boldsymbol{\Psi}_\pi :: The successor features, $\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$.
+\mathbf{w} :: A vector of weights on features.
+\mu :: The state–action frequencies, $\mu(s,a) \defeq \delta(s)\, \pi(a \mid s)$: the variables of the linear program.
+\mu^* :: The optimal state–action frequencies, $\mu^*(s,a) = \delta_{\pi^*}(s)\, \pi^*(a \mid s)$.
+\eta :: The multipliers on the nonnegativity constraints $\mu(s,a) \ge 0$; the slack $\eta(s,a) = \lambda(s) - q_{\boldsymbol{\lambda}}(s,a)$.
+\eta^* :: The optimal slack, the negated optimal advantage: $\eta^*(s,a) = v^*(s) - q^*(s,a)$.
+T :: The Bellman optimality operator: the right side of the Bellman optimality equation, with $\boldsymbol{\lambda}$ in place of $\mathbf{v}^*$.
+\mathbf{e} :: The critic's expected temporal-difference error, $\mathbf{e} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \boldsymbol{\lambda} - \boldsymbol{\lambda}$.
+\mathbf{F}_\theta :: The Fisher information matrix of the policy, weighted by $\mu$.
+\tau :: The temperature: the weight on the entropy regularizer.
+g :: The multiplier on the normalization constraint $\sum_{s,a} \mu(s,a) = 1$ in the average-reward problem.
+g^* :: The optimal average reward: the optimal multiplier on the normalization constraint.
+h^* :: The optimal balance multipliers for the average-reward problem, which satisfy the average-reward Bellman equation.
 </symbols>
 
 <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; margin-bottom: 1.5em; border-radius: 4px; font-size: 0.95em;"><p style="margin: 0;"><strong>Draft</strong> — This article is a work in progress. Content may change.</p></div>
