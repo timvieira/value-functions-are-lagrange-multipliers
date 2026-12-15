@@ -29,4 +29,41 @@ Items 1, 3 and 5 touch the article's claims, so each gets a draft for timv to ap
 6. **Move the Notation block** out of the middle of the first section (it interrupts just as
    the Lagrangian arrives): into the "vectors and matrices" paragraph, or a margin note.
 
+## Abstractions that could unlock more (2026-12-15)
+
+Proposed additions. Formulas checked by hand only: each needs a ✓ test, and timv's yes to
+the exact equations, before it goes in.
+
+7. **The envelope theorem** (recommended: the real unlock). The derivative of the optimal
+   value with respect to any problem data is the partial derivative of the LP Lagrangian at
+   the saddle point. One line each:
+   - restart mass b(s): dJ*/db(s) = v*(s), the optimal value function;
+   - reward r(s,a): dJ*/dr(s,a) = μ*(s,a), the optimal state–action frequencies;
+   - transition p(s'|s,a): dJ*/dp(s'|s,a) = γ μ*(s,a) v*(s'), sensitivity to the model;
+   - budget C (constrained MDP): dJ*/dC = ν*, already tested.
+
+   Unlocks inverse RL's gradient (with r = Φw, dJ*/dw = Φᵀμ*: feature matching in
+   apprenticeship learning and max-ent IRL), and the model row is the starting point for
+   robust MDPs and model-based policy gradients. It would make multiplier-as-sensitivity the
+   organizing idea, tying "What Does the Multiplier Mean?", the LP section and the
+   constrained-MDP paragraph together. Could use the space freed by item 2.
+
+8. **Reward shaping is a change of variables in λ** (recommended, small). With
+   r' = r + γPΦ − Φ, the dual constraints for r' with λ are those for r with λ + Φ, so
+   λ'* = v* − Φ and μ* is unchanged; every feasible μ's return shifts by the same −bᵀΦ.
+   That is the policy invariance of potential-based shaping (Ng, Harada and Russell, 1999;
+   check and link before citing). Pairs with "Where's the advantage?": how you write the
+   problem moves the multipliers, not the solution.
+
+9. **Regularized MDPs and convex conjugates** (larger). Replace the hard max with the
+   conjugate of a regularizer Ω (Geist, Scherrer and Pietquin, 2019; check before citing):
+   hard max, soft max (log-sum-exp) and other regularizers become one family, and mirror
+   descent methods (TRPO, MPO) become proximal steps on μ. Could become the frame for
+   Generalizations instead of a list.
+
+10. **Semirings** (another post). Evaluation is sum-product, optimal control max-product,
+    entropy regularization interpolates; "policy iteration is Newton's method" (Gargiani et
+    al.) is a case of semiring Newton, which connects to timv's semiring Newton work. Leave a
+    pointer here at most.
+
 Then the publication checklist (issue #8): review the glossary first, then publish.
