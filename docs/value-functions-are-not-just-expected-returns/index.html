@@ -905,22 +905,12 @@ multiplier, $\class{sym-59}{\costmult} \ge 0$, and the derivation goes through w
 $\class{sym-10}{\rew} - \class{sym-59}{\costmult}\, \class{sym-57}{\cost}$: at the optimum, $\class{sym-32}{\bmult^*}$ is the optimal value function for
 the reward $\class{sym-10}{\rew} - \class{sym-60}{\costmult^*} \class{sym-57}{\cost}$, and $\class{sym-60}{\costmult^*} = \mathrm{d}\class{sym-20}{\ret^*}/\mathrm{d}\class{sym-58}{\budget}$ is the
 marginal value of budget.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_mdp_multipliers">✓</a> For a fixed
-policy, the program now has two outputs, so it has two backward passes, one for
-the rewards and one for the costs, and the gradient of the Lagrangian with respect
-to the policy is $\class{sym-23}{\occ_\pol}(s)$ times the difference of the two action values,
-the second one scaled by $\class{sym-59}{\costmult}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_policy_gradient">✓</a>
-Two things are new. Counting shows the first: a vertex of the linear program has
-at most one more positive entry than there are states, and every state needs one,
-so an optimal policy randomizes in at most one state (with $K$ budgets, $K$
-states; Altman's Theorem 3.8), between two actions that tie in the one-step lookahead for
-$\class{sym-10}{\rew} - \class{sym-60}{\costmult^*} \class{sym-57}{\cost}$, and a deterministic policy can fall
-short.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_mdp_randomizes_in_at_most_K_states">✓</a> And the optimal
-policy now depends on the start distribution: the budget is spent on average over
-$\class{sym-8}{\init}$, so the mixing weights move with it, and a policy that is optimal from one
-start distribution may not even be feasible from another (Altman's Remark 2.2). $\class{sym-60}{\costmult^*}$ moves only in
-jumps: it is always a value of $\class{sym-59}{\costmult}$ at which the greedy policy for
-$\class{sym-10}{\rew} - \class{sym-59}{\costmult} \class{sym-57}{\cost}$ changes, and those values don't depend on
-$\class{sym-8}{\init}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_mdp_depends_on_start_distribution">✓</a></p>
+policy, the program has two outputs, so it has two backward passes, one for the
+rewards and one for the costs.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_policy_gradient">✓</a> What's new
+is that the optimal policy may need to randomize, in at most one state per
+budget (Altman's Theorem 3.8),<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_mdp_randomizes_in_at_most_K_states">✓</a>
+and that it depends on the start distribution, because the budget is spent on
+average over $\class{sym-8}{\init}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank" data-snippets="test_value_functions.py::test_constrained_mdp_depends_on_start_distribution">✓</a></p>
 <p><strong>Other dynamic programs.</strong> Nothing here was specific to reinforcement
 learning. Any dynamic program that computes a total over paths has a
 "value function," and it's what backpropagation computes when you run it on the

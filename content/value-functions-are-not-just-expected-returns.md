@@ -1040,22 +1040,12 @@ multiplier, $\costmult \ge 0$, and the derivation goes through with the reward
 $\rew - \costmult\, \cost$: at the optimum, $\bmult^*$ is the optimal value function for
 the reward $\rew - \costmult^* \cost$, and $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$ is the
 marginal value of budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> For a fixed
-policy, the program now has two outputs, so it has two backward passes, one for
-the rewards and one for the costs, and the gradient of the Lagrangian with respect
-to the policy is $\occ_\pol(s)$ times the difference of the two action values,
-the second one scaled by $\costmult$.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a>
-Two things are new. Counting shows the first: a vertex of the linear program has
-at most one more positive entry than there are states, and every state needs one,
-so an optimal policy randomizes in at most one state (with $K$ budgets, $K$
-states; Altman's Theorem 3.8), between two actions that tie in the one-step lookahead for
-$\rew - \costmult^* \cost$, and a deterministic policy can fall
-short.<a href="test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank">✓</a> And the optimal
-policy now depends on the start distribution: the budget is spent on average over
-$\init$, so the mixing weights move with it, and a policy that is optimal from one
-start distribution may not even be feasible from another (Altman's Remark 2.2). $\costmult^*$ moves only in
-jumps: it is always a value of $\costmult$ at which the greedy policy for
-$\rew - \costmult \cost$ changes, and those values don't depend on
-$\init$.<a href="test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank">✓</a>
+policy, the program has two outputs, so it has two backward passes, one for the
+rewards and one for the costs.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a> What's new
+is that the optimal policy may need to randomize, in at most one state per
+budget (Altman's Theorem 3.8),<a href="test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank">✓</a>
+and that it depends on the start distribution, because the budget is spent on
+average over $\init$.<a href="test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank">✓</a>
 
 **Other dynamic programs.** Nothing here was specific to reinforcement
 learning. Any dynamic program that computes a total over paths has a
