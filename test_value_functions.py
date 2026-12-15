@@ -356,7 +356,7 @@ def test_equivalent_constraint_gives_advantage():
         assert np.isclose((g1 * u).sum(), (g2 * u).sum())
 
 
-def test_value_is_shadow_price():
+def test_value_is_marginal_value():
     "dJ_π/db = v_π: J_π as a function of the restart mass b."
     M = MDP()
     π = M.policy()

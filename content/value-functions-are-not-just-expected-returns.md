@@ -390,16 +390,16 @@ constraint.
 
 ### What Does the Multiplier Mean?
 
-The textbook interpretation of a Lagrange multiplier is a *shadow price*: how
-much the optimal objective would improve if the constraint were loosened a
-little. Here, the thing we can loosen is $b(s)$,
-the probability mass that enters state $s$ by restarting.
+The textbook interpretation of a Lagrange multiplier is a *sensitivity*: how
+much the objective changes per unit change in the constraint's right-hand side.
+Here, that right-hand side is $b(s)$, the probability mass that enters state
+$s$ by restarting.
 
 <div class="theorem" markdown="1">
 
-**Proposition (the value function is a shadow price, and backprop computes it):**
+**Proposition (the value function is the marginal value of probability, and backprop computes it):**
 Treat the restart mass $\mathbf{b}$ as an input of the program for $J_\pi$,
-alongside the policy $\pi$. Then<a href="test_value_functions.py#test_value_is_shadow_price" title="test_value_is_shadow_price, test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
+alongside the policy $\pi$. Then<a href="test_value_functions.py#test_value_is_marginal_value" title="test_value_is_marginal_value, test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
 
 $$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
@@ -701,7 +701,8 @@ averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_conv
 </details>
 
 So, the optimal value function is not just the expected return of the optimal
-policy. It's the vector of prices on the balance constraints. The Bellman
+policy. It's the multiplier on the balance constraints: the marginal value of
+probability in each state. The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.
 
