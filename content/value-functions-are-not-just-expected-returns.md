@@ -479,7 +479,7 @@ Bellman equation and pushes the derivative through an infinite sum. The
 Lagrangian version says *why* $\qval_\pol$ shows up: it's assembled from the
 multipliers of the constraints that the policy feeds into.
 
-For a parameterized policy $\pol_\param$, the chain rule turns this into the
+For a parameterized policy $\pol = \pol_\param$, the chain rule turns this into the
 usual [likelihood-ratio form](https://timvieira.github.io/blog/the-likelihood-ratio-gradient/),
 $\E_{s \sim \occ_\pol,\, a \sim \pol}\big[ \qval_\pol(s,a)\, \mathrm{d} \log \pol_\param(a \mid s) / \mathrm{d} \param \big]$,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
 and for a log-linear policy,
@@ -561,7 +561,7 @@ knows nothing about MDPs carries out the backward pass.
 <details class="derivation" markdown="1">
 <summary>In code</summary>
 
-The same program as before, in PyTorch, with `r`, `p`, `γ` and `I` as tensors:
+The same program as before, in PyTorch, with `r`, `p`, `γ` and `I` as tensors, and with `π` and `b` as tensors that require gradients:
 
 ```python
 def J(π, b):                                   # the program for J, in torch
@@ -953,7 +953,8 @@ free, without forming $\bFisher_\param$
 
 Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,
-$\max_{\freq \ge 0} \min_{\bmult} \Lag(\freq, \bmult)$, and we can attack it
+$\max_{\freq \ge 0} \min_{\bmult} \Lag(\freq, \bmult, 0)$, with $\freq \ge 0$ kept as a
+constraint instead of getting multipliers $\slack$, and we can attack it
 with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
 ADMM. This gives a game-theoretic view of actor–critic methods, in which a
 "weighted actor" $\freq$ plays against a "dual critic" $\bmult$, with no

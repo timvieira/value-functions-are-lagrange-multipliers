@@ -437,7 +437,7 @@ computed, $\class{sym-23}{\occ_\pol}(s)\, \class{sym-40}{\qval_\pol}(s,a)$. <spa
 Bellman equation and pushes the derivative through an infinite sum. The
 Lagrangian version says <em>why</em> $\class{sym-40}{\qval_\pol}$ shows up: it's assembled from the
 multipliers of the constraints that the policy feeds into.</p>
-<p>For a parameterized policy $\class{sym-2}{\pol_\param}$, the chain rule turns this into the
+<p>For a parameterized policy $\class{sym-0}{\pol} = \class{sym-2}{\pol_\param}$, the chain rule turns this into the
 usual <a href="https://timvieira.github.io/blog/the-likelihood-ratio-gradient/">likelihood-ratio form</a>,
 $\E_{s \sim \class{sym-23}{\occ_\pol},\, a \sim \class{sym-0}{\pol}}\big[ \class{sym-40}{\qval_\pol}(s,a)\, \mathrm{d} \log \class{sym-2}{\pol_\param}(a \mid s) / \mathrm{d} \class{sym-3}{\param} \big]$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a>
 and for a log-linear policy,
@@ -505,7 +505,7 @@ knows nothing about MDPs carries out the backward pass.</p>
 <details class="derivation">
 <summary>In code
 </summary>
-<p>The same program as before, in PyTorch, with <code>r</code>, <code>p</code>, <code>γ</code> and <code>I</code> as tensors:</p>
+<p>The same program as before, in PyTorch, with <code>r</code>, <code>p</code>, <code>γ</code> and <code>I</code> as tensors, and with <code>π</code> and <code>b</code> as tensors that require gradients:</p>
 <div class="highlight">
 <pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">J</span><span class="p">(</span><span class="n">π</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>                                   <span class="c1"># the program for J, in torch</span>
     <span class="n">r_π</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">&#39;sa,sa-&gt;s&#39;</span><span class="p">,</span> <span class="n">π</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
@@ -832,7 +832,8 @@ free, without forming $\class{sym-56}{\bFisher_\param}$
 <h3 id="saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</h3>
 <p>Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,
-$\max_{\class{sym-50}{\freq} \ge 0} \min_{\class{sym-29}{\bmult}} \class{sym-28}{\Lag}(\class{sym-50}{\freq}, \class{sym-29}{\bmult})$, and we can attack it
+$\max_{\class{sym-50}{\freq} \ge 0} \min_{\class{sym-29}{\bmult}} \class{sym-28}{\Lag}(\class{sym-50}{\freq}, \class{sym-29}{\bmult}, 0)$, with $\class{sym-50}{\freq} \ge 0$ kept as a
+constraint instead of getting multipliers $\class{sym-52}{\slack}$, and we can attack it
 with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
 ADMM. This gives a game-theoretic view of actor–critic methods, in which a
 "weighted actor" $\class{sym-50}{\freq}$ plays against a "dual critic" $\class{sym-29}{\bmult}$, with no
