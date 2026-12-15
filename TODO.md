@@ -50,8 +50,8 @@ the exact equations, before it goes in.
    - **Policy gradient theorem** is the degenerate case: for fixed π the feasible set of δ
      is a single point, and the envelope step is the implicit function theorem
      ((I − γP_π) is invertible, so the constraint qualification holds). That is the post's
-     current proof; a one-sentence remark naming it (with the Wikipedia link) would be a
-     wording change for timv's yes.
+     current proof. Not named there (it's the adjoint method, already said); instead a
+     footnote on the v* "marginal value" claim names the envelope theorem (added 2026-12-15).
    - **dJ*/db(s) = v*(s)** holds always (for b > 0): v* is unique and J* = bᵀv*. FD of the
      LP optimum matches v* to 2e-9. Now a ✓ test on the post's "marginal value of
      probability" claim (`test_optimal_value_is_marginal_value`).

@@ -718,7 +718,7 @@ averaged values.<a href="https://github.com/timvieira/value-functions-are-lagran
 </details>
 <p>So, the optimal value function is not just the expected return of the optimal
 policy. It's the multiplier on the balance constraints: the marginal value of
-probability in each state.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank" data-snippets="test_value_functions.py::test_optimal_value_is_marginal_value">✓</a> The Bellman
+probability in each state.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank" data-snippets="test_value_functions.py::test_optimal_value_is_marginal_value">✓</a><label class="sidenote-number"></label><span class="margin-note">This is the <a href="https://en.wikipedia.org/wiki/Envelope_theorem">envelope theorem</a>: the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in.</span> The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.</p>
 <h2 id="algorithms-are-strategies-for-the-lagrangian">Algorithms Are Strategies for the Lagrangian</h2>

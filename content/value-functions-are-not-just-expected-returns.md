@@ -813,7 +813,7 @@ averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_conv
 
 So, the optimal value function is not just the expected return of the optimal
 policy. It's the multiplier on the balance constraints: the marginal value of
-probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a> The Bellman
+probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a><footnote>This is the [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem): the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in.</footnote> The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.
 
