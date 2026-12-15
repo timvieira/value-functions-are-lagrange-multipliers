@@ -58,7 +58,7 @@
         inlineMath: [['$', '$']],
         displayMath: [['$$', '$$']],
         processEscapes: true,
-        macros: {"defeq": "\\overset{\\small\\text{def}}{=}"},
+        macros: {"E": "\\mathbb{E}", "Lag": "\\mathcal{L}", "bA": "\\mathbf{A}", "bF": "\\mathbf{F}", "bI": "\\mathbf{I}", "bM": "\\mathbf{M}", "bP": "\\mathbf{P}", "bPhi": "\\boldsymbol{\\Phi}", "bPsi": "\\boldsymbol{\\Psi}", "bb": "\\mathbf{b}", "bdelta": "\\boldsymbol{\\delta}", "be": "\\mathbf{e}", "blambda": "\\boldsymbol{\\lambda}", "bp": "\\mathbf{p}", "bphi": "\\boldsymbol{\\phi}", "br": "\\mathbf{r}", "btheta": "\\boldsymbol{\\theta}", "bv": "\\mathbf{v}", "bw": "\\mathbf{w}", "bx": "\\mathbf{x}", "by": "\\mathbf{y}", "bzero": "\\mathbf{0}", "defeq": "\\overset{\\small\\text{def}}{=}"},
       },
       chtml: {
         scale: 1,
@@ -184,7 +184,7 @@ $(1-\class{sym-6}{\gamma})\class{sym-6}{\gamma^t}$ sum to one, so $\class{sym-17
 the same scale as $\class{sym-10}{r}$. It doesn't change which policy is best.</span>)
 discounted return,</p>
 <p>$$
-\class{sym-17}{J_\pi} \defeq (1-\class{sym-6}{\gamma})\, \mathbb{E}\left[ \sum_{t=0}^\infty \class{sym-6}{\gamma^t} \, \class{sym-10}{r}(s_t, a_t) \right]
+\class{sym-17}{J_\pi} \defeq (1-\class{sym-6}{\gamma})\, \E\left[ \sum_{t=0}^\infty \class{sym-6}{\gamma^t} \, \class{sym-10}{r}(s_t, a_t) \right]
 $$</p>
 <p>where $s_0 \sim \class{sym-8}{p_0}$, $a_t \sim \class{sym-0}{\pi}(\cdot \mid s_t)$, and $s_{t+1} \sim
 \class{sym-7}{p}(\cdot \mid s_t, a_t)$.</p>
@@ -215,8 +215,8 @@ $s'$ in one step,</p>
 \class{sym-16}{P_\pi}(s, s') &\defeq \sum_a \class{sym-0}{\pi}(a \mid s)\, \class{sym-7}{p}(s' \mid s, a)
 \end{align*}
 $$</p>
-<p>into the vector $\class{sym-13}{\mathbf{r}_\pi}$ and the matrix $\class{sym-15}{\mathbf{P}_\pi}$, and write the
-<strong>restart mass</strong> $\class{sym-11}{\mathbf{b}} \defeq (1-\class{sym-6}{\gamma})\, \class{sym-9}{\mathbf{p}_0}$. In code,</p>
+<p>into the vector $\class{sym-13}{\br_\pi}$ and the matrix $\class{sym-15}{\bP_\pi}$, and write the
+<strong>restart mass</strong> $\class{sym-11}{\bb} \defeq (1-\class{sym-6}{\gamma})\, \class{sym-9}{\bp_0}$. In code,</p>
 <div class="highlight"><pre><span></span><code><span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">γ</span><span class="p">)</span> <span class="o">*</span> <span class="n">p0</span>                                 <span class="c1"># restart mass</span>
 <span class="n">I</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
 
@@ -228,21 +228,21 @@ $$</p>
 </code></pre></div>
 
 <p>This program is tested.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_program_for_J" title="test_program_for_J" class="verified" target="_blank" data-snippets="test_value_functions.py::test_program_for_J">✓</a></p>
-<p>In math, $\class{sym-17}{J_\pi} = \class{sym-22}{\boldsymbol{\delta}_\pi^\top} \class{sym-13}{\mathbf{r}_\pi}$, where
-$\class{sym-22}{\boldsymbol{\delta}_\pi}$ is the unique solution to the <strong>balance
-equations</strong>, written, as usual for distributions, with $\class{sym-22}{\boldsymbol{\delta}_\pi}$ as a
-row vector that multiplies $\class{sym-15}{\mathbf{P}_\pi}$ from the left,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
+<p>In math, $\class{sym-17}{J_\pi} = \class{sym-22}{\bdelta_\pi^\top} \class{sym-13}{\br_\pi}$, where
+$\class{sym-22}{\bdelta_\pi}$ is the unique solution to the <strong>balance
+equations</strong>, written, as usual for distributions, with $\class{sym-22}{\bdelta_\pi}$ as a
+row vector that multiplies $\class{sym-15}{\bP_\pi}$ from the left,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
 <p>$$
-\class{sym-22}{\boldsymbol{\delta}_\pi^\top} = \class{sym-11}{\mathbf{b}^\top} + \class{sym-6}{\gamma}\, \class{sym-22}{\boldsymbol{\delta}_\pi^\top} \class{sym-15}{\mathbf{P}_\pi}
+\class{sym-22}{\bdelta_\pi^\top} = \class{sym-11}{\bb^\top} + \class{sym-6}{\gamma}\, \class{sym-22}{\bdelta_\pi^\top} \class{sym-15}{\bP_\pi}
 $$</p>
-<p>The vector $\class{sym-22}{\boldsymbol{\delta}_\pi}$ is called the (discounted) <strong>occupancy
+<p>The vector $\class{sym-22}{\bdelta_\pi}$ is called the (discounted) <strong>occupancy
 measure</strong>. Read the balance equations one entry at a time,</p>
 <p>$$
 \class{sym-23}{\delta_\pi}(s') = \class{sym-12}{b}(s') + \class{sym-6}{\gamma} \sum_s \class{sym-23}{\delta_\pi}(s)\, \class{sym-16}{P_\pi}(s, s')
 $$</p>
 <p>and they say that the probability mass in state $s'$ either arrived by a
 restart, $\class{sym-12}{b}(s') = (1-\class{sym-6}{\gamma})\, \class{sym-8}{p_0}(s')$, or flowed in along a transition
-(possibly from $s'$ itself). The restart is literal: $\class{sym-22}{\boldsymbol{\delta}_\pi}$ is
+(possibly from $s'$ itself). The restart is literal: $\class{sym-22}{\bdelta_\pi}$ is
 the stationary distribution of the process that, at every step, jumps to a
 fresh state $s \sim \class{sym-8}{p_0}$ with probability $1-\class{sym-6}{\gamma}$, and otherwise follows
 $\class{sym-0}{\pi}$ and $\class{sym-7}{p}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_is_restart_stationary">✓</a><label class="sidenote-number"></label><span class="margin-note">Equivalently,
@@ -260,16 +260,16 @@ distribution of the chain with the absorbing state, which puts all its mass on
 the absorbing state, so the restart version is the one to keep in
 mind.</span></p>
 <p>Putting the two pieces together gives policy optimization as a constrained
-optimization problem. Its objective is $\class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\boldsymbol{\delta}}) \defeq
-\class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-13}{\mathbf{r}_\pi}$, a function of the policy and of a
-free vector $\class{sym-26}{\boldsymbol{\delta}}$ that the constraints pin to
-$\class{sym-22}{\boldsymbol{\delta}_\pi}$; the policy enters through $\class{sym-13}{\mathbf{r}_\pi}$ and
-$\class{sym-15}{\mathbf{P}_\pi}$.</p>
+optimization problem. Its objective is $\class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\bdelta}) \defeq
+\class{sym-26}{\bdelta^\top} \class{sym-13}{\br_\pi}$, a function of the policy and of a
+free vector $\class{sym-26}{\bdelta}$ that the constraints pin to
+$\class{sym-22}{\bdelta_\pi}$; the policy enters through $\class{sym-13}{\br_\pi}$ and
+$\class{sym-15}{\bP_\pi}$.</p>
 <p>$$
 \begin{align*}
-\underset{\class{sym-0}{\pi}}{\text{argmax}}\ & \class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\boldsymbol{\delta}}) \\
+\underset{\class{sym-0}{\pi}}{\text{argmax}}\ & \class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\bdelta}) \\
 \text{s.t.} \quad
-\class{sym-26}{\boldsymbol{\delta}^\top} &= \class{sym-11}{\mathbf{b}^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-15}{\mathbf{P}_\pi}
+\class{sym-26}{\bdelta^\top} &= \class{sym-11}{\bb^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\bdelta^\top} \class{sym-15}{\bP_\pi}
 \end{align*}
 $$</p>
 <p>The variables fall into three categories:</p>
@@ -278,13 +278,13 @@ $$</p>
 <p><strong>input variables</strong> ($\class{sym-0}{\pi}$): the policy.</p>
 </li>
 <li>
-<p><strong>intermediate variables</strong> ($\class{sym-26}{\boldsymbol{\delta}}$): defined by the balance
+<p><strong>intermediate variables</strong> ($\class{sym-26}{\bdelta}$): defined by the balance
   equations. They are <em>cyclic</em> ($\class{sym-27}{\delta}(s')$ can depend on itself, through
-  other states), so computing $\class{sym-26}{\boldsymbol{\delta}}$ takes a linear solve rather
+  other states), so computing $\class{sym-26}{\bdelta}$ takes a linear solve rather
   than a single sweep.</p>
 </li>
 <li>
-<p><strong>output variable</strong> ($\class{sym-21}{J}$): the expected reward under $\class{sym-26}{\boldsymbol{\delta}}$ and $\class{sym-0}{\pi}$.</p>
+<p><strong>output variable</strong> ($\class{sym-21}{J}$): the expected reward under $\class{sym-26}{\bdelta}$ and $\class{sym-0}{\pi}$.</p>
 </li>
 </ul>
 <p>(We also need $\class{sym-0}{\pi}(\cdot \mid s)$ to be a distribution. I'll ignore that
@@ -294,57 +294,57 @@ they take once the constraints are solved.</p>
 <ul>
 <li>
 <p>Bare symbols are free variables of the program: $\class{sym-0}{\pi}$,
-  $\class{sym-26}{\boldsymbol{\delta}}$, the multipliers $\class{sym-29}{\boldsymbol{\lambda}}$, and the
-  objective $\class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\boldsymbol{\delta}})$.</p>
+  $\class{sym-26}{\bdelta}$, the multipliers $\class{sym-29}{\blambda}$, and the
+  objective $\class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-26}{\bdelta})$.</p>
 </li>
 <li>
 <p>A subscript $\class{sym-0}{\pi}$ marks a quantity that the policy determines, either
-  directly, like $\class{sym-13}{\mathbf{r}_\pi}$ and $\class{sym-15}{\mathbf{P}_\pi}$, or by solving the
-  constraints, like $\class{sym-22}{\boldsymbol{\delta}_\pi}$ and the return $\class{sym-17}{J_\pi} =
-  \class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-22}{\boldsymbol{\delta}_\pi})$. A star marks the optimum, as in $\class{sym-1}{\pi^*}$
+  directly, like $\class{sym-13}{\br_\pi}$ and $\class{sym-15}{\bP_\pi}$, or by solving the
+  constraints, like $\class{sym-22}{\bdelta_\pi}$ and the return $\class{sym-17}{J_\pi} =
+  \class{sym-21}{J}(\class{sym-0}{\pi}, \class{sym-22}{\bdelta_\pi})$. A star marks the optimum, as in $\class{sym-1}{\pi^*}$
   and $\class{sym-20}{J^*}$.</p>
 </li>
 <li>
-<p>$\partial_{\class{sym-29}{\boldsymbol{\lambda}}} \class{sym-28}{\mathcal{L}}$ is short for the partial
-  derivative $\partial \class{sym-28}{\mathcal{L}} / \partial \class{sym-29}{\boldsymbol{\lambda}}$, which
+<p>$\partial_{\class{sym-29}{\blambda}} \class{sym-28}{\Lag}$ is short for the partial
+  derivative $\partial \class{sym-28}{\Lag} / \partial \class{sym-29}{\blambda}$, which
   holds the other free variables fixed.</p>
 </li>
 </ul>
 <h3 id="the-lagrangian">The Lagrangian</h3>
 <p>Attach a multiplier $\class{sym-30}{\lambda}(s')$ to each balance equation, i.e., a vector
-$\class{sym-29}{\boldsymbol{\lambda}}$ of multipliers:</p>
+$\class{sym-29}{\blambda}$ of multipliers:</p>
 <p>$$
-\class{sym-28}{\mathcal{L}}(\class{sym-0}{\pi}, \class{sym-26}{\boldsymbol{\delta}}, \class{sym-29}{\boldsymbol{\lambda}})
-\defeq \class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-13}{\mathbf{r}_\pi}
-+ \left( \class{sym-11}{\mathbf{b}^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-15}{\mathbf{P}_\pi} - \class{sym-26}{\boldsymbol{\delta}^\top} \right) \class{sym-29}{\boldsymbol{\lambda}}
+\class{sym-28}{\Lag}(\class{sym-0}{\pi}, \class{sym-26}{\bdelta}, \class{sym-29}{\blambda})
+\defeq \class{sym-26}{\bdelta^\top} \class{sym-13}{\br_\pi}
++ \left( \class{sym-11}{\bb^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\bdelta^\top} \class{sym-15}{\bP_\pi} - \class{sym-26}{\bdelta^\top} \right) \class{sym-29}{\blambda}
 $$</p>
-<p>Let's set the partial derivatives of $\class{sym-28}{\mathcal{L}}$ to zero, one variable type
+<p>Let's set the partial derivatives of $\class{sym-28}{\Lag}$ to zero, one variable type
 at a time.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lagrangian_gradients test_value_functions.py::test_vector_form">✓</a></p>
-<p><strong>Multipliers</strong> ($\class{sym-29}{\boldsymbol{\lambda}}$): Setting the gradient with respect to the
+<p><strong>Multipliers</strong> ($\class{sym-29}{\blambda}$): Setting the gradient with respect to the
 multipliers to zero gives back the constraints,</p>
 <p>$$
 \begin{align*}
-\partial_{\class{sym-29}{\boldsymbol{\lambda}}} \class{sym-28}{\mathcal{L}} = 0
+\partial_{\class{sym-29}{\blambda}} \class{sym-28}{\Lag} = 0
 \quad&\Leftrightarrow\quad
-\class{sym-26}{\boldsymbol{\delta}^\top} = \class{sym-11}{\mathbf{b}^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-15}{\mathbf{P}_\pi} \\
+\class{sym-26}{\bdelta^\top} = \class{sym-11}{\bb^\top} + \class{sym-6}{\gamma}\, \class{sym-26}{\bdelta^\top} \class{sym-15}{\bP_\pi} \\
 &\Leftrightarrow\quad
-\class{sym-26}{\boldsymbol{\delta}^\top} = \class{sym-11}{\mathbf{b}^\top} (\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1}
+\class{sym-26}{\bdelta^\top} = \class{sym-11}{\bb^\top} (\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1}
 \end{align*}
 $$</p>
-<p>So $\class{sym-26}{\boldsymbol{\delta}}$ must be the occupancy measure,
-$\class{sym-26}{\boldsymbol{\delta}} = \class{sym-22}{\boldsymbol{\delta}_\pi}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank" data-snippets="test_value_functions.py::test_forward_pass_is_occupancy">✓</a>
+<p>So $\class{sym-26}{\bdelta}$ must be the occupancy measure,
+$\class{sym-26}{\bdelta} = \class{sym-22}{\bdelta_\pi}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank" data-snippets="test_value_functions.py::test_forward_pass_is_occupancy">✓</a>
 This is the <strong>forward pass</strong>: it computes the intermediate variables from the
 inputs.</p>
-<p><strong>Intermediate variables</strong> ($\class{sym-26}{\boldsymbol{\delta}}$): Setting the gradient with
+<p><strong>Intermediate variables</strong> ($\class{sym-26}{\bdelta}$): Setting the gradient with
 respect to the intermediate variables to zero tells us what to do with the
 multipliers,</p>
 <p>$$
 \begin{align*}
-\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = 0
+\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = 0
 \quad&\Leftrightarrow\quad
-\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-13}{\mathbf{r}_\pi} + \class{sym-6}{\gamma}\, \class{sym-15}{\mathbf{P}_\pi} \class{sym-29}{\boldsymbol{\lambda}} \\
+\class{sym-29}{\blambda} = \class{sym-13}{\br_\pi} + \class{sym-6}{\gamma}\, \class{sym-15}{\bP_\pi} \class{sym-29}{\blambda} \\
 &\Leftrightarrow\quad
-\class{sym-29}{\boldsymbol{\lambda}} = (\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1}\, \class{sym-13}{\mathbf{r}_\pi}
+\class{sym-29}{\blambda} = (\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1}\, \class{sym-13}{\br_\pi}
 \end{align*}
 $$</p>
 <p>Written out one entry at a time, the condition is</p>
@@ -352,83 +352,83 @@ $$</p>
 \class{sym-30}{\lambda}(s) = \sum_a \class{sym-0}{\pi}(a \mid s) \left( \class{sym-10}{r}(s,a) + \class{sym-6}{\gamma} \sum_{s'} \class{sym-7}{p}(s' \mid s, a)\, \class{sym-30}{\lambda}(s') \right)
 $$</p>
 <p><em>Key observation</em>: This equation should look very familiar. It is
-<em>exactly</em> the Bellman equation! Its unique solution is $\class{sym-31}{\boldsymbol{\lambda}_\pi} =
-\class{sym-34}{\mathbf{v}_\pi}$, the vector of values $\class{sym-35}{v_\pi}(s)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backward_pass_is_policy_evaluation">✓</a>
+<em>exactly</em> the Bellman equation! Its unique solution is $\class{sym-31}{\blambda_\pi} =
+\class{sym-34}{\bv_\pi}$, the vector of values $\class{sym-35}{v_\pi}(s)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_backward_pass_is_policy_evaluation">✓</a>
 Policy evaluation is the <strong>backward pass</strong>: it propagates credit from the rewards
 back to the states that lead to them.</p>
 <p>The expression in parentheses will keep coming back, so let's name it. For any
-multipliers $\class{sym-29}{\boldsymbol{\lambda}}$, the <strong>one-step lookahead</strong> is</p>
+multipliers $\class{sym-29}{\blambda}$, the <strong>one-step lookahead</strong> is</p>
 <p>$$
-\class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) \defeq \class{sym-10}{r}(s,a) + \class{sym-6}{\gamma} \sum_{s'} \class{sym-7}{p}(s' \mid s,a)\, \class{sym-30}{\lambda}(s')
+\class{sym-42}{q_{\blambda}}(s,a) \defeq \class{sym-10}{r}(s,a) + \class{sym-6}{\gamma} \sum_{s'} \class{sym-7}{p}(s' \mid s,a)\, \class{sym-30}{\lambda}(s')
 $$</p>
 <p>the reward for taking $a$ in $s$, plus the discounted multiplier of where it
 lands. With it, the backward pass reads $\class{sym-30}{\lambda}(s) = \sum_a \class{sym-0}{\pi}(a \mid s)\,
-\class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$, and at its solution it is the action value,
-$\class{sym-43}{q_{\mathbf{v}_\pi}} = \class{sym-40}{q_\pi}$.</p>
+\class{sym-42}{q_{\blambda}}(s,a)$, and at its solution it is the action value,
+$\class{sym-43}{q_{\bv_\pi}} = \class{sym-40}{q_\pi}$.</p>
 <p>Notice that both passes use the same matrix, from opposite sides. The forward
-pass multiplies by $(\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1}$ from the left,
+pass multiplies by $(\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1}$ from the left,
 pushing probability mass forward along transitions, and the backward pass
 multiplies by it from the right, pulling credit backward along the same
 transitions. Both come from the one term that couples the two blocks,
-$\class{sym-6}{\gamma}\, \class{sym-26}{\boldsymbol{\delta}^\top} \class{sym-15}{\mathbf{P}_\pi} \class{sym-29}{\boldsymbol{\lambda}}$. In
+$\class{sym-6}{\gamma}\, \class{sym-26}{\bdelta^\top} \class{sym-15}{\bP_\pi} \class{sym-29}{\blambda}$. In
 fact, the two passes are the two ways to group one product,</p>
 <p>$$
-\class{sym-17}{J_\pi} = \class{sym-11}{\mathbf{b}^\top} (\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1}\, \class{sym-13}{\mathbf{r}_\pi}
+\class{sym-17}{J_\pi} = \class{sym-11}{\bb^\top} (\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1}\, \class{sym-13}{\br_\pi}
 $$</p>
-<p>Grouping the left pair first gives $\class{sym-22}{\boldsymbol{\delta}_\pi^\top} \class{sym-13}{\mathbf{r}_\pi}$
-(forward), and grouping the right pair first gives $\class{sym-11}{\mathbf{b}^\top}
-\class{sym-34}{\mathbf{v}_\pi}$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a>
-Note that $\class{sym-34}{\mathbf{v}_\pi}$ keeps its usual, unnormalized definition: the
+<p>Grouping the left pair first gives $\class{sym-22}{\bdelta_\pi^\top} \class{sym-13}{\br_\pi}$
+(forward), and grouping the right pair first gives $\class{sym-11}{\bb^\top}
+\class{sym-34}{\bv_\pi}$ (backward).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank" data-snippets="test_value_functions.py::test_vector_form">✓</a>
+Note that $\class{sym-34}{\bv_\pi}$ keeps its usual, unnormalized definition: the
 $(1-\class{sym-6}{\gamma})$ in $\class{sym-17}{J_\pi}$ lives in
-$\class{sym-11}{\mathbf{b}}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
-<p>Also notice what's missing: $\class{sym-26}{\boldsymbol{\delta}}$ dropped out. The Lagrangian is linear in
-$\class{sym-26}{\boldsymbol{\delta}}$, so the multipliers don't depend on where the policy actually goes. We
+$\class{sym-11}{\bb}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank" data-snippets="test_value_functions.py::test_occupancy_and_utility">✓</a></p>
+<p>Also notice what's missing: $\class{sym-26}{\bdelta}$ dropped out. The Lagrangian is linear in
+$\class{sym-26}{\bdelta}$, so the multipliers don't depend on where the policy actually goes. We
 can evaluate a policy in states that it never visits. That's why the value
 function is a function of <em>every</em> state.</p>
 <p><strong>Input variables</strong> ($\class{sym-0}{\pi}$): Here's where it pays off. The policy enters
-the Lagrangian only through $\class{sym-13}{\mathbf{r}_\pi}$ and $\class{sym-15}{\mathbf{P}_\pi}$, so its
+the Lagrangian only through $\class{sym-13}{\br_\pi}$ and $\class{sym-15}{\bP_\pi}$, so its
 gradient is</p>
 <p>$$
-\frac{\partial \class{sym-28}{\mathcal{L}}}{\partial \class{sym-0}{\pi}(a \mid s)}
-= \class{sym-27}{\delta}(s)\, \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)
+\frac{\partial \class{sym-28}{\Lag}}{\partial \class{sym-0}{\pi}(a \mid s)}
+= \class{sym-27}{\delta}(s)\, \class{sym-42}{q_{\blambda}}(s,a)
 $$</p>
-<p>which, once the forward and backward passes have set $\class{sym-26}{\boldsymbol{\delta}} = \class{sym-22}{\boldsymbol{\delta}_\pi}$ and
-$\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}$, is $\class{sym-23}{\delta_\pi}(s)\, \class{sym-40}{q_\pi}(s,a)$. Better yet, at that point
+<p>which, once the forward and backward passes have set $\class{sym-26}{\bdelta} = \class{sym-22}{\bdelta_\pi}$ and
+$\class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}$, is $\class{sym-23}{\delta_\pi}(s)\, \class{sym-40}{q_\pi}(s,a)$. Better yet, at that point
 it's also the derivative of the return, but a different <em>kind</em> of
 derivative.<label class="sidenote-number"></label><span class="margin-note">A partial derivative ($\partial$) nudges one variable and
 holds the others fixed; a total derivative ($\mathrm{d}$) lets the variables
 that the constraints tie to it follow along.
 For more, see Wikipedia on
 <a href="https://en.wikipedia.org/wiki/Derivative_%28multivariable_calculus%29#Example:_Differentiation_with_indirect_dependencies">total derivatives with indirect dependencies</a>.</span>
-The policy moves the return <em>directly</em>, through $\class{sym-13}{\mathbf{r}_\pi}$ and
-$\class{sym-15}{\mathbf{P}_\pi}$, and <em>indirectly</em>, through $\class{sym-22}{\boldsymbol{\delta}_\pi}$. The total
+The policy moves the return <em>directly</em>, through $\class{sym-13}{\br_\pi}$ and
+$\class{sym-15}{\bP_\pi}$, and <em>indirectly</em>, through $\class{sym-22}{\bdelta_\pi}$. The total
 derivative $\mathrm{d}\class{sym-17}{J_\pi}/\mathrm{d}\class{sym-0}{\pi}$ counts both, while the partial
-derivative $\partial\class{sym-28}{\mathcal{L}}/\partial\class{sym-0}{\pi}$ counts only the direct one. The
+derivative $\partial\class{sym-28}{\Lag}/\partial\class{sym-0}{\pi}$ counts only the direct one. The
 right multipliers make the indirect effect vanish.</p>
 <div class="theorem">
 <p><strong>Proposition (policy gradient theorem):</strong> For any policy $\class{sym-0}{\pi}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_policy_gradient_theorem" title="test_policy_gradient_theorem" class="verified" target="_blank" data-snippets="test_value_functions.py::test_policy_gradient_theorem">✓</a></p>
 <p>$$
 \frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)}
-= \left. \frac{\partial \class{sym-28}{\mathcal{L}}}{\partial \class{sym-0}{\pi}(a \mid s)} \right|_{\class{sym-26}{\boldsymbol{\delta}} = \class{sym-22}{\boldsymbol{\delta}_\pi},\ \class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}}
+= \left. \frac{\partial \class{sym-28}{\Lag}}{\partial \class{sym-0}{\pi}(a \mid s)} \right|_{\class{sym-26}{\bdelta} = \class{sym-22}{\bdelta_\pi},\ \class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}}
 = \class{sym-23}{\delta_\pi}(s)\, \class{sym-40}{q_\pi}(s,a)
 $$</p>
 <details class="derivation">
 <summary>Proof</summary>
-<p>Since $\class{sym-22}{\boldsymbol{\delta}_\pi}$ satisfies the constraints, the second term of the Lagrangian
-is zero, so $\class{sym-17}{J_\pi} = \class{sym-28}{\mathcal{L}}(\class{sym-0}{\pi}, \class{sym-22}{\boldsymbol{\delta}_\pi}, \class{sym-29}{\boldsymbol{\lambda}})$ for <em>any</em>
-$\class{sym-29}{\boldsymbol{\lambda}}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank" data-snippets="test_value_functions.py::test_return_is_lagrangian_for_any_multipliers">✓</a> Differentiate both sides with respect to $\class{sym-0}{\pi}$, remembering that
-$\class{sym-22}{\boldsymbol{\delta}_\pi}$ depends on $\class{sym-0}{\pi}$ (by the
+<p>Since $\class{sym-22}{\bdelta_\pi}$ satisfies the constraints, the second term of the Lagrangian
+is zero, so $\class{sym-17}{J_\pi} = \class{sym-28}{\Lag}(\class{sym-0}{\pi}, \class{sym-22}{\bdelta_\pi}, \class{sym-29}{\blambda})$ for <em>any</em>
+$\class{sym-29}{\blambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank" data-snippets="test_value_functions.py::test_return_is_lagrangian_for_any_multipliers">✓</a> Differentiate both sides with respect to $\class{sym-0}{\pi}$, remembering that
+$\class{sym-22}{\bdelta_\pi}$ depends on $\class{sym-0}{\pi}$ (by the
 <a href="https://en.wikipedia.org/wiki/Implicit_function_theorem">implicit function theorem</a>,
-because $\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi}$ is invertible):<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank" data-snippets="test_value_functions.py::test_total_derivative_is_direct_plus_indirect">✓</a></p>
+because $\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi}$ is invertible):<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank" data-snippets="test_value_functions.py::test_total_derivative_is_direct_plus_indirect">✓</a></p>
 <p>$$
 \frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)}
-= \frac{\partial \class{sym-28}{\mathcal{L}}}{\partial \class{sym-0}{\pi}(a \mid s)}
-+ \sum_{s''} \frac{\partial \class{sym-28}{\mathcal{L}}}{\partial \class{sym-27}{\delta}(s'')}\, \frac{\mathrm{d} \class{sym-23}{\delta_\pi}(s'')}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)}
+= \frac{\partial \class{sym-28}{\Lag}}{\partial \class{sym-0}{\pi}(a \mid s)}
++ \sum_{s''} \frac{\partial \class{sym-28}{\Lag}}{\partial \class{sym-27}{\delta}(s'')}\, \frac{\mathrm{d} \class{sym-23}{\delta_\pi}(s'')}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)}
 $$</p>
 <p>The second term is the indirect effect: it needs the derivative of the
 occupancy measure with respect to the policy. But we get to choose
-$\class{sym-29}{\boldsymbol{\lambda}}$, and choosing $\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}$ makes
-$\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = 0$, so the indirect effect vanishes.
+$\class{sym-29}{\blambda}$, and choosing $\class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}$ makes
+$\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = 0$, so the indirect effect vanishes.
 What's left is the direct effect, the partial derivative that we already
 computed, $\class{sym-23}{\delta_\pi}(s)\, \class{sym-40}{q_\pi}(s,a)$. <span class="qed">$\blacksquare$</span></p>
 </details>
@@ -439,10 +439,10 @@ Lagrangian version says <em>why</em> $\class{sym-40}{q_\pi}$ shows up: it's asse
 multipliers of the constraints that the policy feeds into.</p>
 <p>For a parameterized policy $\class{sym-2}{\pi_\theta}$, the chain rule turns this into the
 usual <a href="https://timvieira.github.io/blog/the-likelihood-ratio-gradient/">likelihood-ratio form</a>,
-$\mathbb{E}_{s \sim \class{sym-23}{\delta_\pi},\, a \sim \class{sym-0}{\pi}}\big[ \class{sym-40}{q_\pi}(s,a)\, \mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s) / \mathrm{d} \class{sym-3}{\theta} \big]$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a>
+$\E_{s \sim \class{sym-23}{\delta_\pi},\, a \sim \class{sym-0}{\pi}}\big[ \class{sym-40}{q_\pi}(s,a)\, \mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s) / \mathrm{d} \class{sym-3}{\theta} \big]$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_parameterized_policy_gradient">✓</a>
 and for a log-linear policy,
-$\class{sym-2}{\pi_\theta}(a \mid s) \propto \exp\big(\class{sym-4}{\boldsymbol{\theta}^\top} \class{sym-5}{\boldsymbol{\phi}}(s,a)\big)$, it is
-$\sum_{s,a} \class{sym-23}{\delta_\pi}(s)\, \class{sym-0}{\pi}(a \mid s) \left( \class{sym-40}{q_\pi}(s,a) - \class{sym-35}{v_\pi}(s) \right) \class{sym-5}{\boldsymbol{\phi}}(s,a)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_softmax_policy_gradient">✓</a></p>
+$\class{sym-2}{\pi_\theta}(a \mid s) \propto \exp\big(\class{sym-4}{\btheta^\top} \class{sym-5}{\bphi}(s,a)\big)$, it is
+$\sum_{s,a} \class{sym-23}{\delta_\pi}(s)\, \class{sym-0}{\pi}(a \mid s) \left( \class{sym-40}{q_\pi}(s,a) - \class{sym-35}{v_\pi}(s) \right) \class{sym-5}{\bphi}(s,a)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_softmax_policy_gradient">✓</a></p>
 <p><em>Where's the advantage?</em> The constraint has more than one correct way to write
 it. Since $\sum_a \class{sym-0}{\pi}(a \mid s) = 1$, we could have written its left-hand side
 as $\sum_{a} \class{sym-27}{\delta}(s')\, \class{sym-0}{\pi}(a \mid s')$ instead of $\class{sym-27}{\delta}(s')$. That
@@ -452,7 +452,7 @@ policy is $\class{sym-23}{\delta_\pi}(s) \left( \class{sym-40}{q_\pi}(s,a) - \cl
 The two differ by $\class{sym-23}{\delta_\pi}(s)\, \class{sym-35}{v_\pi}(s)$, which is the same for every
 action, so it's invisible to any change of the policy that keeps it a
 distribution. In other words, the advantage form of the policy gradient, with its
-baseline of $\class{sym-34}{\mathbf{v}_\pi}$, comes from a choice about how to write down the
+baseline of $\class{sym-34}{\bv_\pi}$, comes from a choice about how to write down the
 constraint.</p>
 <h3 id="what-does-the-multiplier-mean">What Does the Multiplier Mean?</h3>
 <p>The textbook interpretation of a Lagrange multiplier is a <strong>sensitivity</strong>: how
@@ -461,33 +461,33 @@ Here, that right-hand side is $\class{sym-12}{b}(s)$, the probability mass that 
 $s$ by restarting.</p>
 <div class="theorem">
 <p><strong>Proposition (the value function is the marginal value of probability, and backprop computes it):</strong>
-Treat the restart mass $\class{sym-11}{\mathbf{b}}$ as an input of the program for $\class{sym-17}{J_\pi}$,
+Treat the restart mass $\class{sym-11}{\bb}$ as an input of the program for $\class{sym-17}{J_\pi}$,
 alongside the policy $\class{sym-0}{\pi}$. Then<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_is_marginal_value" title="test_value_is_marginal_value, test_backprop_computes_value_function" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_is_marginal_value test_value_functions.py::test_backprop_computes_value_function">✓</a></p>
 <p>$$
-\frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-11}{\mathbf{b}}} = \class{sym-34}{\mathbf{v}_\pi}
+\frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-11}{\bb}} = \class{sym-34}{\bv_\pi}
 $$</p>
 <p>and reverse-mode automatic differentiation (backprop) of the program returns it
-as the gradient for $\class{sym-11}{\mathbf{b}}$. The gradient that it returns for $\class{sym-0}{\pi}$ is the
+as the gradient for $\class{sym-11}{\bb}$. The gradient that it returns for $\class{sym-0}{\pi}$ is the
 policy gradient, $\class{sym-23}{\delta_\pi}(s)\, \class{sym-40}{q_\pi}(s,a)$.</p>
 <details class="derivation">
 <summary>Proof</summary>
 <p>$$
-\class{sym-17}{J_\pi} = \class{sym-22}{\boldsymbol{\delta}_\pi^\top} \class{sym-13}{\mathbf{r}_\pi}
-= \class{sym-11}{\mathbf{b}^\top} (\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1}\, \class{sym-13}{\mathbf{r}_\pi}
-= \class{sym-11}{\mathbf{b}^\top} \class{sym-34}{\mathbf{v}_\pi}
+\class{sym-17}{J_\pi} = \class{sym-22}{\bdelta_\pi^\top} \class{sym-13}{\br_\pi}
+= \class{sym-11}{\bb^\top} (\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1}\, \class{sym-13}{\br_\pi}
+= \class{sym-11}{\bb^\top} \class{sym-34}{\bv_\pi}
 $$</p>
-<p>which is linear in $\class{sym-11}{\mathbf{b}}$ with gradient $\class{sym-34}{\mathbf{v}_\pi}$, since $\class{sym-34}{\mathbf{v}_\pi}$
-doesn't depend on $\class{sym-11}{\mathbf{b}}$. Backprop gets the same answer one step at a time.
+<p>which is linear in $\class{sym-11}{\bb}$ with gradient $\class{sym-34}{\bv_\pi}$, since $\class{sym-34}{\bv_\pi}$
+doesn't depend on $\class{sym-11}{\bb}$. Backprop gets the same answer one step at a time.
 The program solves the balance equations,
-$\class{sym-22}{\boldsymbol{\delta}_\pi} = \mathbf{A}^{-1} \class{sym-11}{\mathbf{b}}$ with
-$\mathbf{A} = \mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi^\top}$, and returns
-$\class{sym-17}{J_\pi} = \class{sym-22}{\boldsymbol{\delta}_\pi^\top} \class{sym-13}{\mathbf{r}_\pi}$. Backprop starts at the
-output, where the adjoint of $\class{sym-22}{\boldsymbol{\delta}_\pi}$ is
-$\partial \class{sym-21}{J} / \partial \class{sym-26}{\boldsymbol{\delta}} = \class{sym-13}{\mathbf{r}_\pi}$. The backward rule
-for a linear solve $\mathbf{y} = \mathbf{A}^{-1} \mathbf{x}$ turns the adjoint
-$\bar{\mathbf{y}}$ into $\bar{\mathbf{x}} = \mathbf{A}^{-\top} \bar{\mathbf{y}}$, so
-the adjoint of $\class{sym-11}{\mathbf{b}}$ is
-$(\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1} \class{sym-13}{\mathbf{r}_\pi} = \class{sym-34}{\mathbf{v}_\pi}$.
+$\class{sym-22}{\bdelta_\pi} = \bA^{-1} \class{sym-11}{\bb}$ with
+$\bA = \bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi^\top}$, and returns
+$\class{sym-17}{J_\pi} = \class{sym-22}{\bdelta_\pi^\top} \class{sym-13}{\br_\pi}$. Backprop starts at the
+output, where the adjoint of $\class{sym-22}{\bdelta_\pi}$ is
+$\partial \class{sym-21}{J} / \partial \class{sym-26}{\bdelta} = \class{sym-13}{\br_\pi}$. The backward rule
+for a linear solve $\by = \bA^{-1} \bx$ turns the adjoint
+$\bar{\by}$ into $\bar{\bx} = \bA^{-\top} \bar{\by}$, so
+the adjoint of $\class{sym-11}{\bb}$ is
+$(\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1} \class{sym-13}{\br_\pi} = \class{sym-34}{\bv_\pi}$.
 Backprop returns total derivatives, so the gradient for $\class{sym-0}{\pi}$ is
 $\mathrm{d} \class{sym-17}{J_\pi} / \mathrm{d} \class{sym-0}{\pi}(a \mid s)$, which the policy gradient theorem
 evaluates. <span class="qed">$\blacksquare$</span></p>
@@ -497,8 +497,8 @@ evaluates. <span class="qed">$\blacksquare$</span></p>
 shows up in state $s$. That's precisely the informal meaning of "the value of
 being in state $s$," but now it's a <em>derivative</em>, not a definition. It's a
 total derivative, because the extra mass flows on through
-$\class{sym-22}{\boldsymbol{\delta}_\pi}$ to every state that $s$ can reach: in automatic
-differentiation terms, $\class{sym-34}{\mathbf{v}_\pi}$ is the adjoint of $\class{sym-11}{\mathbf{b}}$. And it
+$\class{sym-22}{\bdelta_\pi}$ to every state that $s$ can reach: in automatic
+differentiation terms, $\class{sym-34}{\bv_\pi}$ is the adjoint of $\class{sym-11}{\bb}$. And it
 means we can compute the value function without ever writing down a Bellman
 equation: differentiate the program for $\class{sym-17}{J_\pi}$.</p>
 <details class="derivation">
@@ -522,29 +522,29 @@ equation: differentiate the program for $\class{sym-17}{J_\pi}$.</p>
 the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.</p>
-<p>Both passes share one matrix, and it has a name of its own. $\class{sym-45}{\mathbf{M}_\pi} \defeq (\mathbf{I} -
-\class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi})^{-1} = \sum_{t=0}^\infty \class{sym-6}{\gamma^t} \class{sym-15}{\mathbf{P}_\pi^t}$ is
+<p>Both passes share one matrix, and it has a name of its own. $\class{sym-45}{\bM_\pi} \defeq (\bI -
+\class{sym-6}{\gamma} \class{sym-15}{\bP_\pi})^{-1} = \sum_{t=0}^\infty \class{sym-6}{\gamma^t} \class{sym-15}{\bP_\pi^t}$ is
 the <strong>successor representation</strong> (<a href="https://doi.org/10.1162/neco.1993.5.4.613">Dayan, 1993</a>): $\class{sym-46}{M_\pi}(s, s')$ is the expected
 discounted number of visits to $s'$ starting from $s$. Each row of
-$\class{sym-45}{\mathbf{M}_\pi}$, times $1-\class{sym-6}{\gamma}$, is the occupancy measure of a run that
-starts in that row's state, and $\class{sym-22}{\boldsymbol{\delta}_\pi^\top} = \class{sym-11}{\mathbf{b}^\top}
-\class{sym-45}{\mathbf{M}_\pi}$ mixes the rows by the start distribution. Each column says how
-much the values depend on the reward in that column's state, $\class{sym-34}{\mathbf{v}_\pi} =
-\class{sym-45}{\mathbf{M}_\pi} \class{sym-13}{\mathbf{r}_\pi}$. Its entries are derivatives of both passes,</p>
+$\class{sym-45}{\bM_\pi}$, times $1-\class{sym-6}{\gamma}$, is the occupancy measure of a run that
+starts in that row's state, and $\class{sym-22}{\bdelta_\pi^\top} = \class{sym-11}{\bb^\top}
+\class{sym-45}{\bM_\pi}$ mixes the rows by the start distribution. Each column says how
+much the values depend on the reward in that column's state, $\class{sym-34}{\bv_\pi} =
+\class{sym-45}{\bM_\pi} \class{sym-13}{\br_\pi}$. Its entries are derivatives of both passes,</p>
 <p>$$
 \class{sym-46}{M_\pi}(s, s') = \frac{\mathrm{d}\class{sym-23}{\delta_\pi}(s')}{\mathrm{d}\class{sym-12}{b}(s)} = \frac{\mathrm{d}\class{sym-35}{v_\pi}(s)}{\mathrm{d}\class{sym-14}{r_\pi}(s')}
 $$</p>
 <p>so the forward and backward passes are two readings of one table. If the
-rewards are linear in features, $\class{sym-13}{\mathbf{r}_\pi} = \class{sym-47}{\boldsymbol{\Phi}}
-\class{sym-49}{\mathbf{w}}$, then $\class{sym-34}{\mathbf{v}_\pi} = \class{sym-48}{\boldsymbol{\Psi}_\pi} \class{sym-49}{\mathbf{w}}$, where
-$\class{sym-48}{\boldsymbol{\Psi}_\pi} = \class{sym-45}{\mathbf{M}_\pi} \class{sym-47}{\boldsymbol{\Phi}}$ are the <em>successor
+rewards are linear in features, $\class{sym-13}{\br_\pi} = \class{sym-47}{\bPhi}
+\class{sym-49}{\bw}$, then $\class{sym-34}{\bv_\pi} = \class{sym-48}{\bPsi_\pi} \class{sym-49}{\bw}$, where
+$\class{sym-48}{\bPsi_\pi} = \class{sym-45}{\bM_\pi} \class{sym-47}{\bPhi}$ are the <em>successor
 features</em> of <a href="https://arxiv.org/abs/1606.05312">Barreto et al. (2017)</a>, who put the features on transitions
 $(s, a, s')$ rather than states.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank" data-snippets="test_value_functions.py::test_successor_representation">✓</a></p>
 <h2 id="the-optimal-value-function-is-the-optimal-multiplier">The Optimal Value Function Is the Optimal Multiplier</h2>
 <p>So far, the policy has been fixed. What about optimizing it? Let's put $\class{sym-0}{\pi}$
 back in as a decision variable, along with its constraints, $\class{sym-0}{\pi}(a \mid s) \ge
 0$ and $\sum_a \class{sym-0}{\pi}(a \mid s) = 1$. As written, the problem is not convex: the
-constraints multiply $\class{sym-26}{\boldsymbol{\delta}}$ by $\class{sym-0}{\pi}$. But there's a classic trick
+constraints multiply $\class{sym-26}{\bdelta}$ by $\class{sym-0}{\pi}$. But there's a classic trick
 (<a href="https://doi.org/10.1287/mnsc.6.3.259">Manne, 1960</a>). Change variables to the joint state–action frequencies,
 $\class{sym-50}{\mu}(s,a) \defeq \class{sym-27}{\delta}(s)\, \class{sym-0}{\pi}(a \mid s)$. Everything becomes linear:</p>
 <p>$$
@@ -562,29 +562,29 @@ The sum-to-one constraint on $\class{sym-0}{\pi}$ is automatic.</p>
 equations, as before, and $\class{sym-52}{\eta}(s,a) \ge 0$ for the nonnegativity constraints,</p>
 <p>$$
 \begin{align*}
-& \class{sym-28}{\mathcal{L}}(\class{sym-50}{\mu}, \class{sym-29}{\boldsymbol{\lambda}}, \class{sym-52}{\eta}) \defeq \sum_{s,a} \class{sym-50}{\mu}(s,a)\, \class{sym-10}{r}(s,a) \\
+& \class{sym-28}{\Lag}(\class{sym-50}{\mu}, \class{sym-29}{\blambda}, \class{sym-52}{\eta}) \defeq \sum_{s,a} \class{sym-50}{\mu}(s,a)\, \class{sym-10}{r}(s,a) \\
 & \quad + \sum_{s'} \class{sym-30}{\lambda}(s') \Big( \class{sym-12}{b}(s') + \class{sym-6}{\gamma} \sum_{s,a} \class{sym-50}{\mu}(s,a)\, \class{sym-7}{p}(s' \mid s, a) \\
 & \qquad\qquad - \sum_a \class{sym-50}{\mu}(s',a) \Big) \\
 & \quad + \sum_{s,a} \class{sym-52}{\eta}(s,a)\, \class{sym-50}{\mu}(s,a)
 \end{align*}
 $$</p>
-<p>Setting $\partial_{\class{sym-50}{\mu}(s,a)} \class{sym-28}{\mathcal{L}} = 0$ and solving for the slack gives</p>
+<p>Setting $\partial_{\class{sym-50}{\mu}(s,a)} \class{sym-28}{\Lag} = 0$ and solving for the slack gives</p>
 <p>$$
-\class{sym-52}{\eta}(s,a) = \class{sym-30}{\lambda}(s) - \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)
+\class{sym-52}{\eta}(s,a) = \class{sym-30}{\lambda}(s) - \class{sym-42}{q_{\blambda}}(s,a)
 $$</p>
 <p>The requirement that $\class{sym-52}{\eta} \ge 0$ turns this into a family of inequalities,
 which are precisely the constraints of the dual linear program,</p>
 <p>$$
 \begin{align*}
-\underset{\class{sym-29}{\boldsymbol{\lambda}}}{\text{min}}\ & \sum_{s} \class{sym-12}{b}(s)\, \class{sym-30}{\lambda}(s) \\
+\underset{\class{sym-29}{\blambda}}{\text{min}}\ & \sum_{s} \class{sym-12}{b}(s)\, \class{sym-30}{\lambda}(s) \\
 \text{s.t.} \quad
-\class{sym-30}{\lambda}(s) &\ge \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) \quad \forall s, a
+\class{sym-30}{\lambda}(s) &\ge \class{sym-42}{q_{\blambda}}(s,a) \quad \forall s, a
 \end{align*}
 $$</p>
 <p>Here's the punchline.</p>
 <div class="theorem">
 <p><strong>Proposition:</strong> Suppose $\class{sym-8}{p_0}(s) > 0$ for every state. Then the dual linear
-program has the unique solution $\class{sym-32}{\boldsymbol{\lambda}^*} = \class{sym-37}{\mathbf{v}^*}$, the optimal value
+program has the unique solution $\class{sym-32}{\blambda^*} = \class{sym-37}{\bv^*}$, the optimal value
 function.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lp_multipliers_are_optimal_values" title="test_lp_multipliers_are_optimal_values" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_multipliers_are_optimal_values">✓</a> Moreover, at the optimum,</p>
 <ul>
 <li>the slack is the negated optimal advantage, $\class{sym-53}{\eta^*}(s,a) = \class{sym-38}{v^*}(s) - \class{sym-41}{q^*}(s,a) \ge 0$;</li>
@@ -597,26 +597,26 @@ function.<a href="https://github.com/timvieira/value-functions-are-lagrange-mult
 <details class="derivation">
 <summary>Proof</summary>
 <p>The proof needs one fact from dynamic programming: the Bellman optimality
-equation, $\class{sym-38}{v^*}(s) = \max_a \class{sym-41}{q^*}(s,a)$, has a unique solution $\class{sym-37}{\mathbf{v}^*}$, and a
-policy $\class{sym-1}{\pi^*}$ that is greedy with respect to $\class{sym-41}{q^*}$ has $\class{sym-36}{\mathbf{v}_{\pi^*}} =
-\class{sym-37}{\mathbf{v}^*}$ (<a href="https://doi.org/10.1002/9780470316887">Puterman, 1994</a>, Chapter 6). The rest is linear
+equation, $\class{sym-38}{v^*}(s) = \max_a \class{sym-41}{q^*}(s,a)$, has a unique solution $\class{sym-37}{\bv^*}$, and a
+policy $\class{sym-1}{\pi^*}$ that is greedy with respect to $\class{sym-41}{q^*}$ has $\class{sym-36}{\bv_{\pi^*}} =
+\class{sym-37}{\bv^*}$ (<a href="https://doi.org/10.1002/9780470316887">Puterman, 1994</a>, Chapter 6). The rest is linear
 programming duality.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_lp_duality_proof" title="test_lp_duality_proof" class="verified" target="_blank" data-snippets="test_value_functions.py::test_lp_duality_proof">✓</a></p>
 <p><em>Dual feasibility.</em> $\class{sym-38}{v^*}(s) = \max_a \class{sym-41}{q^*}(s,a) \ge \class{sym-41}{q^*}(s,a)$ for every $s$ and
-$a$, so $\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-37}{\mathbf{v}^*}$ satisfies every dual constraint, with
+$a$, so $\class{sym-29}{\blambda} = \class{sym-37}{\bv^*}$ satisfies every dual constraint, with
 slack $\class{sym-53}{\eta^*}(s,a) = \class{sym-38}{v^*}(s) - \class{sym-41}{q^*}(s,a) \ge 0$.</p>
 <p><em>No duality gap.</em> $\class{sym-51}{\mu^*}(s,a) = \class{sym-25}{\delta_{\pi^*}}(s)\, \class{sym-1}{\pi^*}(a \mid s)$ is primal
-feasible, because $\class{sym-24}{\boldsymbol{\delta}_{\pi^*}}$ satisfies the balance equations (the
-forward pass). Its objective is $\class{sym-19}{J_{\pi^*}} = \class{sym-11}{\mathbf{b}^\top} \class{sym-36}{\mathbf{v}_{\pi^*}} =
-\class{sym-11}{\mathbf{b}^\top} \class{sym-37}{\mathbf{v}^*}$, which is the dual objective at $\class{sym-37}{\mathbf{v}^*}$. By weak
+feasible, because $\class{sym-24}{\bdelta_{\pi^*}}$ satisfies the balance equations (the
+forward pass). Its objective is $\class{sym-19}{J_{\pi^*}} = \class{sym-11}{\bb^\top} \class{sym-36}{\bv_{\pi^*}} =
+\class{sym-11}{\bb^\top} \class{sym-37}{\bv^*}$, which is the dual objective at $\class{sym-37}{\bv^*}$. By weak
 duality, every primal objective is at most every dual objective, so both are
 optimal and there is no gap.</p>
 <p><em>Uniqueness.</em> Complementary slackness holds between any primal optimum and any
-dual optimum. Since $\class{sym-24}{\boldsymbol{\delta}_{\pi^*}} \ge \class{sym-11}{\mathbf{b}} > 0$, $\class{sym-51}{\mu^*}$ is positive
+dual optimum. Since $\class{sym-24}{\bdelta_{\pi^*}} \ge \class{sym-11}{\bb} > 0$, $\class{sym-51}{\mu^*}$ is positive
 on the action that $\class{sym-1}{\pi^*}$ takes in every state, so any dual optimum
-$\class{sym-29}{\boldsymbol{\lambda}}$ satisfies that action's constraint with equality:
-$\class{sym-29}{\boldsymbol{\lambda}} = \mathbf{r}_{\pi^*} + \class{sym-6}{\gamma} \mathbf{P}_{\pi^*} \class{sym-29}{\boldsymbol{\lambda}}$. That's the
-backward pass for $\class{sym-1}{\pi^*}$, and its unique solution is $\class{sym-36}{\mathbf{v}_{\pi^*}} =
-\class{sym-37}{\mathbf{v}^*}$.</p>
+$\class{sym-29}{\blambda}$ satisfies that action's constraint with equality:
+$\class{sym-29}{\blambda} = \br_{\pi^*} + \class{sym-6}{\gamma} \bP_{\pi^*} \class{sym-29}{\blambda}$. That's the
+backward pass for $\class{sym-1}{\pi^*}$, and its unique solution is $\class{sym-36}{\bv_{\pi^*}} =
+\class{sym-37}{\bv^*}$.</p>
 <p>The remaining claims are the KKT conditions:<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_kkt_at_optimum" title="test_kkt_at_optimum" class="verified" target="_blank" data-snippets="test_value_functions.py::test_kkt_at_optimum">✓</a>
 stationarity gave us $\class{sym-53}{\eta^*}(s,a) = \class{sym-38}{v^*}(s) - \class{sym-41}{q^*}(s,a)$, and complementary slackness says that
 $\class{sym-51}{\mu^*}(s,a) > 0$ only where $\class{sym-41}{q^*}(s,a) = \class{sym-38}{v^*}(s)$.
@@ -628,43 +628,43 @@ $\class{sym-51}{\mu^*}(s,a) > 0$ only where $\class{sym-41}{q^*}(s,a) = \class{s
 </summary>
 <p>If some states have $\class{sym-8}{p_0}(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
-solutions. The uniqueness step pins $\class{sym-29}{\boldsymbol{\lambda}}$ down only where
-$\class{sym-25}{\delta_{\pi^*}}(s) > 0$: every dual optimum equals $\class{sym-37}{\mathbf{v}^*}$ on the states that
+solutions. The uniqueness step pins $\class{sym-29}{\blambda}$ down only where
+$\class{sym-25}{\delta_{\pi^*}}(s) > 0$: every dual optimum equals $\class{sym-37}{\bv^*}$ on the states that
 $\class{sym-8}{p_0}$ reaches by taking optimal actions, and elsewhere it can be anything
 feasible.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank" data-snippets="test_value_functions.py::test_dual_lp_without_full_support">✓</a><label class="sidenote-number"></label><span class="margin-note">Why doesn't the
-dual's solution depend on $\class{sym-11}{\mathbf{b}}$? The dual constraints say $\class{sym-29}{\boldsymbol{\lambda}} \ge
-\class{sym-54}{T}\class{sym-29}{\boldsymbol{\lambda}}$, where $\class{sym-54}{T}$ is the Bellman optimality operator: the right
-side of the Bellman optimality equation, with $\class{sym-29}{\boldsymbol{\lambda}}$ in place of
-$\class{sym-37}{\mathbf{v}^*}$. $\class{sym-54}{T}$ is monotone and a $\class{sym-6}{\gamma}$-contraction with fixed point
-$\class{sym-37}{\mathbf{v}^*}$, so every feasible $\class{sym-29}{\boldsymbol{\lambda}}$ satisfies $\class{sym-29}{\boldsymbol{\lambda}} \ge
-\class{sym-54}{T}\class{sym-29}{\boldsymbol{\lambda}} \ge \class{sym-54}{T^2}\class{sym-29}{\boldsymbol{\lambda}} \ge \cdots \to \class{sym-37}{\mathbf{v}^*}$. So $\class{sym-37}{\mathbf{v}^*}$ is
-the least element of the dual feasible set, every $\class{sym-11}{\mathbf{b}} > 0$ picks it out,
+dual's solution depend on $\class{sym-11}{\bb}$? The dual constraints say $\class{sym-29}{\blambda} \ge
+\class{sym-54}{T}\class{sym-29}{\blambda}$, where $\class{sym-54}{T}$ is the Bellman optimality operator: the right
+side of the Bellman optimality equation, with $\class{sym-29}{\blambda}$ in place of
+$\class{sym-37}{\bv^*}$. $\class{sym-54}{T}$ is monotone and a $\class{sym-6}{\gamma}$-contraction with fixed point
+$\class{sym-37}{\bv^*}$, so every feasible $\class{sym-29}{\blambda}$ satisfies $\class{sym-29}{\blambda} \ge
+\class{sym-54}{T}\class{sym-29}{\blambda} \ge \class{sym-54}{T^2}\class{sym-29}{\blambda} \ge \cdots \to \class{sym-37}{\bv^*}$. So $\class{sym-37}{\bv^*}$ is
+the least element of the dual feasible set, every $\class{sym-11}{\bb} > 0$ picks it out,
 and the same policy is optimal from every start
 distribution.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank" data-snippets="test_value_functions.py::test_least_element">✓</a></span></p>
 </details>
 <p><strong>A picture.</strong> With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
 two-state, two-action MDP from <a href="https://arxiv.org/abs/1901.11524">Dadashi et al. (2019)</a>. The gray region is the
-<strong>value polytope</strong>: the set of $\class{sym-34}{\mathbf{v}_\pi}$ over all stochastic policies $\class{sym-0}{\pi}$.
-The blue region is the dual feasible set: the multipliers $\class{sym-29}{\boldsymbol{\lambda}}$ that satisfy every dual constraint.
+<strong>value polytope</strong>: the set of $\class{sym-34}{\bv_\pi}$ over all stochastic policies $\class{sym-0}{\pi}$.
+The blue region is the dual feasible set: the multipliers $\class{sym-29}{\blambda}$ that satisfy every dual constraint.
 Each of the four lines is one dual constraint, labeled by its state-action
 pair.</p>
-<p>The two regions touch at exactly one point, the star, $\class{sym-37}{\mathbf{v}^*}$. Every value
+<p>The two regions touch at exactly one point, the star, $\class{sym-37}{\bv^*}$. Every value
 function is below it and every feasible multiplier is above it, which is weak
-duality in coordinates: $\class{sym-17}{J_\pi} = \class{sym-11}{\mathbf{b}^\top} \class{sym-34}{\mathbf{v}_\pi} \le \class{sym-11}{\mathbf{b}^\top} \class{sym-37}{\mathbf{v}^*} \le \class{sym-11}{\mathbf{b}^\top}
-\class{sym-29}{\boldsymbol{\lambda}}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_and_dual_region">✓</a>
-The dotted line is the level set $\class{sym-11}{\mathbf{b}^\top} \class{sym-29}{\boldsymbol{\lambda}} = \class{sym-20}{J^*}$: it supports both
-regions at $\class{sym-37}{\mathbf{v}^*}$, and that is strong duality. The two regions also share their
+duality in coordinates: $\class{sym-17}{J_\pi} = \class{sym-11}{\bb^\top} \class{sym-34}{\bv_\pi} \le \class{sym-11}{\bb^\top} \class{sym-37}{\bv^*} \le \class{sym-11}{\bb^\top}
+\class{sym-29}{\blambda}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_and_dual_region">✓</a>
+The dotted line is the level set $\class{sym-11}{\bb^\top} \class{sym-29}{\blambda} = \class{sym-20}{J^*}$: it supports both
+regions at $\class{sym-37}{\bv^*}$, and that is strong duality. The two regions also share their
 walls. Dadashi et al. showed that policies that agree in every state but one
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\class{sym-35}{v_\pi}(s) = \class{sym-40}{q_\pi}(s,a)$.
-At $\class{sym-37}{\mathbf{v}^*}$, the tight lines are the actions the optimal policy takes and the
+At $\class{sym-37}{\bv^*}$, the tight lines are the actions the optimal policy takes and the
 loose ones have slack $\class{sym-53}{\eta^*}(s,a) = \class{sym-38}{v^*}(s) - \class{sym-41}{q^*}(s,a) > 0$, which is complementary slackness.</p>
 <p>Hover over (or tap) a line to see its constraint and its edge of the polytope.
-Move the sliders to change the policy, drag the diamond to move $\class{sym-29}{\boldsymbol{\lambda}}$
+Move the sliders to change the policy, drag the diamond to move $\class{sym-29}{\blambda}$
 around, or run policy iteration, which hops between corners of the polytope
-until it reaches $\class{sym-37}{\mathbf{v}^*}$.</p>
+until it reaches $\class{sym-37}{\bv^*}$.</p>
 <div id="vf-polytope">
 <p><img src="./figures/value-functions-polytope.png" alt="The value polytope and the dual feasible region of a two-state MDP" style="max-width:100%"></p>
 </div>
@@ -677,35 +677,35 @@ until it reaches $\class{sym-37}{\mathbf{v}^*}$.</p>
 convex, and Dadashi et al. note that value polytopes generally aren't. The
 one-step lookahead explains why: it says which multipliers are value functions.</p>
 <div class="theorem">
-<p><strong>Proposition:</strong> $\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}$ for some policy $\class{sym-0}{\pi}$ if and only if,
+<p><strong>Proposition:</strong> $\class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}$ for some policy $\class{sym-0}{\pi}$ if and only if,
 for every state $s$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank" data-snippets="test_value_functions.py::test_value_polytope_is_not_convex">✓</a>
 $$
-\min_a \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) \le \class{sym-30}{\lambda}(s) \le \max_a \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a).
+\min_a \class{sym-42}{q_{\blambda}}(s,a) \le \class{sym-30}{\lambda}(s) \le \max_a \class{sym-42}{q_{\blambda}}(s,a).
 $$</p>
 <details class="derivation">
 <summary>Proof</summary>
-<p>If $\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}$, the backward pass says
-$\class{sym-30}{\lambda}(s) = \sum_a \class{sym-0}{\pi}(a \mid s)\, \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$, an average of $\class{sym-42}{q_{\boldsymbol{\lambda}}}(s, \cdot)$,
+<p>If $\class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}$, the backward pass says
+$\class{sym-30}{\lambda}(s) = \sum_a \class{sym-0}{\pi}(a \mid s)\, \class{sym-42}{q_{\blambda}}(s,a)$, an average of $\class{sym-42}{q_{\blambda}}(s, \cdot)$,
 so it lies between the smallest and the largest. Conversely, if $\class{sym-30}{\lambda}(s)$ lies between
 them, some mixture $\class{sym-0}{\pi}(\cdot \mid s)$ of the worst and the best action has
-$\sum_a \class{sym-0}{\pi}(a \mid s)\, \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) = \class{sym-30}{\lambda}(s)$. Doing this in every state gives
-$\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-13}{\mathbf{r}_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi} \class{sym-29}{\boldsymbol{\lambda}}$, whose only solution is
-$\class{sym-34}{\mathbf{v}_\pi}$. <span class="qed">$\blacksquare$</span></p>
+$\sum_a \class{sym-0}{\pi}(a \mid s)\, \class{sym-42}{q_{\blambda}}(s,a) = \class{sym-30}{\lambda}(s)$. Doing this in every state gives
+$\class{sym-29}{\blambda} = \class{sym-13}{\br_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi} \class{sym-29}{\blambda}$, whose only solution is
+$\class{sym-34}{\bv_\pi}$. <span class="qed">$\blacksquare$</span></p>
 </details>
 </div>
-<p>Compare this with dual feasibility, $\class{sym-30}{\lambda}(s) \ge \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$ for
+<p>Compare this with dual feasibility, $\class{sym-30}{\lambda}(s) \ge \class{sym-42}{q_{\blambda}}(s,a)$ for
 <em>every</em> action. Each constraint is a half-space, and the dual feasible set is their
 intersection, so it is convex. The polytope's upper bound,
-$\class{sym-30}{\lambda}(s) \le \max_a \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$, asks only that $\class{sym-30}{\lambda}(s) \le \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$
+$\class{sym-30}{\lambda}(s) \le \max_a \class{sym-42}{q_{\blambda}}(s,a)$, asks only that $\class{sym-30}{\lambda}(s) \le \class{sym-42}{q_{\blambda}}(s,a)$
 for <em>some</em> action, which is a union of half-spaces, and a union of half-spaces
 needn't be convex. The lower bound is a union too. The two sets meet where
-$\class{sym-30}{\lambda}(s) = \max_a \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)$ in every state, which is the Bellman optimality
-equation, so they meet only at $\class{sym-37}{\mathbf{v}^*}$.</p>
+$\class{sym-30}{\lambda}(s) = \max_a \class{sym-42}{q_{\blambda}}(s,a)$ in every state, which is the Bellman optimality
+equation, so they meet only at $\class{sym-37}{\bv^*}$.</p>
 <p>Isn't non-convexity what Manne's trick was for? It is, but only for one start
-distribution. For a fixed $\class{sym-11}{\mathbf{b}}$, the occupancy measures $\class{sym-50}{\mu}$ form a convex
+distribution. For a fixed $\class{sym-11}{\bb}$, the occupancy measures $\class{sym-50}{\mu}$ form a convex
 polytope (the linear program's feasible set), so the returns
-$\class{sym-17}{J_\pi} = \class{sym-11}{\mathbf{b}^\top} \class{sym-34}{\mathbf{v}_\pi}$, its image under a linear map, form an interval. The
-vector $\class{sym-34}{\mathbf{v}_\pi}$ asks for more: $\class{sym-35}{v_\pi}(s)$ is the return from starting in $s$,
+$\class{sym-17}{J_\pi} = \class{sym-11}{\bb^\top} \class{sym-34}{\bv_\pi}$, its image under a linear map, form an interval. The
+vector $\class{sym-34}{\bv_\pi}$ asks for more: $\class{sym-35}{v_\pi}(s)$ is the return from starting in $s$,
 so it needs an occupancy measure for each start state, all with the same policy.
 Averaging the occupancy measures of two policies $\pi_1$ and $\pi_2$ gives the
 occupancy measure of the policy $\class{sym-0}{\pi}(a \mid s') = \class{sym-50}{\mu}(s',a)/\class{sym-27}{\delta}(s')$, which mixes
@@ -730,10 +730,10 @@ the blocks at once.</p>
 <p>Policy iteration takes block-coordinate steps that solve exactly for the
 intermediate variables, then for the multipliers, and then for the policy:</p>
 <ol>
-<li>Solve $\partial_{\class{sym-29}{\boldsymbol{\lambda}}} \class{sym-28}{\mathcal{L}} = 0$ for $\class{sym-26}{\boldsymbol{\delta}}$: $\class{sym-26}{\boldsymbol{\delta}} = \class{sym-22}{\boldsymbol{\delta}_\pi}$.</li>
-<li>Solve $\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = 0$ for $\class{sym-29}{\boldsymbol{\lambda}}$: $\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-34}{\mathbf{v}_\pi}$ (policy evaluation).</li>
-<li>Maximize $\class{sym-28}{\mathcal{L}}$ over policies with $\class{sym-26}{\boldsymbol{\delta}}$ and $\class{sym-29}{\boldsymbol{\lambda}}$ held fixed.
-   $\class{sym-28}{\mathcal{L}}$ is linear in $\class{sym-0}{\pi}(\cdot \mid s)$ with coefficients
+<li>Solve $\partial_{\class{sym-29}{\blambda}} \class{sym-28}{\Lag} = 0$ for $\class{sym-26}{\bdelta}$: $\class{sym-26}{\bdelta} = \class{sym-22}{\bdelta_\pi}$.</li>
+<li>Solve $\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = 0$ for $\class{sym-29}{\blambda}$: $\class{sym-29}{\blambda} = \class{sym-34}{\bv_\pi}$ (policy evaluation).</li>
+<li>Maximize $\class{sym-28}{\Lag}$ over policies with $\class{sym-26}{\bdelta}$ and $\class{sym-29}{\blambda}$ held fixed.
+   $\class{sym-28}{\Lag}$ is linear in $\class{sym-0}{\pi}(\cdot \mid s)$ with coefficients
    $\class{sym-27}{\delta}(s)\, \class{sym-40}{q_\pi}(s,a)$, so the maximizer puts all its mass on $\arg\max_a
    \class{sym-40}{q_\pi}(s,a)$ (policy improvement).</li>
 </ol>
@@ -746,33 +746,33 @@ the policy improvement theorem).<a href="https://github.com/timvieira/value-func
 <h3 id="actorcritic-methods-solve-the-backward-pass-inexactly">Actor–Critic Methods Solve the Backward Pass Inexactly</h3>
 <p>Policy <em>gradient</em> methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
-solve. A <strong>critic</strong> keeps an estimate $\class{sym-29}{\boldsymbol{\lambda}}$ of the multipliers
+solve. A <strong>critic</strong> keeps an estimate $\class{sym-29}{\blambda}$ of the multipliers
 and improves it incrementally (e.g., by temporal-difference learning), and an
 <strong>actor</strong> steps along the partial derivative, with the critic's one-step lookahead
 in place of $\class{sym-40}{q_\pi}$,</p>
 <p>$$
-\frac{\partial \class{sym-28}{\mathcal{L}}}{\partial \class{sym-0}{\pi}(a \mid s)} = \class{sym-23}{\delta_\pi}(s)\, \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)
+\frac{\partial \class{sym-28}{\Lag}}{\partial \class{sym-0}{\pi}(a \mid s)} = \class{sym-23}{\delta_\pi}(s)\, \class{sym-42}{q_{\blambda}}(s,a)
 $$</p>
 <p>How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
-$\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = \class{sym-13}{\mathbf{r}_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi}
-\class{sym-29}{\boldsymbol{\lambda}} - \class{sym-29}{\boldsymbol{\lambda}}$, which is the critic's <strong>expected
-temporal-difference error</strong>. Call it $\class{sym-55}{\mathbf{e}}$.</p>
+$\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = \class{sym-13}{\br_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi}
+\class{sym-29}{\blambda} - \class{sym-29}{\blambda}$, which is the critic's <strong>expected
+temporal-difference error</strong>. Call it $\class{sym-55}{\be}$.</p>
 <div class="theorem">
 <p><strong>Proposition (critic bias):</strong> For any policy $\class{sym-0}{\pi}$ and any multipliers
-$\class{sym-29}{\boldsymbol{\lambda}}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
+$\class{sym-29}{\blambda}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
 <p>$$
-\frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)} - \class{sym-23}{\delta_\pi}(s)\, \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)
-= \class{sym-6}{\gamma}\, \class{sym-23}{\delta_\pi}(s) \sum_{s'} \class{sym-7}{p}(s' \mid s,a)\, (\class{sym-45}{\mathbf{M}_\pi} \class{sym-55}{\mathbf{e}})(s')
+\frac{\mathrm{d} \class{sym-17}{J_\pi}}{\mathrm{d} \class{sym-0}{\pi}(a \mid s)} - \class{sym-23}{\delta_\pi}(s)\, \class{sym-42}{q_{\blambda}}(s,a)
+= \class{sym-6}{\gamma}\, \class{sym-23}{\delta_\pi}(s) \sum_{s'} \class{sym-7}{p}(s' \mid s,a)\, (\class{sym-45}{\bM_\pi} \class{sym-55}{\be})(s')
 $$</p>
-<p>where $\class{sym-45}{\mathbf{M}_\pi} \class{sym-55}{\mathbf{e}} = \class{sym-34}{\mathbf{v}_\pi} - \class{sym-29}{\boldsymbol{\lambda}}$.</p>
+<p>where $\class{sym-45}{\bM_\pi} \class{sym-55}{\be} = \class{sym-34}{\bv_\pi} - \class{sym-29}{\blambda}$.</p>
 <details class="derivation">
 <summary>Proof</summary>
-<p>$\class{sym-45}{\mathbf{M}_\pi} \class{sym-55}{\mathbf{e}} = \class{sym-45}{\mathbf{M}_\pi} \big(\class{sym-13}{\mathbf{r}_\pi} - (\mathbf{I} -
-\class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi}) \class{sym-29}{\boldsymbol{\lambda}}\big) = \class{sym-34}{\mathbf{v}_\pi} -
-\class{sym-29}{\boldsymbol{\lambda}}$. By the policy gradient theorem, the left side is
-$\class{sym-23}{\delta_\pi}(s) \big(\class{sym-40}{q_\pi}(s,a) - \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a)\big)$, and
-$\class{sym-40}{q_\pi}(s,a) - \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) = \class{sym-6}{\gamma} \sum_{s'} \class{sym-7}{p}(s' \mid s,a)
+<p>$\class{sym-45}{\bM_\pi} \class{sym-55}{\be} = \class{sym-45}{\bM_\pi} \big(\class{sym-13}{\br_\pi} - (\bI -
+\class{sym-6}{\gamma} \class{sym-15}{\bP_\pi}) \class{sym-29}{\blambda}\big) = \class{sym-34}{\bv_\pi} -
+\class{sym-29}{\blambda}$. By the policy gradient theorem, the left side is
+$\class{sym-23}{\delta_\pi}(s) \big(\class{sym-40}{q_\pi}(s,a) - \class{sym-42}{q_{\blambda}}(s,a)\big)$, and
+$\class{sym-40}{q_\pi}(s,a) - \class{sym-42}{q_{\blambda}}(s,a) = \class{sym-6}{\gamma} \sum_{s'} \class{sym-7}{p}(s' \mid s,a)
 \big(\class{sym-35}{v_\pi}(s') - \class{sym-30}{\lambda}(s')\big)$.
 <span class="qed">$\blacksquare$</span></p>
 </details>
@@ -780,20 +780,20 @@ $\class{sym-40}{q_\pi}(s,a) - \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) = \c
 <p>The critic's temporal-difference errors reach the actor through the successor
 representation, so an error in one state biases the policy in every state that
 leads to it. The bias vanishes exactly when the critic has solved the backward
-pass, $\class{sym-55}{\mathbf{e}} = \mathbf{0}$.</p>
+pass, $\class{sym-55}{\be} = \bzero$.</p>
 <p><strong>Two timescales.</strong> This is why actor–critic methods run the critic on a faster
 timescale than the actor (<a href="https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html">Konda and Tsitsiklis, 2000</a>).
-At $\class{sym-26}{\boldsymbol{\delta}} = \class{sym-22}{\boldsymbol{\delta}_\pi}$, the constraint term is zero,
-so $\class{sym-28}{\mathcal{L}}$ doesn't depend on $\class{sym-29}{\boldsymbol{\lambda}}$ at all. The critic
+At $\class{sym-26}{\bdelta} = \class{sym-22}{\bdelta_\pi}$, the constraint term is zero,
+so $\class{sym-28}{\Lag}$ doesn't depend on $\class{sym-29}{\blambda}$ at all. The critic
 isn't optimizing anything; it's solving the stationarity condition
-$\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = 0$, and the actor's step is the
+$\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = 0$, and the actor's step is the
 gradient of $\class{sym-17}{J_\pi}$ only once that holds. A slow actor sees a critic that has
 nearly caught up with the current policy. Each exact sweep of the backward
-pass, $\class{sym-29}{\boldsymbol{\lambda}} \leftarrow \class{sym-13}{\mathbf{r}_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi}
-\class{sym-29}{\boldsymbol{\lambda}}$, shrinks $\class{sym-34}{\mathbf{v}_\pi} - \class{sym-29}{\boldsymbol{\lambda}}$ by a
+pass, $\class{sym-29}{\blambda} \leftarrow \class{sym-13}{\br_\pi} + \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi}
+\class{sym-29}{\blambda}$, shrinks $\class{sym-34}{\bv_\pi} - \class{sym-29}{\blambda}$ by a
 factor of $\class{sym-6}{\gamma}$ (in the max norm), so after $K$ sweeps from
-$\class{sym-33}{\boldsymbol{\lambda}_0}$ the bias is at most $\class{sym-6}{\gamma^{K+1}}\, \class{sym-23}{\delta_\pi}(s)\,
-\lVert \class{sym-34}{\mathbf{v}_\pi} - \class{sym-33}{\boldsymbol{\lambda}_0} \rVert_\infty$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank" data-snippets="test_value_functions.py::test_critic_sweeps">✓</a>
+$\class{sym-33}{\blambda_0}$ the bias is at most $\class{sym-6}{\gamma^{K+1}}\, \class{sym-23}{\delta_\pi}(s)\,
+\lVert \class{sym-34}{\bv_\pi} - \class{sym-33}{\blambda_0} \rVert_\infty$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank" data-snippets="test_value_functions.py::test_critic_sweeps">✓</a>
 Policy iteration is the limit $K = \infty$, with a greedy step for the actor.
 This is a different algorithm from the saddle-point methods in
 <a href="#saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</a>, where the
@@ -815,29 +815,29 @@ weighting is invisible to the actor. This is the parameterized version of the
 <em>Where's the advantage?</em> paragraph above, where an error that was the same for
 every action was invisible. So the critic only needs the projection of
 $\class{sym-40}{q_\pi}$ onto the scores, and a critic built from the scores themselves,
-$\class{sym-44}{\hat{q}} = \class{sym-49}{\mathbf{w}^\top} \mathrm{d} \log \class{sym-2}{\pi_\theta} / \mathrm{d}\class{sym-3}{\theta}$, fit to
+$\class{sym-44}{\hat{q}} = \class{sym-49}{\bw^\top} \mathrm{d} \log \class{sym-2}{\pi_\theta} / \mathrm{d}\class{sym-3}{\theta}$, fit to
 $\class{sym-40}{q_\pi}$ by least squares weighted by $\class{sym-50}{\mu}$, gives the exact gradient even though
 $\class{sym-44}{\hat{q}} \ne \class{sym-40}{q_\pi}$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank" data-snippets="test_value_functions.py::test_compatible_critic">✓</a> These are the <strong>compatible features</strong> of
 <a href="https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html">Sutton et al. (2000)</a>,
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
-$\class{sym-22}{\boldsymbol{\delta}_\pi}$.</p>
+$\class{sym-22}{\bdelta_\pi}$.</p>
 <p>The critic's weights are useful in their own right. The least-squares
-conditions say $\class{sym-56}{\mathbf{F}_\theta}\, \class{sym-49}{\mathbf{w}} = \mathrm{d}\class{sym-18}{J_{\pi_\theta}}/\mathrm{d}\class{sym-3}{\theta}$, where
-$\class{sym-56}{\mathbf{F}_\theta} \defeq \sum_{s,a} \class{sym-50}{\mu}(s,a)\, \frac{\mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s)}{\mathrm{d}\class{sym-3}{\theta}} \frac{\mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s)}{\mathrm{d}\class{sym-3}{\theta}}^{\!\top}$
+conditions say $\class{sym-56}{\bF_\theta}\, \class{sym-49}{\bw} = \mathrm{d}\class{sym-18}{J_{\pi_\theta}}/\mathrm{d}\class{sym-3}{\theta}$, where
+$\class{sym-56}{\bF_\theta} \defeq \sum_{s,a} \class{sym-50}{\mu}(s,a)\, \frac{\mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s)}{\mathrm{d}\class{sym-3}{\theta}} \frac{\mathrm{d} \log \class{sym-2}{\pi_\theta}(a \mid s)}{\mathrm{d}\class{sym-3}{\theta}}^{\!\top}$
 is the policy's Fisher information. So
-$\class{sym-49}{\mathbf{w}} = \class{sym-56}{\mathbf{F}_\theta^{-1}}\, \mathrm{d}\class{sym-18}{J_{\pi_\theta}}/\mathrm{d}\class{sym-3}{\theta}$ is the
-<strong>natural gradient</strong>, and an actor that steps along $\class{sym-49}{\mathbf{w}}$ gets it for
-free, without forming $\class{sym-56}{\mathbf{F}_\theta}$
+$\class{sym-49}{\bw} = \class{sym-56}{\bF_\theta^{-1}}\, \mathrm{d}\class{sym-18}{J_{\pi_\theta}}/\mathrm{d}\class{sym-3}{\theta}$ is the
+<strong>natural gradient</strong>, and an actor that steps along $\class{sym-49}{\bw}$ gets it for
+free, without forming $\class{sym-56}{\bF_\theta}$
 (<a href="https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html">Kakade, 2002</a>).<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_compatible_critic_weights_are_natural_gradient" title="test_compatible_critic_weights_are_natural_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_compatible_critic_weights_are_natural_gradient">✓</a></p>
 </details>
 <h3 id="saddle-point-methods-for-the-linear-program">Saddle-Point Methods for the Linear Program</h3>
 <p>Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,
-$\max_{\class{sym-50}{\mu} \ge 0} \min_{\class{sym-29}{\boldsymbol{\lambda}}} \class{sym-28}{\mathcal{L}}(\class{sym-50}{\mu}, \class{sym-29}{\boldsymbol{\lambda}})$, and we can attack it
+$\max_{\class{sym-50}{\mu} \ge 0} \min_{\class{sym-29}{\blambda}} \class{sym-28}{\Lag}(\class{sym-50}{\mu}, \class{sym-29}{\blambda})$, and we can attack it
 with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
 ADMM. This gives a game-theoretic view of actor–critic methods, in which a
-"weighted actor" $\class{sym-50}{\mu}$ plays against a "dual critic" $\class{sym-29}{\boldsymbol{\lambda}}$, with no
+"weighted actor" $\class{sym-50}{\mu}$ plays against a "dual critic" $\class{sym-29}{\blambda}$, with no
 separate policy-evaluation phase. Dai et al.
 (<a href="https://arxiv.org/abs/1712.10282">2018a</a>, <a href="https://arxiv.org/abs/1712.10285">2018b</a>)
 develop algorithms along these lines, and
@@ -849,17 +849,17 @@ problems. The fix comes from the linear programming literature, which is the
 point of this whole post: once a problem has an optimization form, its toolbox
 comes for free. Use the primal–dual hybrid gradient method (PDHG;
 <a href="https://doi.org/10.1007/s10851-010-0251-1">Chambolle and Pock, 2011</a>). It is
-gradient descent–ascent with one change: the step on $\class{sym-29}{\boldsymbol{\lambda}}$ is
+gradient descent–ascent with one change: the step on $\class{sym-29}{\blambda}$ is
 taken at an extrapolated primal point, one step further along $\class{sym-50}{\mu}$'s last
 move. Give it a step size tied to the norm of the constraint matrix. Restart it from its
 running average, which gives linear convergence on linear programs
 (<a href="https://doi.org/10.1007/s10107-022-01901-9">Applegate et al., 2023</a>). Add a
 <strong>primal weight</strong> that balances the primal and dual step sizes
 (<a href="https://arxiv.org/abs/2106.04756">Applegate et al., 2021</a>), here
-$1/(1-\class{sym-6}{\gamma})$. That choice makes sense: $\class{sym-37}{\mathbf{v}^*}$ has entries of size
+$1/(1-\class{sym-6}{\gamma})$. That choice makes sense: $\class{sym-37}{\bv^*}$ has entries of size
 $\lVert \class{sym-10}{r} \rVert/(1-\class{sym-6}{\gamma})$, while the primal variables sum to one,
 $\sum_{s,a} \class{sym-50}{\mu}(s,a) = 1$. On a random 50-state MDP, these changes take the method from no
-progress in 40,000 matrix–vector products to $\lVert \class{sym-39}{\mathbf{v}} - \class{sym-37}{\mathbf{v}^*}
+progress in 40,000 matrix–vector products to $\lVert \class{sym-39}{\bv} - \class{sym-37}{\bv^*}
 \rVert_\infty < 10^{-8}$ in about 5,000.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank" data-snippets="test_value_functions.py::test_restarted_pdhg">✓</a> Value iteration needs
 about 200. (The naive and improved solvers are side by side in
 <a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py::__whole__">saddle_lp.py</a>.) Value iteration
@@ -870,7 +870,7 @@ you can afford it. The interesting cases are the ones where you can't.</p>
 
 </div>
 <h2 id="generalizations">Generalizations</h2>
-<p><strong>Average reward.</strong> For the average reward criterion, drop $\class{sym-6}{\gamma}$ and $\class{sym-11}{\mathbf{b}}$
+<p><strong>Average reward.</strong> For the average reward criterion, drop $\class{sym-6}{\gamma}$ and $\class{sym-11}{\bb}$
 from the balance equations. Now the balance equations no longer pin down the
 total mass, so we have to add the constraint $\sum_{s,a} \class{sym-50}{\mu}(s,a) = 1$, and it
 gets its own multiplier, $\class{sym-58}{g}$. At the optimum, $\class{sym-59}{g^*}$ is the optimal average
@@ -890,9 +890,9 @@ conditions.<a href="https://github.com/timvieira/value-functions-are-lagrange-mu
 the occupancy measure, to the objective: $-\class{sym-57}{\tau} \sum_{s,a} \class{sym-50}{\mu}(s,a) \log
 \class{sym-0}{\pi}(a \mid s)$, which is concave in $\class{sym-50}{\mu}$. The same derivation goes through
 with one extra term. Setting
-$\partial_{\class{sym-50}{\mu}(s,a)} \class{sym-28}{\mathcal{L}} = 0$ gives $\class{sym-57}{\tau} \log \class{sym-0}{\pi}(a \mid s) = \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) -
-\class{sym-30}{\lambda}(s)$, so the policy is a softmax of $\class{sym-42}{q_{\boldsymbol{\lambda}}}/\class{sym-57}{\tau}$, and its normalization forces
-$\class{sym-30}{\lambda}(s) = \class{sym-57}{\tau} \log \sum_a \exp\left( \class{sym-42}{q_{\boldsymbol{\lambda}}}(s,a) / \class{sym-57}{\tau} \right)$, the "soft"
+$\partial_{\class{sym-50}{\mu}(s,a)} \class{sym-28}{\Lag} = 0$ gives $\class{sym-57}{\tau} \log \class{sym-0}{\pi}(a \mid s) = \class{sym-42}{q_{\blambda}}(s,a) -
+\class{sym-30}{\lambda}(s)$, so the policy is a softmax of $\class{sym-42}{q_{\blambda}}/\class{sym-57}{\tau}$, and its normalization forces
+$\class{sym-30}{\lambda}(s) = \class{sym-57}{\tau} \log \sum_a \exp\left( \class{sym-42}{q_{\blambda}}(s,a) / \class{sym-57}{\tau} \right)$, the "soft"
 Bellman equation.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank" data-snippets="test_value_functions.py::test_entropy_regularized">✓</a>
 <a href="https://arxiv.org/abs/1705.07798">Neu, Jonsson, and Gómez (2017)</a> work out the
 general version of this story.</p>
@@ -904,7 +904,7 @@ For example, the backward algorithm for HMMs and the outside algorithm for
 grammars are backprop applied to the forward and inside algorithms
 (<a href="https://www.cs.jhu.edu/~jason/papers/eisner.spnlp16.pdf">Eisner, 2016</a>).</p>
 <p><strong>Function approximation.</strong> Restricting the multipliers to a linear family,
-$\class{sym-29}{\boldsymbol{\lambda}} = \class{sym-47}{\boldsymbol{\Phi}} \class{sym-49}{\mathbf{w}}$, gives the approximate linear programming approach to
+$\class{sym-29}{\blambda} = \class{sym-47}{\bPhi} \class{sym-49}{\bw}$, gives the approximate linear programming approach to
 dynamic programming
 (<a href="https://doi.org/10.1287/opre.51.6.850.24925">de Farias and Van Roy, 2003</a>).
 More generally, a learned critic is a learned <em>approximation of the
@@ -924,9 +924,9 @@ the two literatures have more to teach each other.</p>
   variable.</p>
 </li>
 <li>
-<p>The Bellman equation is the condition $\partial_{\class{sym-26}{\boldsymbol{\delta}}} \class{sym-28}{\mathcal{L}} = 0$, and
+<p>The Bellman equation is the condition $\partial_{\class{sym-26}{\bdelta}} \class{sym-28}{\Lag} = 0$, and
   policy evaluation is the backward pass. The forward and backward passes are
-  linear solves with the same matrix, $\mathbf{I} - \class{sym-6}{\gamma} \class{sym-15}{\mathbf{P}_\pi}$, from
+  linear solves with the same matrix, $\bI - \class{sym-6}{\gamma} \class{sym-15}{\bP_\pi}$, from
   opposite sides, because the constraints are cyclic.</p>
 </li>
 <li>
@@ -943,13 +943,13 @@ the two literatures have more to teach each other.</p>
 <p>The optimal value function is the solution of the dual linear program, the
   advantage is the (negated) dual slack, and policy iteration is a
   block-coordinate method for the Lagrangian. In a picture, the value polytope
-  and the dual feasible region meet only at $\class{sym-37}{\mathbf{v}^*}$. The dual region is
+  and the dual feasible region meet only at $\class{sym-37}{\bv^*}$. The dual region is
   convex because its constraints hold for every action; the polytope needn't
   be, because its upper bound asks only for some action.</p>
 </li>
 <li>
 <p>Actor–critic methods solve the backward pass inexactly. The critic's error
-  biases the policy gradient through $\class{sym-45}{\mathbf{M}_\pi} \class{sym-55}{\mathbf{e}}$, which is why
+  biases the policy gradient through $\class{sym-45}{\bM_\pi} \class{sym-55}{\be}$, which is why
   the critic runs on a faster timescale, and only the part of the error that the
   policy's score functions can see matters.</p>
 </li>
@@ -1121,7 +1121,7 @@ the two linear programs.</p>
 </code></pre></div>
 
 <p>With it, the policy gradient theorem is a three-line check: the partial derivative of
-$\class{sym-28}{\mathcal{L}}$ with respect to $\class{sym-0}{\pi}$, taken at the solutions of the forward and backward
+$\class{sym-28}{\Lag}$ with respect to $\class{sym-0}{\pi}$, taken at the solutions of the forward and backward
 passes, matches a finite-difference derivative of the return.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_policy_gradient_theorem</span><span class="p">():</span>
     <span class="s2">&quot;dJ_π/dπ(a|s) = ∂L/∂π(a|s) at δ = δ_π, λ = v_π, which is δ_π(s) q_π(s,a).&quot;</span>
@@ -1168,7 +1168,7 @@ passes, matches a finite-difference derivative of the return.</p>
   -->
   
 
-<script type="application/json" id="symbol-defs">{"sym-0": {"tex": "\\pi", "html": "<p>The policy: $\\pi(a \\mid s)$ is the probability of taking action $a$ in state $s$.<\/p>"}, "sym-1": {"tex": "\\pi^*", "html": "<p>An optimal policy, which maximizes $J_\\pi$. It is greedy with respect to $q^*$.<\/p>"}, "sym-2": {"tex": "\\pi_\\theta", "html": "<p>A parametric policy with parameters $\\theta$, e.g., log-linear: $\\pi_\\theta(a \\mid s) \\propto \\exp\\big(\\boldsymbol{\\theta}^\\top \\boldsymbol{\\phi}(s,a)\\big)$.<\/p>"}, "sym-3": {"tex": "\\theta", "html": "<p>The parameters of the policy $\\pi_\\theta$.<\/p>"}, "sym-4": {"tex": "\\boldsymbol{\\theta}", "html": "<p>The parameters of the policy $\\pi_\\theta$.<\/p>"}, "sym-5": {"tex": "\\boldsymbol{\\phi}", "html": "<p>The features of a state–action pair, $\\boldsymbol{\\phi}(s,a)$, used by a log-linear policy.<\/p>"}, "sym-6": {"tex": "\\gamma", "html": "<p>The discount factor, $0 \\le \\gamma < 1$.<\/p>"}, "sym-7": {"tex": "p", "html": "<p>The transition probabilities: $p(s' \\mid s,a)$ is the probability of moving to $s'$ after taking action $a$ in state $s$.<\/p>"}, "sym-8": {"tex": "p_0", "html": "<p>The initial-state distribution.<\/p>"}, "sym-9": {"tex": "\\mathbf{p}_0", "html": "<p>The initial-state distribution, as a vector.<\/p>"}, "sym-10": {"tex": "r", "html": "<p>The reward: $r(s,a)$ is the reward for taking action $a$ in state $s$.<\/p>"}, "sym-11": {"tex": "\\mathbf{b}", "html": "<p>The restart mass, $\\mathbf{b} \\defeq (1-\\gamma)\\, \\mathbf{p}_0$: the right-hand side of the balance equations.<\/p>"}, "sym-12": {"tex": "b", "html": "<p>The restart mass, $b(s) \\defeq (1-\\gamma)\\, p_0(s)$: the right-hand side of the balance equations.<\/p>"}, "sym-13": {"tex": "\\mathbf{r}_\\pi", "html": "<p>The policy's expected reward in each state, $r_\\pi(s) \\defeq \\sum_a \\pi(a \\mid s)\\, r(s,a)$.<\/p>"}, "sym-14": {"tex": "r_\\pi", "html": "<p>The policy's expected reward in state $s$, $r_\\pi(s) \\defeq \\sum_a \\pi(a \\mid s)\\, r(s,a)$.<\/p>"}, "sym-15": {"tex": "\\mathbf{P}_\\pi", "html": "<p>The policy's state-to-state transition matrix, $P_\\pi(s,s') \\defeq \\sum_a \\pi(a \\mid s)\\, p(s' \\mid s,a)$.<\/p>"}, "sym-16": {"tex": "P_\\pi", "html": "<p>The policy's state-to-state transition matrix, $P_\\pi(s,s') \\defeq \\sum_a \\pi(a \\mid s)\\, p(s' \\mid s,a)$.<\/p>"}, "sym-17": {"tex": "J_\\pi", "html": "<p>The return of $\\pi$: the normalized expected discounted reward, $J_\\pi \\defeq (1-\\gamma)\\, \\mathbb{E}\\left[ \\sum_{t=0}^\\infty \\gamma^t \\, r(s_t, a_t) \\right] = \\boldsymbol{\\delta}_\\pi^\\top \\mathbf{r}_\\pi$.<\/p>"}, "sym-18": {"tex": "J_{\\pi_\\theta}", "html": "<p>The return of the parametric policy $\\pi_\\theta$, a function of $\\theta$.<\/p>"}, "sym-19": {"tex": "J_{\\pi^*}", "html": "<p>The return of an optimal policy, $J^*$.<\/p>"}, "sym-20": {"tex": "J^*", "html": "<p>The optimal return, $J^* = \\max_\\pi J_\\pi = \\mathbf{b}^\\top \\mathbf{v}^*$.<\/p>"}, "sym-21": {"tex": "J", "html": "<p>The objective of the constrained problem, $J(\\pi, \\boldsymbol{\\delta}) \\defeq \\boldsymbol{\\delta}^\\top \\mathbf{r}_\\pi$, a function of the policy and a free vector $\\boldsymbol{\\delta}$.<\/p>"}, "sym-22": {"tex": "\\boldsymbol{\\delta}_\\pi", "html": "<p>The occupancy measure of $\\pi$: the solution of the balance equations, $\\boldsymbol{\\delta}_\\pi^\\top = \\mathbf{b}^\\top + \\gamma\\, \\boldsymbol{\\delta}_\\pi^\\top \\mathbf{P}_\\pi$.<\/p>"}, "sym-23": {"tex": "\\delta_\\pi", "html": "<p>The occupancy measure of $\\pi$: the solution of the balance equations, $\\delta_\\pi(s') = b(s') + \\gamma \\sum_s \\delta_\\pi(s)\\, P_\\pi(s,s')$.<\/p>"}, "sym-24": {"tex": "\\boldsymbol{\\delta}_{\\pi^*}", "html": "<p>The occupancy measure of an optimal policy $\\pi^*$.<\/p>"}, "sym-25": {"tex": "\\delta_{\\pi^*}", "html": "<p>The occupancy measure of an optimal policy $\\pi^*$.<\/p>"}, "sym-26": {"tex": "\\boldsymbol{\\delta}", "html": "<p>A free vector of state masses, which the balance equations pin to $\\boldsymbol{\\delta}_\\pi$.<\/p>"}, "sym-27": {"tex": "\\delta", "html": "<p>A free vector of state masses, which the balance equations pin to $\\boldsymbol{\\delta}_\\pi$.<\/p>"}, "sym-28": {"tex": "\\mathcal{L}", "html": "<p>The Lagrangian, $\\mathcal{L}(\\pi, \\boldsymbol{\\delta}, \\boldsymbol{\\lambda}) \\defeq \\boldsymbol{\\delta}^\\top \\mathbf{r}_\\pi + \\left( \\mathbf{b}^\\top + \\gamma\\, \\boldsymbol{\\delta}^\\top \\mathbf{P}_\\pi - \\boldsymbol{\\delta}^\\top \\right) \\boldsymbol{\\lambda}$; for the linear program, $\\mathcal{L}(\\mu, \\boldsymbol{\\lambda}, \\eta)$.<\/p>"}, "sym-29": {"tex": "\\boldsymbol{\\lambda}", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\mathbf{v}_\\pi$.<\/p>"}, "sym-30": {"tex": "\\lambda", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\mathbf{v}_\\pi$.<\/p>"}, "sym-31": {"tex": "\\boldsymbol{\\lambda}_\\pi", "html": "<p>The solution of the backward pass for $\\pi$, which is $\\mathbf{v}_\\pi$.<\/p>"}, "sym-32": {"tex": "\\boldsymbol{\\lambda}^*", "html": "<p>The solution of the dual linear program, which is $\\mathbf{v}^*$.<\/p>"}, "sym-33": {"tex": "\\boldsymbol{\\lambda}_0", "html": "<p>The critic's initial estimate of the multipliers.<\/p>"}, "sym-34": {"tex": "\\mathbf{v}_\\pi", "html": "<p>The value function of $\\pi$: the solution of the backward pass, $\\mathbf{v}_\\pi = \\mathbf{r}_\\pi + \\gamma \\mathbf{P}_\\pi \\mathbf{v}_\\pi$.<\/p>"}, "sym-35": {"tex": "v_\\pi", "html": "<p>The value function of $\\pi$: $v_\\pi(s)$ is the expected discounted reward of following $\\pi$ from state $s$.<\/p>"}, "sym-36": {"tex": "\\mathbf{v}_{\\pi^*}", "html": "<p>The value function of an optimal policy, which is $\\mathbf{v}^*$.<\/p>"}, "sym-37": {"tex": "\\mathbf{v}^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \\max_a q^*(s,a)$.<\/p>"}, "sym-38": {"tex": "v^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \\max_a q^*(s,a)$.<\/p>"}, "sym-39": {"tex": "\\mathbf{v}", "html": "<p>A value-function iterate.<\/p>"}, "sym-40": {"tex": "q_\\pi", "html": "<p>The action value of $\\pi$, $q_\\pi(s,a) \\defeq r(s,a) + \\gamma \\sum_{s'} p(s' \\mid s,a)\\, v_\\pi(s')$.<\/p>"}, "sym-41": {"tex": "q^*", "html": "<p>The optimal action value: the action value $q_\\pi$ of an optimal policy.<\/p>"}, "sym-42": {"tex": "q_{\\boldsymbol{\\lambda}}", "html": "<p>The one-step lookahead, $q_{\\boldsymbol{\\lambda}}(s,a) \\defeq r(s,a) + \\gamma \\sum_{s'} p(s' \\mid s,a)\\, \\lambda(s')$.<\/p>"}, "sym-43": {"tex": "q_{\\mathbf{v}_\\pi}", "html": "<p>The one-step lookahead with $\\boldsymbol{\\lambda} = \\mathbf{v}_\\pi$, which is the action value $q_\\pi$.<\/p>"}, "sym-44": {"tex": "\\hat{q}", "html": "<p>The critic's estimate of the action value, as used by the actor.<\/p>"}, "sym-45": {"tex": "\\mathbf{M}_\\pi", "html": "<p>The successor representation, $\\mathbf{M}_\\pi \\defeq (\\mathbf{I} - \\gamma \\mathbf{P}_\\pi)^{-1}$.<\/p>"}, "sym-46": {"tex": "M_\\pi", "html": "<p>The successor representation, $\\mathbf{M}_\\pi \\defeq (\\mathbf{I} - \\gamma \\mathbf{P}_\\pi)^{-1}$: $M_\\pi(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.<\/p>"}, "sym-47": {"tex": "\\boldsymbol{\\Phi}", "html": "<p>A matrix of state features, one row per state.<\/p>"}, "sym-48": {"tex": "\\boldsymbol{\\Psi}_\\pi", "html": "<p>The successor features, $\\boldsymbol{\\Psi}_\\pi = \\mathbf{M}_\\pi \\boldsymbol{\\Phi}$.<\/p>"}, "sym-49": {"tex": "\\mathbf{w}", "html": "<p>A vector of weights on features.<\/p>"}, "sym-50": {"tex": "\\mu", "html": "<p>The state–action frequencies, $\\mu(s,a) \\defeq \\delta(s)\\, \\pi(a \\mid s)$: the variables of the linear program.<\/p>"}, "sym-51": {"tex": "\\mu^*", "html": "<p>The optimal state–action frequencies, $\\mu^*(s,a) = \\delta_{\\pi^*}(s)\\, \\pi^*(a \\mid s)$.<\/p>"}, "sym-52": {"tex": "\\eta", "html": "<p>The multipliers on the nonnegativity constraints $\\mu(s,a) \\ge 0$; the slack $\\eta(s,a) = \\lambda(s) - q_{\\boldsymbol{\\lambda}}(s,a)$.<\/p>"}, "sym-53": {"tex": "\\eta^*", "html": "<p>The optimal slack, the negated optimal advantage: $\\eta^*(s,a) = v^*(s) - q^*(s,a)$.<\/p>"}, "sym-54": {"tex": "T", "html": "<p>The Bellman optimality operator: the right side of the Bellman optimality equation, with $\\boldsymbol{\\lambda}$ in place of $\\mathbf{v}^*$.<\/p>"}, "sym-55": {"tex": "\\mathbf{e}", "html": "<p>The critic's expected temporal-difference error, $\\mathbf{e} = \\mathbf{r}_\\pi + \\gamma \\mathbf{P}_\\pi \\boldsymbol{\\lambda} - \\boldsymbol{\\lambda}$.<\/p>"}, "sym-56": {"tex": "\\mathbf{F}_\\theta", "html": "<p>The Fisher information matrix of the policy, weighted by $\\mu$.<\/p>"}, "sym-57": {"tex": "\\tau", "html": "<p>The temperature: the weight on the entropy regularizer.<\/p>"}, "sym-58": {"tex": "g", "html": "<p>The multiplier on the normalization constraint $\\sum_{s,a} \\mu(s,a) = 1$ in the average-reward problem.<\/p>"}, "sym-59": {"tex": "g^*", "html": "<p>The optimal average reward: the optimal multiplier on the normalization constraint.<\/p>"}, "sym-60": {"tex": "h^*", "html": "<p>The optimal balance multipliers for the average-reward problem, which satisfy the average-reward Bellman equation.<\/p>"}}</script>
+<script type="application/json" id="symbol-defs">{"sym-0": {"tex": "\\pi", "html": "<p>The policy: $\\pi(a \\mid s)$ is the probability of taking action $a$ in state $s$.<\/p>"}, "sym-1": {"tex": "\\pi^*", "html": "<p>An optimal policy, which maximizes $J_\\pi$. It is greedy with respect to $q^*$.<\/p>"}, "sym-2": {"tex": "\\pi_\\theta", "html": "<p>A parametric policy with parameters $\\theta$, e.g., log-linear: $\\pi_\\theta(a \\mid s) \\propto \\exp\\big(\\btheta^\\top \\bphi(s,a)\\big)$.<\/p>"}, "sym-3": {"tex": "\\theta", "html": "<p>The parameters of the policy $\\pi_\\theta$.<\/p>"}, "sym-4": {"tex": "\\btheta", "html": "<p>The parameters of the policy $\\pi_\\theta$.<\/p>"}, "sym-5": {"tex": "\\bphi", "html": "<p>The features of a state–action pair, $\\bphi(s,a)$, used by a log-linear policy.<\/p>"}, "sym-6": {"tex": "\\gamma", "html": "<p>The discount factor, $0 \\le \\gamma < 1$.<\/p>"}, "sym-7": {"tex": "p", "html": "<p>The transition probabilities: $p(s' \\mid s,a)$ is the probability of moving to $s'$ after taking action $a$ in state $s$.<\/p>"}, "sym-8": {"tex": "p_0", "html": "<p>The initial-state distribution.<\/p>"}, "sym-9": {"tex": "\\bp_0", "html": "<p>The initial-state distribution, as a vector.<\/p>"}, "sym-10": {"tex": "r", "html": "<p>The reward: $r(s,a)$ is the reward for taking action $a$ in state $s$.<\/p>"}, "sym-11": {"tex": "\\bb", "html": "<p>The restart mass, $\\bb \\defeq (1-\\gamma)\\, \\bp_0$: the right-hand side of the balance equations.<\/p>"}, "sym-12": {"tex": "b", "html": "<p>The restart mass, $b(s) \\defeq (1-\\gamma)\\, p_0(s)$: the right-hand side of the balance equations.<\/p>"}, "sym-13": {"tex": "\\br_\\pi", "html": "<p>The policy's expected reward in each state, $r_\\pi(s) \\defeq \\sum_a \\pi(a \\mid s)\\, r(s,a)$.<\/p>"}, "sym-14": {"tex": "r_\\pi", "html": "<p>The policy's expected reward in state $s$, $r_\\pi(s) \\defeq \\sum_a \\pi(a \\mid s)\\, r(s,a)$.<\/p>"}, "sym-15": {"tex": "\\bP_\\pi", "html": "<p>The policy's state-to-state transition matrix, $P_\\pi(s,s') \\defeq \\sum_a \\pi(a \\mid s)\\, p(s' \\mid s,a)$.<\/p>"}, "sym-16": {"tex": "P_\\pi", "html": "<p>The policy's state-to-state transition matrix, $P_\\pi(s,s') \\defeq \\sum_a \\pi(a \\mid s)\\, p(s' \\mid s,a)$.<\/p>"}, "sym-17": {"tex": "J_\\pi", "html": "<p>The return of $\\pi$: the normalized expected discounted reward, $J_\\pi \\defeq (1-\\gamma)\\, \\E\\left[ \\sum_{t=0}^\\infty \\gamma^t \\, r(s_t, a_t) \\right] = \\bdelta_\\pi^\\top \\br_\\pi$.<\/p>"}, "sym-18": {"tex": "J_{\\pi_\\theta}", "html": "<p>The return of the parametric policy $\\pi_\\theta$, a function of $\\theta$.<\/p>"}, "sym-19": {"tex": "J_{\\pi^*}", "html": "<p>The return of an optimal policy, $J^*$.<\/p>"}, "sym-20": {"tex": "J^*", "html": "<p>The optimal return, $J^* = \\max_\\pi J_\\pi = \\bb^\\top \\bv^*$.<\/p>"}, "sym-21": {"tex": "J", "html": "<p>The objective of the constrained problem, $J(\\pi, \\bdelta) \\defeq \\bdelta^\\top \\br_\\pi$, a function of the policy and a free vector $\\bdelta$.<\/p>"}, "sym-22": {"tex": "\\bdelta_\\pi", "html": "<p>The occupancy measure of $\\pi$: the solution of the balance equations, $\\bdelta_\\pi^\\top = \\bb^\\top + \\gamma\\, \\bdelta_\\pi^\\top \\bP_\\pi$.<\/p>"}, "sym-23": {"tex": "\\delta_\\pi", "html": "<p>The occupancy measure of $\\pi$: the solution of the balance equations, $\\delta_\\pi(s') = b(s') + \\gamma \\sum_s \\delta_\\pi(s)\\, P_\\pi(s,s')$.<\/p>"}, "sym-24": {"tex": "\\bdelta_{\\pi^*}", "html": "<p>The occupancy measure of an optimal policy $\\pi^*$.<\/p>"}, "sym-25": {"tex": "\\delta_{\\pi^*}", "html": "<p>The occupancy measure of an optimal policy $\\pi^*$.<\/p>"}, "sym-26": {"tex": "\\bdelta", "html": "<p>A free vector of state masses, which the balance equations pin to $\\bdelta_\\pi$.<\/p>"}, "sym-27": {"tex": "\\delta", "html": "<p>A free vector of state masses, which the balance equations pin to $\\bdelta_\\pi$.<\/p>"}, "sym-28": {"tex": "\\Lag", "html": "<p>The Lagrangian, $\\Lag(\\pi, \\bdelta, \\blambda) \\defeq \\bdelta^\\top \\br_\\pi + \\left( \\bb^\\top + \\gamma\\, \\bdelta^\\top \\bP_\\pi - \\bdelta^\\top \\right) \\blambda$; for the linear program, $\\Lag(\\mu, \\blambda, \\eta)$.<\/p>"}, "sym-29": {"tex": "\\blambda", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\bv_\\pi$.<\/p>"}, "sym-30": {"tex": "\\lambda", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\bv_\\pi$.<\/p>"}, "sym-31": {"tex": "\\blambda_\\pi", "html": "<p>The solution of the backward pass for $\\pi$, which is $\\bv_\\pi$.<\/p>"}, "sym-32": {"tex": "\\blambda^*", "html": "<p>The solution of the dual linear program, which is $\\bv^*$.<\/p>"}, "sym-33": {"tex": "\\blambda_0", "html": "<p>The critic's initial estimate of the multipliers.<\/p>"}, "sym-34": {"tex": "\\bv_\\pi", "html": "<p>The value function of $\\pi$: the solution of the backward pass, $\\bv_\\pi = \\br_\\pi + \\gamma \\bP_\\pi \\bv_\\pi$.<\/p>"}, "sym-35": {"tex": "v_\\pi", "html": "<p>The value function of $\\pi$: $v_\\pi(s)$ is the expected discounted reward of following $\\pi$ from state $s$.<\/p>"}, "sym-36": {"tex": "\\bv_{\\pi^*}", "html": "<p>The value function of an optimal policy, which is $\\bv^*$.<\/p>"}, "sym-37": {"tex": "\\bv^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \\max_a q^*(s,a)$.<\/p>"}, "sym-38": {"tex": "v^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \\max_a q^*(s,a)$.<\/p>"}, "sym-39": {"tex": "\\bv", "html": "<p>A value-function iterate.<\/p>"}, "sym-40": {"tex": "q_\\pi", "html": "<p>The action value of $\\pi$, $q_\\pi(s,a) \\defeq r(s,a) + \\gamma \\sum_{s'} p(s' \\mid s,a)\\, v_\\pi(s')$.<\/p>"}, "sym-41": {"tex": "q^*", "html": "<p>The optimal action value: the action value $q_\\pi$ of an optimal policy.<\/p>"}, "sym-42": {"tex": "q_{\\blambda}", "html": "<p>The one-step lookahead, $q_{\\blambda}(s,a) \\defeq r(s,a) + \\gamma \\sum_{s'} p(s' \\mid s,a)\\, \\lambda(s')$.<\/p>"}, "sym-43": {"tex": "q_{\\bv_\\pi}", "html": "<p>The one-step lookahead with $\\blambda = \\bv_\\pi$, which is the action value $q_\\pi$.<\/p>"}, "sym-44": {"tex": "\\hat{q}", "html": "<p>The critic's estimate of the action value, as used by the actor.<\/p>"}, "sym-45": {"tex": "\\bM_\\pi", "html": "<p>The successor representation, $\\bM_\\pi \\defeq (\\bI - \\gamma \\bP_\\pi)^{-1}$.<\/p>"}, "sym-46": {"tex": "M_\\pi", "html": "<p>The successor representation, $\\bM_\\pi \\defeq (\\bI - \\gamma \\bP_\\pi)^{-1}$: $M_\\pi(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.<\/p>"}, "sym-47": {"tex": "\\bPhi", "html": "<p>A matrix of state features, one row per state.<\/p>"}, "sym-48": {"tex": "\\bPsi_\\pi", "html": "<p>The successor features, $\\bPsi_\\pi = \\bM_\\pi \\bPhi$.<\/p>"}, "sym-49": {"tex": "\\bw", "html": "<p>A vector of weights on features.<\/p>"}, "sym-50": {"tex": "\\mu", "html": "<p>The state–action frequencies, $\\mu(s,a) \\defeq \\delta(s)\\, \\pi(a \\mid s)$: the variables of the linear program.<\/p>"}, "sym-51": {"tex": "\\mu^*", "html": "<p>The optimal state–action frequencies, $\\mu^*(s,a) = \\delta_{\\pi^*}(s)\\, \\pi^*(a \\mid s)$.<\/p>"}, "sym-52": {"tex": "\\eta", "html": "<p>The multipliers on the nonnegativity constraints $\\mu(s,a) \\ge 0$; the slack $\\eta(s,a) = \\lambda(s) - q_{\\blambda}(s,a)$.<\/p>"}, "sym-53": {"tex": "\\eta^*", "html": "<p>The optimal slack, the negated optimal advantage: $\\eta^*(s,a) = v^*(s) - q^*(s,a)$.<\/p>"}, "sym-54": {"tex": "T", "html": "<p>The Bellman optimality operator: the right side of the Bellman optimality equation, with $\\blambda$ in place of $\\bv^*$.<\/p>"}, "sym-55": {"tex": "\\be", "html": "<p>The critic's expected temporal-difference error, $\\be = \\br_\\pi + \\gamma \\bP_\\pi \\blambda - \\blambda$.<\/p>"}, "sym-56": {"tex": "\\bF_\\theta", "html": "<p>The Fisher information matrix of the policy, weighted by $\\mu$.<\/p>"}, "sym-57": {"tex": "\\tau", "html": "<p>The temperature: the weight on the entropy regularizer.<\/p>"}, "sym-58": {"tex": "g", "html": "<p>The multiplier on the normalization constraint $\\sum_{s,a} \\mu(s,a) = 1$ in the average-reward problem.<\/p>"}, "sym-59": {"tex": "g^*", "html": "<p>The optimal average reward: the optimal multiplier on the normalization constraint.<\/p>"}, "sym-60": {"tex": "h^*", "html": "<p>The optimal balance multipliers for the average-reward problem, which satisfy the average-reward Bellman equation.<\/p>"}}</script>
 <script defer src="/blog/js/symbols.js"></script>
 
 

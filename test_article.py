@@ -1,4 +1,4 @@
-"""The article's Code section quotes test_value_functions.py: check the quotes are current."""
+"""Checks on the article itself: its quotes of the code are current, and its math uses its macros."""
 import re
 from pathlib import Path
 
@@ -13,3 +13,15 @@ def test_code_section_quotes_the_source():
     assert len(blocks) == 2
     for block in blocks:
         assert block in source, block[:80]
+
+
+def test_math_uses_the_macros():
+    """Bold, blackboard and calligraphic letters are written only through the <macros> block
+    (\\bv, \\blambda, \\E, \\Lag, ...), so each symbol is spelled one way, and every macro is used."""
+    post = (HERE / "content/value-functions-are-not-just-expected-returns.md").read_text()
+    macros = re.search(r"<macros>(.*?)</macros>", post, re.S).group(1)
+    rest = post.replace(macros, "")
+    raw = re.findall(r"\\(?:mathbf|boldsymbol|mathbb|mathcal|bm)\{[^}]*\}", rest)
+    assert not raw, f"write these with a macro: {sorted(set(raw))}"
+    for name in re.findall(r"\\newcommand\{\\(\w+)\}", macros):
+        assert re.search(rf"\\{name}(?![A-Za-z])", rest), f"unused macro \\{name}"

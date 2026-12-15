@@ -5,67 +5,89 @@ comments: true
 tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-function-theorem, gradient
 
 <macros>
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bdelta}{\boldsymbol{\delta}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\blambda}{\boldsymbol{\lambda}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\bPhi}{\boldsymbol{\Phi}}
+\newcommand{\bPsi}{\boldsymbol{\Psi}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Lag}{\mathcal{L}}
 \newcommand{\defeq}{\overset{\small\text{def}}{=}}
 </macros>
 
 <symbols>
 \pi :: The policy: $\pi(a \mid s)$ is the probability of taking action $a$ in state $s$.
 \pi^* :: An optimal policy, which maximizes $J_\pi$. It is greedy with respect to $q^*$.
-\pi_\theta :: A parametric policy with parameters $\theta$, e.g., log-linear: $\pi_\theta(a \mid s) \propto \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(s,a)\big)$.
+\pi_\theta :: A parametric policy with parameters $\theta$, e.g., log-linear: $\pi_\theta(a \mid s) \propto \exp\big(\btheta^\top \bphi(s,a)\big)$.
 \theta :: The parameters of the policy $\pi_\theta$.
-\boldsymbol{\theta} :: The parameters of the policy $\pi_\theta$.
-\boldsymbol{\phi} :: The features of a state–action pair, $\boldsymbol{\phi}(s,a)$, used by a log-linear policy.
+\btheta :: The parameters of the policy $\pi_\theta$.
+\bphi :: The features of a state–action pair, $\bphi(s,a)$, used by a log-linear policy.
 \gamma :: The discount factor, $0 \le \gamma < 1$.
 p :: The transition probabilities: $p(s' \mid s,a)$ is the probability of moving to $s'$ after taking action $a$ in state $s$.
 p_0 :: The initial-state distribution.
-\mathbf{p}_0 :: The initial-state distribution, as a vector.
+\bp_0 :: The initial-state distribution, as a vector.
 r :: The reward: $r(s,a)$ is the reward for taking action $a$ in state $s$.
-\mathbf{b} :: The restart mass, $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$: the right-hand side of the balance equations.
+\bb :: The restart mass, $\bb \defeq (1-\gamma)\, \bp_0$: the right-hand side of the balance equations.
 b :: The restart mass, $b(s) \defeq (1-\gamma)\, p_0(s)$: the right-hand side of the balance equations.
-\mathbf{r}_\pi :: The policy's expected reward in each state, $r_\pi(s) \defeq \sum_a \pi(a \mid s)\, r(s,a)$.
+\br_\pi :: The policy's expected reward in each state, $r_\pi(s) \defeq \sum_a \pi(a \mid s)\, r(s,a)$.
 r_\pi :: The policy's expected reward in state $s$, $r_\pi(s) \defeq \sum_a \pi(a \mid s)\, r(s,a)$.
-\mathbf{P}_\pi :: The policy's state-to-state transition matrix, $P_\pi(s,s') \defeq \sum_a \pi(a \mid s)\, p(s' \mid s,a)$.
+\bP_\pi :: The policy's state-to-state transition matrix, $P_\pi(s,s') \defeq \sum_a \pi(a \mid s)\, p(s' \mid s,a)$.
 P_\pi :: The policy's state-to-state transition matrix, $P_\pi(s,s') \defeq \sum_a \pi(a \mid s)\, p(s' \mid s,a)$.
-J_\pi :: The return of $\pi$: the normalized expected discounted reward, $J_\pi \defeq (1-\gamma)\, \mathbb{E}\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right] = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$.
+J_\pi :: The return of $\pi$: the normalized expected discounted reward, $J_\pi \defeq (1-\gamma)\, \E\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right] = \bdelta_\pi^\top \br_\pi$.
 J_{\pi_\theta} :: The return of the parametric policy $\pi_\theta$, a function of $\theta$.
 J_{\pi^*} :: The return of an optimal policy, $J^*$.
-J^* :: The optimal return, $J^* = \max_\pi J_\pi = \mathbf{b}^\top \mathbf{v}^*$.
-J :: The objective of the constrained problem, $J(\pi, \boldsymbol{\delta}) \defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi$, a function of the policy and a free vector $\boldsymbol{\delta}$.
-\boldsymbol{\delta}_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi$.
+J^* :: The optimal return, $J^* = \max_\pi J_\pi = \bb^\top \bv^*$.
+J :: The objective of the constrained problem, $J(\pi, \bdelta) \defeq \bdelta^\top \br_\pi$, a function of the policy and a free vector $\bdelta$.
+\bdelta_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\bdelta_\pi^\top = \bb^\top + \gamma\, \bdelta_\pi^\top \bP_\pi$.
 \delta_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\delta_\pi(s') = b(s') + \gamma \sum_s \delta_\pi(s)\, P_\pi(s,s')$.
-\boldsymbol{\delta}_{\pi^*} :: The occupancy measure of an optimal policy $\pi^*$.
+\bdelta_{\pi^*} :: The occupancy measure of an optimal policy $\pi^*$.
 \delta_{\pi^*} :: The occupancy measure of an optimal policy $\pi^*$.
-\boldsymbol{\delta} :: A free vector of state masses, which the balance equations pin to $\boldsymbol{\delta}_\pi$.
-\delta :: A free vector of state masses, which the balance equations pin to $\boldsymbol{\delta}_\pi$.
-\mathcal{L} :: The Lagrangian, $\mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda}) \defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}$; for the linear program, $\mathcal{L}(\mu, \boldsymbol{\lambda}, \eta)$.
-\boldsymbol{\lambda} :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
-\lambda :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
-\boldsymbol{\lambda}_\pi :: The solution of the backward pass for $\pi$, which is $\mathbf{v}_\pi$.
-\boldsymbol{\lambda}^* :: The solution of the dual linear program, which is $\mathbf{v}^*$.
-\boldsymbol{\lambda}_0 :: The critic's initial estimate of the multipliers.
-\mathbf{v}_\pi :: The value function of $\pi$: the solution of the backward pass, $\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi$.
+\bdelta :: A free vector of state masses, which the balance equations pin to $\bdelta_\pi$.
+\delta :: A free vector of state masses, which the balance equations pin to $\bdelta_\pi$.
+\Lag :: The Lagrangian, $\Lag(\pi, \bdelta, \blambda) \defeq \bdelta^\top \br_\pi + \left( \bb^\top + \gamma\, \bdelta^\top \bP_\pi - \bdelta^\top \right) \blambda$; for the linear program, $\Lag(\mu, \blambda, \eta)$.
+\blambda :: The multipliers, one per balance equation. The backward pass sets them to $\bv_\pi$.
+\lambda :: The multipliers, one per balance equation. The backward pass sets them to $\bv_\pi$.
+\blambda_\pi :: The solution of the backward pass for $\pi$, which is $\bv_\pi$.
+\blambda^* :: The solution of the dual linear program, which is $\bv^*$.
+\blambda_0 :: The critic's initial estimate of the multipliers.
+\bv_\pi :: The value function of $\pi$: the solution of the backward pass, $\bv_\pi = \br_\pi + \gamma \bP_\pi \bv_\pi$.
 v_\pi :: The value function of $\pi$: $v_\pi(s)$ is the expected discounted reward of following $\pi$ from state $s$.
-\mathbf{v}_{\pi^*} :: The value function of an optimal policy, which is $\mathbf{v}^*$.
-\mathbf{v}^* :: The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \max_a q^*(s,a)$.
+\bv_{\pi^*} :: The value function of an optimal policy, which is $\bv^*$.
+\bv^* :: The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \max_a q^*(s,a)$.
 v^* :: The optimal value function: the solution of the Bellman optimality equation, $v^*(s) = \max_a q^*(s,a)$.
-\mathbf{v} :: A value-function iterate.
+\bv :: A value-function iterate.
 q_\pi :: The action value of $\pi$, $q_\pi(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')$.
 q^* :: The optimal action value: the action value $q_\pi$ of an optimal policy.
-q_{\boldsymbol{\lambda}} :: The one-step lookahead, $q_{\boldsymbol{\lambda}}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')$.
-q_{\mathbf{v}_\pi} :: The one-step lookahead with $\boldsymbol{\lambda} = \mathbf{v}_\pi$, which is the action value $q_\pi$.
+q_{\blambda} :: The one-step lookahead, $q_{\blambda}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')$.
+q_{\bv_\pi} :: The one-step lookahead with $\blambda = \bv_\pi$, which is the action value $q_\pi$.
 \hat{q} :: The critic's estimate of the action value, as used by the actor.
-\mathbf{M}_\pi :: The successor representation, $\mathbf{M}_\pi \defeq (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$.
-M_\pi :: The successor representation, $\mathbf{M}_\pi \defeq (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$: $M_\pi(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.
-\boldsymbol{\Phi} :: A matrix of state features, one row per state.
-\boldsymbol{\Psi}_\pi :: The successor features, $\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$.
-\mathbf{w} :: A vector of weights on features.
+\bM_\pi :: The successor representation, $\bM_\pi \defeq (\bI - \gamma \bP_\pi)^{-1}$.
+M_\pi :: The successor representation, $\bM_\pi \defeq (\bI - \gamma \bP_\pi)^{-1}$: $M_\pi(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.
+\bPhi :: A matrix of state features, one row per state.
+\bPsi_\pi :: The successor features, $\bPsi_\pi = \bM_\pi \bPhi$.
+\bw :: A vector of weights on features.
 \mu :: The state–action frequencies, $\mu(s,a) \defeq \delta(s)\, \pi(a \mid s)$: the variables of the linear program.
 \mu^* :: The optimal state–action frequencies, $\mu^*(s,a) = \delta_{\pi^*}(s)\, \pi^*(a \mid s)$.
-\eta :: The multipliers on the nonnegativity constraints $\mu(s,a) \ge 0$; the slack $\eta(s,a) = \lambda(s) - q_{\boldsymbol{\lambda}}(s,a)$.
+\eta :: The multipliers on the nonnegativity constraints $\mu(s,a) \ge 0$; the slack $\eta(s,a) = \lambda(s) - q_{\blambda}(s,a)$.
 \eta^* :: The optimal slack, the negated optimal advantage: $\eta^*(s,a) = v^*(s) - q^*(s,a)$.
-T :: The Bellman optimality operator: the right side of the Bellman optimality equation, with $\boldsymbol{\lambda}$ in place of $\mathbf{v}^*$.
-\mathbf{e} :: The critic's expected temporal-difference error, $\mathbf{e} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \boldsymbol{\lambda} - \boldsymbol{\lambda}$.
-\mathbf{F}_\theta :: The Fisher information matrix of the policy, weighted by $\mu$.
+T :: The Bellman optimality operator: the right side of the Bellman optimality equation, with $\blambda$ in place of $\bv^*$.
+\be :: The critic's expected temporal-difference error, $\be = \br_\pi + \gamma \bP_\pi \blambda - \blambda$.
+\bF_\theta :: The Fisher information matrix of the policy, weighted by $\mu$.
 \tau :: The temperature: the weight on the entropy regularizer.
 g :: The multiplier on the normalization constraint $\sum_{s,a} \mu(s,a) = 1$ in the average-reward problem.
 g^* :: The optimal average reward: the optimal multiplier on the normalization constraint.
@@ -137,7 +159,7 @@ the same scale as $r$. It doesn't change which policy is best.</footnote>)
 discounted return,
 
 $$
-J_\pi \defeq (1-\gamma)\, \mathbb{E}\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right]
+J_\pi \defeq (1-\gamma)\, \E\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right]
 $$
 
 where $s_0 \sim p_0$, $a_t \sim \pi(\cdot \mid s_t)$, and $s_{t+1} \sim
@@ -180,8 +202,8 @@ P_\pi(s, s') &\defeq \sum_a \pi(a \mid s)\, p(s' \mid s, a)
 \end{align*}
 $$
 
-into the vector $\mathbf{r}_\pi$ and the matrix $\mathbf{P}_\pi$, and write the
-**restart mass** $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$. In code,
+into the vector $\br_\pi$ and the matrix $\bP_\pi$, and write the
+**restart mass** $\bb \defeq (1-\gamma)\, \bp_0$. In code,
 
 ```python
 b = (1-γ) * p0                                 # restart mass
@@ -196,16 +218,16 @@ def J(π):                                      # arrays π[s,a], r[s,a], p[s,a,
 
 This program is tested.<a href="test_value_functions.py#test_program_for_J" title="test_program_for_J" class="verified" target="_blank">✓</a>
 
-In math, $J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$, where
-$\boldsymbol{\delta}_\pi$ is the unique solution to the **balance
-equations**, written, as usual for distributions, with $\boldsymbol{\delta}_\pi$ as a
-row vector that multiplies $\mathbf{P}_\pi$ from the left,<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
+In math, $J_\pi = \bdelta_\pi^\top \br_\pi$, where
+$\bdelta_\pi$ is the unique solution to the **balance
+equations**, written, as usual for distributions, with $\bdelta_\pi$ as a
+row vector that multiplies $\bP_\pi$ from the left,<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
 $$
-\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi
+\bdelta_\pi^\top = \bb^\top + \gamma\, \bdelta_\pi^\top \bP_\pi
 $$
 
-The vector $\boldsymbol{\delta}_\pi$ is called the (discounted) **occupancy
+The vector $\bdelta_\pi$ is called the (discounted) **occupancy
 measure**. Read the balance equations one entry at a time,
 
 $$
@@ -214,7 +236,7 @@ $$
 
 and they say that the probability mass in state $s'$ either arrived by a
 restart, $b(s') = (1-\gamma)\, p_0(s')$, or flowed in along a transition
-(possibly from $s'$ itself). The restart is literal: $\boldsymbol{\delta}_\pi$ is
+(possibly from $s'$ itself). The restart is literal: $\bdelta_\pi$ is
 the stationary distribution of the process that, at every step, jumps to a
 fresh state $s \sim p_0$ with probability $1-\gamma$, and otherwise follows
 $\pi$ and $p$.<a href="test_value_functions.py#test_occupancy_is_restart_stationary" title="test_occupancy_is_restart_stationary" class="verified" target="_blank">✓</a><footnote>Equivalently,
@@ -233,17 +255,17 @@ the absorbing state, so the restart version is the one to keep in
 mind.</footnote>
 
 Putting the two pieces together gives policy optimization as a constrained
-optimization problem. Its objective is $J(\pi, \boldsymbol{\delta}) \defeq
-\boldsymbol{\delta}^\top \mathbf{r}_\pi$, a function of the policy and of a
-free vector $\boldsymbol{\delta}$ that the constraints pin to
-$\boldsymbol{\delta}_\pi$; the policy enters through $\mathbf{r}_\pi$ and
-$\mathbf{P}_\pi$.
+optimization problem. Its objective is $J(\pi, \bdelta) \defeq
+\bdelta^\top \br_\pi$, a function of the policy and of a
+free vector $\bdelta$ that the constraints pin to
+$\bdelta_\pi$; the policy enters through $\br_\pi$ and
+$\bP_\pi$.
 
 $$
 \begin{align*}
-\underset{\pi}{\text{argmax}}\ & J(\pi, \boldsymbol{\delta}) \\
+\underset{\pi}{\text{argmax}}\ & J(\pi, \bdelta) \\
 \text{s.t.} \quad
-\boldsymbol{\delta}^\top &= \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi
+\bdelta^\top &= \bb^\top + \gamma\, \bdelta^\top \bP_\pi
 \end{align*}
 $$
 
@@ -251,12 +273,12 @@ The variables fall into three categories:
 
 * **input variables** ($\pi$): the policy.
 
-* **intermediate variables** ($\boldsymbol{\delta}$): defined by the balance
+* **intermediate variables** ($\bdelta$): defined by the balance
   equations. They are *cyclic* ($\delta(s')$ can depend on itself, through
-  other states), so computing $\boldsymbol{\delta}$ takes a linear solve rather
+  other states), so computing $\bdelta$ takes a linear solve rather
   than a single sweep.
 
-* **output variable** ($J$): the expected reward under $\boldsymbol{\delta}$ and $\pi$.
+* **output variable** ($J$): the expected reward under $\bdelta$ and $\pi$.
 
 (We also need $\pi(\cdot \mid s)$ to be a distribution. I'll ignore that
 constraint until the policy needs optimizing.)
@@ -265,62 +287,62 @@ constraint until the policy needs optimizing.)
 they take once the constraints are solved.
 
 * Bare symbols are free variables of the program: $\pi$,
-  $\boldsymbol{\delta}$, the multipliers $\boldsymbol{\lambda}$, and the
-  objective $J(\pi, \boldsymbol{\delta})$.
+  $\bdelta$, the multipliers $\blambda$, and the
+  objective $J(\pi, \bdelta)$.
 
 * A subscript $\pi$ marks a quantity that the policy determines, either
-  directly, like $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, or by solving the
-  constraints, like $\boldsymbol{\delta}_\pi$ and the return $J_\pi =
-  J(\pi, \boldsymbol{\delta}_\pi)$. A star marks the optimum, as in $\pi^*$
+  directly, like $\br_\pi$ and $\bP_\pi$, or by solving the
+  constraints, like $\bdelta_\pi$ and the return $J_\pi =
+  J(\pi, \bdelta_\pi)$. A star marks the optimum, as in $\pi^*$
   and $J^*$.
 
-* $\partial_{\boldsymbol{\lambda}} \mathcal{L}$ is short for the partial
-  derivative $\partial \mathcal{L} / \partial \boldsymbol{\lambda}$, which
+* $\partial_{\blambda} \Lag$ is short for the partial
+  derivative $\partial \Lag / \partial \blambda$, which
   holds the other free variables fixed.
 
 ### The Lagrangian
 
 Attach a multiplier $\lambda(s')$ to each balance equation, i.e., a vector
-$\boldsymbol{\lambda}$ of multipliers:
+$\blambda$ of multipliers:
 
 $$
-\mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda})
-\defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi
-+ \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
+\Lag(\pi, \bdelta, \blambda)
+\defeq \bdelta^\top \br_\pi
++ \left( \bb^\top + \gamma\, \bdelta^\top \bP_\pi - \bdelta^\top \right) \blambda
 $$
 
-Let's set the partial derivatives of $\mathcal{L}$ to zero, one variable type
+Let's set the partial derivatives of $\Lag$ to zero, one variable type
 at a time.<a href="test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank">✓</a>
 
-**Multipliers** ($\boldsymbol{\lambda}$): Setting the gradient with respect to the
+**Multipliers** ($\blambda$): Setting the gradient with respect to the
 multipliers to zero gives back the constraints,
 
 $$
 \begin{align*}
-\partial_{\boldsymbol{\lambda}} \mathcal{L} = 0
+\partial_{\blambda} \Lag = 0
 \quad&\Leftrightarrow\quad
-\boldsymbol{\delta}^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi \\
+\bdelta^\top = \bb^\top + \gamma\, \bdelta^\top \bP_\pi \\
 &\Leftrightarrow\quad
-\boldsymbol{\delta}^\top = \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}
+\bdelta^\top = \bb^\top (\bI - \gamma \bP_\pi)^{-1}
 \end{align*}
 $$
 
-So $\boldsymbol{\delta}$ must be the occupancy measure,
-$\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.<a href="test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank">✓</a>
+So $\bdelta$ must be the occupancy measure,
+$\bdelta = \bdelta_\pi$.<a href="test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank">✓</a>
 This is the **forward pass**: it computes the intermediate variables from the
 inputs.
 
-**Intermediate variables** ($\boldsymbol{\delta}$): Setting the gradient with
+**Intermediate variables** ($\bdelta$): Setting the gradient with
 respect to the intermediate variables to zero tells us what to do with the
 multipliers,
 
 $$
 \begin{align*}
-\partial_{\boldsymbol{\delta}} \mathcal{L} = 0
+\partial_{\bdelta} \Lag = 0
 \quad&\Leftrightarrow\quad
-\boldsymbol{\lambda} = \mathbf{r}_\pi + \gamma\, \mathbf{P}_\pi \boldsymbol{\lambda} \\
+\blambda = \br_\pi + \gamma\, \bP_\pi \blambda \\
 &\Leftrightarrow\quad
-\boldsymbol{\lambda} = (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi
+\blambda = (\bI - \gamma \bP_\pi)^{-1}\, \br_\pi
 \end{align*}
 $$
 
@@ -331,68 +353,68 @@ $$
 $$
 
 *Key observation*: This equation should look very familiar. It is
-*exactly* the Bellman equation! Its unique solution is $\boldsymbol{\lambda}_\pi =
-\mathbf{v}_\pi$, the vector of values $v_\pi(s)$.<a href="test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank">✓</a>
+*exactly* the Bellman equation! Its unique solution is $\blambda_\pi =
+\bv_\pi$, the vector of values $v_\pi(s)$.<a href="test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank">✓</a>
 Policy evaluation is the **backward pass**: it propagates credit from the rewards
 back to the states that lead to them.
 
 The expression in parentheses will keep coming back, so let's name it. For any
-multipliers $\boldsymbol{\lambda}$, the **one-step lookahead** is
+multipliers $\blambda$, the **one-step lookahead** is
 
 $$
-q_{\boldsymbol{\lambda}}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+q_{\blambda}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
 $$
 
 the reward for taking $a$ in $s$, plus the discounted multiplier of where it
 lands. With it, the backward pass reads $\lambda(s) = \sum_a \pi(a \mid s)\,
-q_{\boldsymbol{\lambda}}(s,a)$, and at its solution it is the action value,
-$q_{\mathbf{v}_\pi} = q_\pi$.
+q_{\blambda}(s,a)$, and at its solution it is the action value,
+$q_{\bv_\pi} = q_\pi$.
 
 Notice that both passes use the same matrix, from opposite sides. The forward
-pass multiplies by $(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$ from the left,
+pass multiplies by $(\bI - \gamma \bP_\pi)^{-1}$ from the left,
 pushing probability mass forward along transitions, and the backward pass
 multiplies by it from the right, pulling credit backward along the same
 transitions. Both come from the one term that couples the two blocks,
-$\gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi \boldsymbol{\lambda}$. In
+$\gamma\, \bdelta^\top \bP_\pi \blambda$. In
 fact, the two passes are the two ways to group one product,
 
 $$
-J_\pi = \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi
+J_\pi = \bb^\top (\bI - \gamma \bP_\pi)^{-1}\, \br_\pi
 $$
 
-Grouping the left pair first gives $\boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$
-(forward), and grouping the right pair first gives $\mathbf{b}^\top
-\mathbf{v}_\pi$ (backward).<a href="test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank">✓</a>
-Note that $\mathbf{v}_\pi$ keeps its usual, unnormalized definition: the
+Grouping the left pair first gives $\bdelta_\pi^\top \br_\pi$
+(forward), and grouping the right pair first gives $\bb^\top
+\bv_\pi$ (backward).<a href="test_value_functions.py#test_vector_form" title="test_vector_form" class="verified" target="_blank">✓</a>
+Note that $\bv_\pi$ keeps its usual, unnormalized definition: the
 $(1-\gamma)$ in $J_\pi$ lives in
-$\mathbf{b}$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
+$\bb$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
-Also notice what's missing: $\boldsymbol{\delta}$ dropped out. The Lagrangian is linear in
-$\boldsymbol{\delta}$, so the multipliers don't depend on where the policy actually goes. We
+Also notice what's missing: $\bdelta$ dropped out. The Lagrangian is linear in
+$\bdelta$, so the multipliers don't depend on where the policy actually goes. We
 can evaluate a policy in states that it never visits. That's why the value
 function is a function of *every* state.
 
 **Input variables** ($\pi$): Here's where it pays off. The policy enters
-the Lagrangian only through $\mathbf{r}_\pi$ and $\mathbf{P}_\pi$, so its
+the Lagrangian only through $\br_\pi$ and $\bP_\pi$, so its
 gradient is
 
 $$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-= \delta(s)\, q_{\boldsymbol{\lambda}}(s,a)
+\frac{\partial \Lag}{\partial \pi(a \mid s)}
+= \delta(s)\, q_{\blambda}(s,a)
 $$
 
-which, once the forward and backward passes have set $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$ and
-$\boldsymbol{\lambda} = \mathbf{v}_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point
+which, once the forward and backward passes have set $\bdelta = \bdelta_\pi$ and
+$\blambda = \bv_\pi$, is $\delta_\pi(s)\, q_\pi(s,a)$. Better yet, at that point
 it's also the derivative of the return, but a different *kind* of
 derivative.<footnote>A partial derivative ($\partial$) nudges one variable and
 holds the others fixed; a total derivative ($\mathrm{d}$) lets the variables
 that the constraints tie to it follow along.
 For more, see Wikipedia on
 [total derivatives with indirect dependencies](https://en.wikipedia.org/wiki/Derivative_%28multivariable_calculus%29#Example:_Differentiation_with_indirect_dependencies).</footnote>
-The policy moves the return *directly*, through $\mathbf{r}_\pi$ and
-$\mathbf{P}_\pi$, and *indirectly*, through $\boldsymbol{\delta}_\pi$. The total
+The policy moves the return *directly*, through $\br_\pi$ and
+$\bP_\pi$, and *indirectly*, through $\bdelta_\pi$. The total
 derivative $\mathrm{d}J_\pi/\mathrm{d}\pi$ counts both, while the partial
-derivative $\partial\mathcal{L}/\partial\pi$ counts only the direct one. The
+derivative $\partial\Lag/\partial\pi$ counts only the direct one. The
 right multipliers make the indirect effect vanish.
 
 <div class="theorem" markdown="1">
@@ -401,30 +423,30 @@ right multipliers make the indirect effect vanish.
 
 $$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-= \left. \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} \right|_{\boldsymbol{\delta} = \boldsymbol{\delta}_\pi,\ \boldsymbol{\lambda} = \mathbf{v}_\pi}
+= \left. \frac{\partial \Lag}{\partial \pi(a \mid s)} \right|_{\bdelta = \bdelta_\pi,\ \blambda = \bv_\pi}
 = \delta_\pi(s)\, q_\pi(s,a)
 $$
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
 
-Since $\boldsymbol{\delta}_\pi$ satisfies the constraints, the second term of the Lagrangian
-is zero, so $J_\pi = \mathcal{L}(\pi, \boldsymbol{\delta}_\pi, \boldsymbol{\lambda})$ for *any*
-$\boldsymbol{\lambda}$.<a href="test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank">✓</a> Differentiate both sides with respect to $\pi$, remembering that
-$\boldsymbol{\delta}_\pi$ depends on $\pi$ (by the
+Since $\bdelta_\pi$ satisfies the constraints, the second term of the Lagrangian
+is zero, so $J_\pi = \Lag(\pi, \bdelta_\pi, \blambda)$ for *any*
+$\blambda$.<a href="test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank">✓</a> Differentiate both sides with respect to $\pi$, remembering that
+$\bdelta_\pi$ depends on $\pi$ (by the
 [implicit function theorem](https://en.wikipedia.org/wiki/Implicit_function_theorem),
-because $\mathbf{I} - \gamma \mathbf{P}_\pi$ is invertible):<a href="test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank">✓</a>
+because $\bI - \gamma \bP_\pi$ is invertible):<a href="test_value_functions.py#test_total_derivative_is_direct_plus_indirect" title="test_total_derivative_is_direct_plus_indirect" class="verified" target="_blank">✓</a>
 
 $$
 \frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)}
-= \frac{\partial \mathcal{L}}{\partial \pi(a \mid s)}
-+ \sum_{s''} \frac{\partial \mathcal{L}}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
+= \frac{\partial \Lag}{\partial \pi(a \mid s)}
++ \sum_{s''} \frac{\partial \Lag}{\partial \delta(s'')}\, \frac{\mathrm{d} \delta_\pi(s'')}{\mathrm{d} \pi(a \mid s)}
 $$
 
 The second term is the indirect effect: it needs the derivative of the
 occupancy measure with respect to the policy. But we get to choose
-$\boldsymbol{\lambda}$, and choosing $\boldsymbol{\lambda} = \mathbf{v}_\pi$ makes
-$\partial_{\boldsymbol{\delta}} \mathcal{L} = 0$, so the indirect effect vanishes.
+$\blambda$, and choosing $\blambda = \bv_\pi$ makes
+$\partial_{\bdelta} \Lag = 0$, so the indirect effect vanishes.
 What's left is the direct effect, the partial derivative that we already
 computed, $\delta_\pi(s)\, q_\pi(s,a)$. <span class="qed">$\blacksquare$</span>
 
@@ -439,10 +461,10 @@ multipliers of the constraints that the policy feeds into.
 
 For a parameterized policy $\pi_\theta$, the chain rule turns this into the
 usual [likelihood-ratio form](https://timvieira.github.io/blog/the-likelihood-ratio-gradient/),
-$\mathbb{E}_{s \sim \delta_\pi,\, a \sim \pi}\big[ q_\pi(s,a)\, \mathrm{d} \log \pi_\theta(a \mid s) / \mathrm{d} \theta \big]$,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
+$\E_{s \sim \delta_\pi,\, a \sim \pi}\big[ q_\pi(s,a)\, \mathrm{d} \log \pi_\theta(a \mid s) / \mathrm{d} \theta \big]$,<a href="test_value_functions.py#test_parameterized_policy_gradient" title="test_parameterized_policy_gradient" class="verified" target="_blank">✓</a>
 and for a log-linear policy,
-$\pi_\theta(a \mid s) \propto \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(s,a)\big)$, it is
-$\sum_{s,a} \delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right) \boldsymbol{\phi}(s,a)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
+$\pi_\theta(a \mid s) \propto \exp\big(\btheta^\top \bphi(s,a)\big)$, it is
+$\sum_{s,a} \delta_\pi(s)\, \pi(a \mid s) \left( q_\pi(s,a) - v_\pi(s) \right) \bphi(s,a)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
 
 *Where's the advantage?* The constraint has more than one correct way to write
 it. Since $\sum_a \pi(a \mid s) = 1$, we could have written its left-hand side
@@ -453,7 +475,7 @@ q_\pi(s,a)$.<a href="test_value_functions.py#test_equivalent_constraint_gives_ad
 The two differ by $\delta_\pi(s)\, v_\pi(s)$, which is the same for every
 action, so it's invisible to any change of the policy that keeps it a
 distribution. In other words, the advantage form of the policy gradient, with its
-baseline of $\mathbf{v}_\pi$, comes from a choice about how to write down the
+baseline of $\bv_\pi$, comes from a choice about how to write down the
 constraint.
 
 ### What Does the Multiplier Mean?
@@ -466,38 +488,38 @@ $s$ by restarting.
 <div class="theorem" markdown="1">
 
 **Proposition (the value function is the marginal value of probability, and backprop computes it):**
-Treat the restart mass $\mathbf{b}$ as an input of the program for $J_\pi$,
+Treat the restart mass $\bb$ as an input of the program for $J_\pi$,
 alongside the policy $\pi$. Then<a href="test_value_functions.py#test_value_is_marginal_value" title="test_value_is_marginal_value, test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \mathbf{b}} = \mathbf{v}_\pi
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \bb} = \bv_\pi
 $$
 
 and reverse-mode automatic differentiation (backprop) of the program returns it
-as the gradient for $\mathbf{b}$. The gradient that it returns for $\pi$ is the
+as the gradient for $\bb$. The gradient that it returns for $\pi$ is the
 policy gradient, $\delta_\pi(s)\, q_\pi(s,a)$.
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
 
 $$
-J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi
-= \mathbf{b}^\top (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\, \mathbf{r}_\pi
-= \mathbf{b}^\top \mathbf{v}_\pi
+J_\pi = \bdelta_\pi^\top \br_\pi
+= \bb^\top (\bI - \gamma \bP_\pi)^{-1}\, \br_\pi
+= \bb^\top \bv_\pi
 $$
 
-which is linear in $\mathbf{b}$ with gradient $\mathbf{v}_\pi$, since $\mathbf{v}_\pi$
-doesn't depend on $\mathbf{b}$. Backprop gets the same answer one step at a time.
+which is linear in $\bb$ with gradient $\bv_\pi$, since $\bv_\pi$
+doesn't depend on $\bb$. Backprop gets the same answer one step at a time.
 The program solves the balance equations,
-$\boldsymbol{\delta}_\pi = \mathbf{A}^{-1} \mathbf{b}$ with
-$\mathbf{A} = \mathbf{I} - \gamma \mathbf{P}_\pi^\top$, and returns
-$J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$. Backprop starts at the
-output, where the adjoint of $\boldsymbol{\delta}_\pi$ is
-$\partial J / \partial \boldsymbol{\delta} = \mathbf{r}_\pi$. The backward rule
-for a linear solve $\mathbf{y} = \mathbf{A}^{-1} \mathbf{x}$ turns the adjoint
-$\bar{\mathbf{y}}$ into $\bar{\mathbf{x}} = \mathbf{A}^{-\top} \bar{\mathbf{y}}$, so
-the adjoint of $\mathbf{b}$ is
-$(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} \mathbf{r}_\pi = \mathbf{v}_\pi$.
+$\bdelta_\pi = \bA^{-1} \bb$ with
+$\bA = \bI - \gamma \bP_\pi^\top$, and returns
+$J_\pi = \bdelta_\pi^\top \br_\pi$. Backprop starts at the
+output, where the adjoint of $\bdelta_\pi$ is
+$\partial J / \partial \bdelta = \br_\pi$. The backward rule
+for a linear solve $\by = \bA^{-1} \bx$ turns the adjoint
+$\bar{\by}$ into $\bar{\bx} = \bA^{-\top} \bar{\by}$, so
+the adjoint of $\bb$ is
+$(\bI - \gamma \bP_\pi)^{-1} \br_\pi = \bv_\pi$.
 Backprop returns total derivatives, so the gradient for $\pi$ is
 $\mathrm{d} J_\pi / \mathrm{d} \pi(a \mid s)$, which the policy gradient theorem
 evaluates. <span class="qed">$\blacksquare$</span>
@@ -510,8 +532,8 @@ So $v_\pi(s)$ is how much the return changes if a little extra probability mass
 shows up in state $s$. That's precisely the informal meaning of "the value of
 being in state $s$," but now it's a *derivative*, not a definition. It's a
 total derivative, because the extra mass flows on through
-$\boldsymbol{\delta}_\pi$ to every state that $s$ can reach: in automatic
-differentiation terms, $\mathbf{v}_\pi$ is the adjoint of $\mathbf{b}$. And it
+$\bdelta_\pi$ to every state that $s$ can reach: in automatic
+differentiation terms, $\bv_\pi$ is the adjoint of $\bb$. And it
 means we can compute the value function without ever writing down a Bellman
 equation: differentiate the program for $J_\pi$.
 
@@ -539,24 +561,24 @@ the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.
 
-Both passes share one matrix, and it has a name of its own. $\mathbf{M}_\pi \defeq (\mathbf{I} -
-\gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
+Both passes share one matrix, and it has a name of its own. $\bM_\pi \defeq (\bI -
+\gamma \bP_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \bP_\pi^t$ is
 the **successor representation** ([Dayan, 1993](https://doi.org/10.1162/neco.1993.5.4.613)): $M_\pi(s, s')$ is the expected
 discounted number of visits to $s'$ starting from $s$. Each row of
-$\mathbf{M}_\pi$, times $1-\gamma$, is the occupancy measure of a run that
-starts in that row's state, and $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top
-\mathbf{M}_\pi$ mixes the rows by the start distribution. Each column says how
-much the values depend on the reward in that column's state, $\mathbf{v}_\pi =
-\mathbf{M}_\pi \mathbf{r}_\pi$. Its entries are derivatives of both passes,
+$\bM_\pi$, times $1-\gamma$, is the occupancy measure of a run that
+starts in that row's state, and $\bdelta_\pi^\top = \bb^\top
+\bM_\pi$ mixes the rows by the start distribution. Each column says how
+much the values depend on the reward in that column's state, $\bv_\pi =
+\bM_\pi \br_\pi$. Its entries are derivatives of both passes,
 
 $$
 M_\pi(s, s') = \frac{\mathrm{d}\delta_\pi(s')}{\mathrm{d}b(s)} = \frac{\mathrm{d}v_\pi(s)}{\mathrm{d}r_\pi(s')}
 $$
 
 so the forward and backward passes are two readings of one table. If the
-rewards are linear in features, $\mathbf{r}_\pi = \boldsymbol{\Phi}
-\mathbf{w}$, then $\mathbf{v}_\pi = \boldsymbol{\Psi}_\pi \mathbf{w}$, where
-$\boldsymbol{\Psi}_\pi = \mathbf{M}_\pi \boldsymbol{\Phi}$ are the *successor
+rewards are linear in features, $\br_\pi = \bPhi
+\bw$, then $\bv_\pi = \bPsi_\pi \bw$, where
+$\bPsi_\pi = \bM_\pi \bPhi$ are the *successor
 features* of [Barreto et al. (2017)](https://arxiv.org/abs/1606.05312), who put the features on transitions
 $(s, a, s')$ rather than states.<a href="test_value_functions.py#test_successor_representation" title="test_successor_representation" class="verified" target="_blank">✓</a>
 
@@ -566,7 +588,7 @@ $(s, a, s')$ rather than states.<a href="test_value_functions.py#test_successor_
 So far, the policy has been fixed. What about optimizing it? Let's put $\pi$
 back in as a decision variable, along with its constraints, $\pi(a \mid s) \ge
 0$ and $\sum_a \pi(a \mid s) = 1$. As written, the problem is not convex: the
-constraints multiply $\boldsymbol{\delta}$ by $\pi$. But there's a classic trick
+constraints multiply $\bdelta$ by $\pi$. But there's a classic trick
 ([Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)). Change variables to the joint state–action frequencies,
 $\mu(s,a) \defeq \delta(s)\, \pi(a \mid s)$. Everything becomes linear:
 
@@ -588,17 +610,17 @@ equations, as before, and $\eta(s,a) \ge 0$ for the nonnegativity constraints,
 
 $$
 \begin{align*}
-& \mathcal{L}(\mu, \boldsymbol{\lambda}, \eta) \defeq \sum_{s,a} \mu(s,a)\, r(s,a) \\
+& \Lag(\mu, \blambda, \eta) \defeq \sum_{s,a} \mu(s,a)\, r(s,a) \\
 & \quad + \sum_{s'} \lambda(s') \Big( b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
 & \qquad\qquad - \sum_a \mu(s',a) \Big) \\
 & \quad + \sum_{s,a} \eta(s,a)\, \mu(s,a)
 \end{align*}
 $$
 
-Setting $\partial_{\mu(s,a)} \mathcal{L} = 0$ and solving for the slack gives
+Setting $\partial_{\mu(s,a)} \Lag = 0$ and solving for the slack gives
 
 $$
-\eta(s,a) = \lambda(s) - q_{\boldsymbol{\lambda}}(s,a)
+\eta(s,a) = \lambda(s) - q_{\blambda}(s,a)
 $$
 
 The requirement that $\eta \ge 0$ turns this into a family of inequalities,
@@ -606,9 +628,9 @@ which are precisely the constraints of the dual linear program,
 
 $$
 \begin{align*}
-\underset{\boldsymbol{\lambda}}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
+\underset{\blambda}{\text{min}}\ & \sum_{s} b(s)\, \lambda(s) \\
 \text{s.t.} \quad
-\lambda(s) &\ge q_{\boldsymbol{\lambda}}(s,a) \quad \forall s, a
+\lambda(s) &\ge q_{\blambda}(s,a) \quad \forall s, a
 \end{align*}
 $$
 
@@ -617,7 +639,7 @@ Here's the punchline.
 <div class="theorem" markdown="1">
 
 **Proposition:** Suppose $p_0(s) > 0$ for every state. Then the dual linear
-program has the unique solution $\boldsymbol{\lambda}^* = \mathbf{v}^*$, the optimal value
+program has the unique solution $\blambda^* = \bv^*$, the optimal value
 function.<a href="test_value_functions.py#test_lp_multipliers_are_optimal_values" title="test_lp_multipliers_are_optimal_values" class="verified" target="_blank">✓</a> Moreover, at the optimum,
 
 * the slack is the negated optimal advantage, $\eta^*(s,a) = v^*(s) - q^*(s,a) \ge 0$;
@@ -631,29 +653,29 @@ function.<a href="test_value_functions.py#test_lp_multipliers_are_optimal_values
 <summary>Proof</summary>
 
 The proof needs one fact from dynamic programming: the Bellman optimality
-equation, $v^*(s) = \max_a q^*(s,a)$, has a unique solution $\mathbf{v}^*$, and a
-policy $\pi^*$ that is greedy with respect to $q^*$ has $\mathbf{v}_{\pi^*} =
-\mathbf{v}^*$ ([Puterman, 1994](https://doi.org/10.1002/9780470316887), Chapter 6). The rest is linear
+equation, $v^*(s) = \max_a q^*(s,a)$, has a unique solution $\bv^*$, and a
+policy $\pi^*$ that is greedy with respect to $q^*$ has $\bv_{\pi^*} =
+\bv^*$ ([Puterman, 1994](https://doi.org/10.1002/9780470316887), Chapter 6). The rest is linear
 programming duality.<a href="test_value_functions.py#test_lp_duality_proof" title="test_lp_duality_proof" class="verified" target="_blank">✓</a>
 
 *Dual feasibility.* $v^*(s) = \max_a q^*(s,a) \ge q^*(s,a)$ for every $s$ and
-$a$, so $\boldsymbol{\lambda} = \mathbf{v}^*$ satisfies every dual constraint, with
+$a$, so $\blambda = \bv^*$ satisfies every dual constraint, with
 slack $\eta^*(s,a) = v^*(s) - q^*(s,a) \ge 0$.
 
 *No duality gap.* $\mu^*(s,a) = \delta_{\pi^*}(s)\, \pi^*(a \mid s)$ is primal
-feasible, because $\boldsymbol{\delta}_{\pi^*}$ satisfies the balance equations (the
-forward pass). Its objective is $J_{\pi^*} = \mathbf{b}^\top \mathbf{v}_{\pi^*} =
-\mathbf{b}^\top \mathbf{v}^*$, which is the dual objective at $\mathbf{v}^*$. By weak
+feasible, because $\bdelta_{\pi^*}$ satisfies the balance equations (the
+forward pass). Its objective is $J_{\pi^*} = \bb^\top \bv_{\pi^*} =
+\bb^\top \bv^*$, which is the dual objective at $\bv^*$. By weak
 duality, every primal objective is at most every dual objective, so both are
 optimal and there is no gap.
 
 *Uniqueness.* Complementary slackness holds between any primal optimum and any
-dual optimum. Since $\boldsymbol{\delta}_{\pi^*} \ge \mathbf{b} > 0$, $\mu^*$ is positive
+dual optimum. Since $\bdelta_{\pi^*} \ge \bb > 0$, $\mu^*$ is positive
 on the action that $\pi^*$ takes in every state, so any dual optimum
-$\boldsymbol{\lambda}$ satisfies that action's constraint with equality:
-$\boldsymbol{\lambda} = \mathbf{r}_{\pi^*} + \gamma \mathbf{P}_{\pi^*} \boldsymbol{\lambda}$. That's the
-backward pass for $\pi^*$, and its unique solution is $\mathbf{v}_{\pi^*} =
-\mathbf{v}^*$.
+$\blambda$ satisfies that action's constraint with equality:
+$\blambda = \br_{\pi^*} + \gamma \bP_{\pi^*} \blambda$. That's the
+backward pass for $\pi^*$, and its unique solution is $\bv_{\pi^*} =
+\bv^*$.
 
 The remaining claims are the KKT conditions:<a href="test_value_functions.py#test_kkt_at_optimum" title="test_kkt_at_optimum" class="verified" target="_blank">✓</a>
 stationarity gave us $\eta^*(s,a) = v^*(s) - q^*(s,a)$, and complementary slackness says that
@@ -669,17 +691,17 @@ $\mu^*(s,a) > 0$ only where $q^*(s,a) = v^*(s)$.
 
 If some states have $p_0(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
-solutions. The uniqueness step pins $\boldsymbol{\lambda}$ down only where
-$\delta_{\pi^*}(s) > 0$: every dual optimum equals $\mathbf{v}^*$ on the states that
+solutions. The uniqueness step pins $\blambda$ down only where
+$\delta_{\pi^*}(s) > 0$: every dual optimum equals $\bv^*$ on the states that
 $p_0$ reaches by taking optimal actions, and elsewhere it can be anything
 feasible.<a href="test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank">✓</a><footnote>Why doesn't the
-dual's solution depend on $\mathbf{b}$? The dual constraints say $\boldsymbol{\lambda} \ge
-T\boldsymbol{\lambda}$, where $T$ is the Bellman optimality operator: the right
-side of the Bellman optimality equation, with $\boldsymbol{\lambda}$ in place of
-$\mathbf{v}^*$. $T$ is monotone and a $\gamma$-contraction with fixed point
-$\mathbf{v}^*$, so every feasible $\boldsymbol{\lambda}$ satisfies $\boldsymbol{\lambda} \ge
-T\boldsymbol{\lambda} \ge T^2\boldsymbol{\lambda} \ge \cdots \to \mathbf{v}^*$. So $\mathbf{v}^*$ is
-the least element of the dual feasible set, every $\mathbf{b} > 0$ picks it out,
+dual's solution depend on $\bb$? The dual constraints say $\blambda \ge
+T\blambda$, where $T$ is the Bellman optimality operator: the right
+side of the Bellman optimality equation, with $\blambda$ in place of
+$\bv^*$. $T$ is monotone and a $\gamma$-contraction with fixed point
+$\bv^*$, so every feasible $\blambda$ satisfies $\blambda \ge
+T\blambda \ge T^2\blambda \ge \cdots \to \bv^*$. So $\bv^*$ is
+the least element of the dual feasible set, every $\bb > 0$ picks it out,
 and the same policy is optimal from every start
 distribution.<a href="test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank">✓</a></footnote>
 
@@ -688,28 +710,28 @@ distribution.<a href="test_value_functions.py#test_least_element" title="test_le
 **A picture.** With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
 two-state, two-action MDP from [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524). The gray region is the
-**value polytope**: the set of $\mathbf{v}_\pi$ over all stochastic policies $\pi$.
-The blue region is the dual feasible set: the multipliers $\boldsymbol{\lambda}$ that satisfy every dual constraint.
+**value polytope**: the set of $\bv_\pi$ over all stochastic policies $\pi$.
+The blue region is the dual feasible set: the multipliers $\blambda$ that satisfy every dual constraint.
 Each of the four lines is one dual constraint, labeled by its state-action
 pair.
 
-The two regions touch at exactly one point, the star, $\mathbf{v}^*$. Every value
+The two regions touch at exactly one point, the star, $\bv^*$. Every value
 function is below it and every feasible multiplier is above it, which is weak
-duality in coordinates: $J_\pi = \mathbf{b}^\top \mathbf{v}_\pi \le \mathbf{b}^\top \mathbf{v}^* \le \mathbf{b}^\top
-\boldsymbol{\lambda}$.<a href="test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank">✓</a>
-The dotted line is the level set $\mathbf{b}^\top \boldsymbol{\lambda} = J^*$: it supports both
-regions at $\mathbf{v}^*$, and that is strong duality. The two regions also share their
+duality in coordinates: $J_\pi = \bb^\top \bv_\pi \le \bb^\top \bv^* \le \bb^\top
+\blambda$.<a href="test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank">✓</a>
+The dotted line is the level set $\bb^\top \blambda = J^*$: it supports both
+regions at $\bv^*$, and that is strong duality. The two regions also share their
 walls. Dadashi et al. showed that policies that agree in every state but one
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $v_\pi(s) = q_\pi(s,a)$.
-At $\mathbf{v}^*$, the tight lines are the actions the optimal policy takes and the
+At $\bv^*$, the tight lines are the actions the optimal policy takes and the
 loose ones have slack $\eta^*(s,a) = v^*(s) - q^*(s,a) > 0$, which is complementary slackness.
 
 Hover over (or tap) a line to see its constraint and its edge of the polytope.
-Move the sliders to change the policy, drag the diamond to move $\boldsymbol{\lambda}$
+Move the sliders to change the policy, drag the diamond to move $\blambda$
 around, or run policy iteration, which hops between corners of the polytope
-until it reaches $\mathbf{v}^*$.
+until it reaches $\bv^*$.
 
 <div id="vf-polytope"><img src="../figures/value-functions-polytope.png" alt="The value polytope and the dual feasible region of a two-state MDP" style="max-width:100%"></div>
 <script src="../figures/polytope.js"></script>
@@ -723,41 +745,41 @@ one-step lookahead explains why: it says which multipliers are value functions.
 
 <div class="theorem" markdown="1">
 
-**Proposition:** $\boldsymbol{\lambda} = \mathbf{v}_\pi$ for some policy $\pi$ if and only if,
+**Proposition:** $\blambda = \bv_\pi$ for some policy $\pi$ if and only if,
 for every state $s$,<a href="test_value_functions.py#test_value_polytope_is_not_convex" title="test_value_polytope_is_not_convex" class="verified" target="_blank">✓</a>
 $$
-\min_a q_{\boldsymbol{\lambda}}(s,a) \le \lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a).
+\min_a q_{\blambda}(s,a) \le \lambda(s) \le \max_a q_{\blambda}(s,a).
 $$
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
 
-If $\boldsymbol{\lambda} = \mathbf{v}_\pi$, the backward pass says
-$\lambda(s) = \sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a)$, an average of $q_{\boldsymbol{\lambda}}(s, \cdot)$,
+If $\blambda = \bv_\pi$, the backward pass says
+$\lambda(s) = \sum_a \pi(a \mid s)\, q_{\blambda}(s,a)$, an average of $q_{\blambda}(s, \cdot)$,
 so it lies between the smallest and the largest. Conversely, if $\lambda(s)$ lies between
 them, some mixture $\pi(\cdot \mid s)$ of the worst and the best action has
-$\sum_a \pi(a \mid s)\, q_{\boldsymbol{\lambda}}(s,a) = \lambda(s)$. Doing this in every state gives
-$\boldsymbol{\lambda} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \boldsymbol{\lambda}$, whose only solution is
-$\mathbf{v}_\pi$. <span class="qed">$\blacksquare$</span>
+$\sum_a \pi(a \mid s)\, q_{\blambda}(s,a) = \lambda(s)$. Doing this in every state gives
+$\blambda = \br_\pi + \gamma \bP_\pi \blambda$, whose only solution is
+$\bv_\pi$. <span class="qed">$\blacksquare$</span>
 
 </details>
 
 </div>
 
-Compare this with dual feasibility, $\lambda(s) \ge q_{\boldsymbol{\lambda}}(s,a)$ for
+Compare this with dual feasibility, $\lambda(s) \ge q_{\blambda}(s,a)$ for
 *every* action. Each constraint is a half-space, and the dual feasible set is their
 intersection, so it is convex. The polytope's upper bound,
-$\lambda(s) \le \max_a q_{\boldsymbol{\lambda}}(s,a)$, asks only that $\lambda(s) \le q_{\boldsymbol{\lambda}}(s,a)$
+$\lambda(s) \le \max_a q_{\blambda}(s,a)$, asks only that $\lambda(s) \le q_{\blambda}(s,a)$
 for *some* action, which is a union of half-spaces, and a union of half-spaces
 needn't be convex. The lower bound is a union too. The two sets meet where
-$\lambda(s) = \max_a q_{\boldsymbol{\lambda}}(s,a)$ in every state, which is the Bellman optimality
-equation, so they meet only at $\mathbf{v}^*$.
+$\lambda(s) = \max_a q_{\blambda}(s,a)$ in every state, which is the Bellman optimality
+equation, so they meet only at $\bv^*$.
 
 Isn't non-convexity what Manne's trick was for? It is, but only for one start
-distribution. For a fixed $\mathbf{b}$, the occupancy measures $\mu$ form a convex
+distribution. For a fixed $\bb$, the occupancy measures $\mu$ form a convex
 polytope (the linear program's feasible set), so the returns
-$J_\pi = \mathbf{b}^\top \mathbf{v}_\pi$, its image under a linear map, form an interval. The
-vector $\mathbf{v}_\pi$ asks for more: $v_\pi(s)$ is the return from starting in $s$,
+$J_\pi = \bb^\top \bv_\pi$, its image under a linear map, form an interval. The
+vector $\bv_\pi$ asks for more: $v_\pi(s)$ is the return from starting in $s$,
 so it needs an occupancy measure for each start state, all with the same policy.
 Averaging the occupancy measures of two policies $\pi_1$ and $\pi_2$ gives the
 occupancy measure of the policy $\pi(a \mid s') = \mu(s',a)/\delta(s')$, which mixes
@@ -789,10 +811,10 @@ the blocks at once.
 Policy iteration takes block-coordinate steps that solve exactly for the
 intermediate variables, then for the multipliers, and then for the policy:
 
-1. Solve $\partial_{\boldsymbol{\lambda}} \mathcal{L} = 0$ for $\boldsymbol{\delta}$: $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.
-2. Solve $\partial_{\boldsymbol{\delta}} \mathcal{L} = 0$ for $\boldsymbol{\lambda}$: $\boldsymbol{\lambda} = \mathbf{v}_\pi$ (policy evaluation).
-3. Maximize $\mathcal{L}$ over policies with $\boldsymbol{\delta}$ and $\boldsymbol{\lambda}$ held fixed.
-   $\mathcal{L}$ is linear in $\pi(\cdot \mid s)$ with coefficients
+1. Solve $\partial_{\blambda} \Lag = 0$ for $\bdelta$: $\bdelta = \bdelta_\pi$.
+2. Solve $\partial_{\bdelta} \Lag = 0$ for $\blambda$: $\blambda = \bv_\pi$ (policy evaluation).
+3. Maximize $\Lag$ over policies with $\bdelta$ and $\blambda$ held fixed.
+   $\Lag$ is linear in $\pi(\cdot \mid s)$ with coefficients
    $\delta(s)\, q_\pi(s,a)$, so the maximizer puts all its mass on $\arg\max_a
    q_\pi(s,a)$ (policy improvement).
 
@@ -807,41 +829,41 @@ the policy improvement theorem).<a href="test_value_functions.py#test_policy_ite
 
 Policy *gradient* methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
-solve. A **critic** keeps an estimate $\boldsymbol{\lambda}$ of the multipliers
+solve. A **critic** keeps an estimate $\blambda$ of the multipliers
 and improves it incrementally (e.g., by temporal-difference learning), and an
 **actor** steps along the partial derivative, with the critic's one-step lookahead
 in place of $q_\pi$,
 
 $$
-\frac{\partial \mathcal{L}}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
+\frac{\partial \Lag}{\partial \pi(a \mid s)} = \delta_\pi(s)\, q_{\blambda}(s,a)
 $$
 
 How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
-$\partial_{\boldsymbol{\delta}} \mathcal{L} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi
-\boldsymbol{\lambda} - \boldsymbol{\lambda}$, which is the critic's **expected
-temporal-difference error**. Call it $\mathbf{e}$.
+$\partial_{\bdelta} \Lag = \br_\pi + \gamma \bP_\pi
+\blambda - \blambda$, which is the critic's **expected
+temporal-difference error**. Call it $\be$.
 
 <div class="theorem" markdown="1">
 
 **Proposition (critic bias):** For any policy $\pi$ and any multipliers
-$\boldsymbol{\lambda}$,<a href="test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank">✓</a>
+$\blambda$,<a href="test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\boldsymbol{\lambda}}(s,a)
-= \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\mathbf{M}_\pi \mathbf{e})(s')
+\frac{\mathrm{d} J_\pi}{\mathrm{d} \pi(a \mid s)} - \delta_\pi(s)\, q_{\blambda}(s,a)
+= \gamma\, \delta_\pi(s) \sum_{s'} p(s' \mid s,a)\, (\bM_\pi \be)(s')
 $$
 
-where $\mathbf{M}_\pi \mathbf{e} = \mathbf{v}_\pi - \boldsymbol{\lambda}$.
+where $\bM_\pi \be = \bv_\pi - \blambda$.
 
 <details class="derivation" markdown="1">
 <summary>Proof</summary>
 
-$\mathbf{M}_\pi \mathbf{e} = \mathbf{M}_\pi \big(\mathbf{r}_\pi - (\mathbf{I} -
-\gamma \mathbf{P}_\pi) \boldsymbol{\lambda}\big) = \mathbf{v}_\pi -
-\boldsymbol{\lambda}$. By the policy gradient theorem, the left side is
-$\delta_\pi(s) \big(q_\pi(s,a) - q_{\boldsymbol{\lambda}}(s,a)\big)$, and
-$q_\pi(s,a) - q_{\boldsymbol{\lambda}}(s,a) = \gamma \sum_{s'} p(s' \mid s,a)
+$\bM_\pi \be = \bM_\pi \big(\br_\pi - (\bI -
+\gamma \bP_\pi) \blambda\big) = \bv_\pi -
+\blambda$. By the policy gradient theorem, the left side is
+$\delta_\pi(s) \big(q_\pi(s,a) - q_{\blambda}(s,a)\big)$, and
+$q_\pi(s,a) - q_{\blambda}(s,a) = \gamma \sum_{s'} p(s' \mid s,a)
 \big(v_\pi(s') - \lambda(s')\big)$.
 <span class="qed">$\blacksquare$</span>
 
@@ -852,21 +874,21 @@ $q_\pi(s,a) - q_{\boldsymbol{\lambda}}(s,a) = \gamma \sum_{s'} p(s' \mid s,a)
 The critic's temporal-difference errors reach the actor through the successor
 representation, so an error in one state biases the policy in every state that
 leads to it. The bias vanishes exactly when the critic has solved the backward
-pass, $\mathbf{e} = \mathbf{0}$.
+pass, $\be = \bzero$.
 
 **Two timescales.** This is why actor–critic methods run the critic on a faster
 timescale than the actor ([Konda and Tsitsiklis, 2000](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
-At $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$, the constraint term is zero,
-so $\mathcal{L}$ doesn't depend on $\boldsymbol{\lambda}$ at all. The critic
+At $\bdelta = \bdelta_\pi$, the constraint term is zero,
+so $\Lag$ doesn't depend on $\blambda$ at all. The critic
 isn't optimizing anything; it's solving the stationarity condition
-$\partial_{\boldsymbol{\delta}} \mathcal{L} = 0$, and the actor's step is the
+$\partial_{\bdelta} \Lag = 0$, and the actor's step is the
 gradient of $J_\pi$ only once that holds. A slow actor sees a critic that has
 nearly caught up with the current policy. Each exact sweep of the backward
-pass, $\boldsymbol{\lambda} \leftarrow \mathbf{r}_\pi + \gamma \mathbf{P}_\pi
-\boldsymbol{\lambda}$, shrinks $\mathbf{v}_\pi - \boldsymbol{\lambda}$ by a
+pass, $\blambda \leftarrow \br_\pi + \gamma \bP_\pi
+\blambda$, shrinks $\bv_\pi - \blambda$ by a
 factor of $\gamma$ (in the max norm), so after $K$ sweeps from
-$\boldsymbol{\lambda}_0$ the bias is at most $\gamma^{K+1}\, \delta_\pi(s)\,
-\lVert \mathbf{v}_\pi - \boldsymbol{\lambda}_0 \rVert_\infty$.<a href="test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank">✓</a>
+$\blambda_0$ the bias is at most $\gamma^{K+1}\, \delta_\pi(s)\,
+\lVert \bv_\pi - \blambda_0 \rVert_\infty$.<a href="test_value_functions.py#test_critic_sweeps" title="test_critic_sweeps" class="verified" target="_blank">✓</a>
 Policy iteration is the limit $K = \infty$, with a greedy step for the actor.
 This is a different algorithm from the saddle-point methods in
 [Saddle-Point Methods for the Linear Program](#saddle-point-methods-for-the-linear-program), where the
@@ -891,21 +913,21 @@ weighting is invisible to the actor. This is the parameterized version of the
 *Where's the advantage?* paragraph above, where an error that was the same for
 every action was invisible. So the critic only needs the projection of
 $q_\pi$ onto the scores, and a critic built from the scores themselves,
-$\hat{q} = \mathbf{w}^\top \mathrm{d} \log \pi_\theta / \mathrm{d}\theta$, fit to
+$\hat{q} = \bw^\top \mathrm{d} \log \pi_\theta / \mathrm{d}\theta$, fit to
 $q_\pi$ by least squares weighted by $\mu$, gives the exact gradient even though
 $\hat{q} \ne q_\pi$.<a href="test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank">✓</a> These are the **compatible features** of
 [Sutton et al. (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
-$\boldsymbol{\delta}_\pi$.
+$\bdelta_\pi$.
 
 The critic's weights are useful in their own right. The least-squares
-conditions say $\mathbf{F}_\theta\, \mathbf{w} = \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$, where
-$\mathbf{F}_\theta \defeq \sum_{s,a} \mu(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta} \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta}^{\!\top}$
+conditions say $\bF_\theta\, \bw = \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$, where
+$\bF_\theta \defeq \sum_{s,a} \mu(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta} \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta}^{\!\top}$
 is the policy's Fisher information. So
-$\mathbf{w} = \mathbf{F}_\theta^{-1}\, \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$ is the
-**natural gradient**, and an actor that steps along $\mathbf{w}$ gets it for
-free, without forming $\mathbf{F}_\theta$
+$\bw = \bF_\theta^{-1}\, \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$ is the
+**natural gradient**, and an actor that steps along $\bw$ gets it for
+free, without forming $\bF_\theta$
 ([Kakade, 2002](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html)).<a href="test_value_functions.py#test_compatible_critic_weights_are_natural_gradient" title="test_compatible_critic_weights_are_natural_gradient" class="verified" target="_blank">✓</a>
 
 </details>
@@ -914,10 +936,10 @@ free, without forming $\mathbf{F}_\theta$
 
 Nothing forces us to use the block-coordinate strategy. The
 Lagrangian of the linear program is a saddle-point problem,
-$\max_{\mu \ge 0} \min_{\boldsymbol{\lambda}} \mathcal{L}(\mu, \boldsymbol{\lambda})$, and we can attack it
+$\max_{\mu \ge 0} \min_{\blambda} \Lag(\mu, \blambda)$, and we can attack it
 with any saddle-point method, e.g., gradient descent–ascent, extragradient, or
 ADMM. This gives a game-theoretic view of actor–critic methods, in which a
-"weighted actor" $\mu$ plays against a "dual critic" $\boldsymbol{\lambda}$, with no
+"weighted actor" $\mu$ plays against a "dual critic" $\blambda$, with no
 separate policy-evaluation phase. Dai et al.
 ([2018a](https://arxiv.org/abs/1712.10282), [2018b](https://arxiv.org/abs/1712.10285))
 develop algorithms along these lines, and
@@ -930,17 +952,17 @@ problems. The fix comes from the linear programming literature, which is the
 point of this whole post: once a problem has an optimization form, its toolbox
 comes for free. Use the primal–dual hybrid gradient method (PDHG;
 [Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)). It is
-gradient descent–ascent with one change: the step on $\boldsymbol{\lambda}$ is
+gradient descent–ascent with one change: the step on $\blambda$ is
 taken at an extrapolated primal point, one step further along $\mu$'s last
 move. Give it a step size tied to the norm of the constraint matrix. Restart it from its
 running average, which gives linear convergence on linear programs
 ([Applegate et al., 2023](https://doi.org/10.1007/s10107-022-01901-9)). Add a
 **primal weight** that balances the primal and dual step sizes
 ([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
-$1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
+$1/(1-\gamma)$. That choice makes sense: $\bv^*$ has entries of size
 $\lVert r \rVert/(1-\gamma)$, while the primal variables sum to one,
 $\sum_{s,a} \mu(s,a) = 1$. On a random 50-state MDP, these changes take the method from no
-progress in 40,000 matrix–vector products to $\lVert \mathbf{v} - \mathbf{v}^*
+progress in 40,000 matrix–vector products to $\lVert \bv - \bv^*
 \rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value iteration needs
 about 200. (The naive and improved solvers are side by side in
 [saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).) Value iteration
@@ -952,7 +974,7 @@ you can afford it. The interesting cases are the ones where you can't.
 <div id="vf-generalizations"></div>
 ## Generalizations
 
-**Average reward.** For the average reward criterion, drop $\gamma$ and $\mathbf{b}$
+**Average reward.** For the average reward criterion, drop $\gamma$ and $\bb$
 from the balance equations. Now the balance equations no longer pin down the
 total mass, so we have to add the constraint $\sum_{s,a} \mu(s,a) = 1$, and it
 gets its own multiplier, $g$. At the optimum, $g^*$ is the optimal average
@@ -976,9 +998,9 @@ conditions.<a href="test_value_functions.py#test_occupancy_is_restart_stationary
 the occupancy measure, to the objective: $-\tau \sum_{s,a} \mu(s,a) \log
 \pi(a \mid s)$, which is concave in $\mu$. The same derivation goes through
 with one extra term. Setting
-$\partial_{\mu(s,a)} \mathcal{L} = 0$ gives $\tau \log \pi(a \mid s) = q_{\boldsymbol{\lambda}}(s,a) -
-\lambda(s)$, so the policy is a softmax of $q_{\boldsymbol{\lambda}}/\tau$, and its normalization forces
-$\lambda(s) = \tau \log \sum_a \exp\left( q_{\boldsymbol{\lambda}}(s,a) / \tau \right)$, the "soft"
+$\partial_{\mu(s,a)} \Lag = 0$ gives $\tau \log \pi(a \mid s) = q_{\blambda}(s,a) -
+\lambda(s)$, so the policy is a softmax of $q_{\blambda}/\tau$, and its normalization forces
+$\lambda(s) = \tau \log \sum_a \exp\left( q_{\blambda}(s,a) / \tau \right)$, the "soft"
 Bellman equation.<a href="test_value_functions.py#test_entropy_regularized" title="test_entropy_regularized" class="verified" target="_blank">✓</a>
 [Neu, Jonsson, and Gómez (2017)](https://arxiv.org/abs/1705.07798) work out the
 general version of this story.
@@ -992,7 +1014,7 @@ grammars are backprop applied to the forward and inside algorithms
 ([Eisner, 2016](https://www.cs.jhu.edu/~jason/papers/eisner.spnlp16.pdf)).
 
 **Function approximation.** Restricting the multipliers to a linear family,
-$\boldsymbol{\lambda} = \boldsymbol{\Phi} \mathbf{w}$, gives the approximate linear programming approach to
+$\blambda = \bPhi \bw$, gives the approximate linear programming approach to
 dynamic programming
 ([de Farias and Van Roy, 2003](https://doi.org/10.1287/opre.51.6.850.24925)).
 More generally, a learned critic is a learned *approximation of the
@@ -1013,9 +1035,9 @@ The value function does not have to be introduced as a definition.
   formulation of policy search where the occupancy measure is an intermediate
   variable.
 
-* The Bellman equation is the condition $\partial_{\boldsymbol{\delta}} \mathcal{L} = 0$, and
+* The Bellman equation is the condition $\partial_{\bdelta} \Lag = 0$, and
   policy evaluation is the backward pass. The forward and backward passes are
-  linear solves with the same matrix, $\mathbf{I} - \gamma \mathbf{P}_\pi$, from
+  linear solves with the same matrix, $\bI - \gamma \bP_\pi$, from
   opposite sides, because the constraints are cyclic.
 
 * As a multiplier, $v_\pi(s)$ is a derivative, $\mathrm{d}J_\pi / \mathrm{d}b(s)$:
@@ -1029,12 +1051,12 @@ The value function does not have to be introduced as a definition.
 * The optimal value function is the solution of the dual linear program, the
   advantage is the (negated) dual slack, and policy iteration is a
   block-coordinate method for the Lagrangian. In a picture, the value polytope
-  and the dual feasible region meet only at $\mathbf{v}^*$. The dual region is
+  and the dual feasible region meet only at $\bv^*$. The dual region is
   convex because its constraints hold for every action; the polytope needn't
   be, because its upper bound asks only for some action.
 
 * Actor–critic methods solve the backward pass inexactly. The critic's error
-  biases the policy gradient through $\mathbf{M}_\pi \mathbf{e}$, which is why
+  biases the policy gradient through $\bM_\pi \be$, which is why
   the critic runs on a faster timescale, and only the part of the error that the
   policy's score functions can see matters.
 
@@ -1203,7 +1225,7 @@ class MDP:
 ```
 
 With it, the policy gradient theorem is a three-line check: the partial derivative of
-$\mathcal{L}$ with respect to $\pi$, taken at the solutions of the forward and backward
+$\Lag$ with respect to $\pi$, taken at the solutions of the forward and backward
 passes, matches a finite-difference derivative of the return.
 
 ```python
