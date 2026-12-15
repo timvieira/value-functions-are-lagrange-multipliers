@@ -4,6 +4,10 @@ status: draft
 comments: true
 tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-function-theorem, gradient
 
+<macros>
+\newcommand{\defeq}{\overset{\small\text{def}}{=}}
+</macros>
+
 <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; margin-bottom: 1.5em; border-radius: 4px; font-size: 0.95em;"><p style="margin: 0;"><strong>Draft</strong> — This article is a work in progress. Content may change.</p></div>
 
 The value function is usually introduced as an expected return: $v_\pi(s)$ is
@@ -69,7 +73,7 @@ the same scale as $r$. It doesn't change which policy is best.</footnote>)
 discounted return,
 
 $$
-J_\pi = (1-\gamma)\, \mathbb{E}\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right]
+J_\pi \defeq (1-\gamma)\, \mathbb{E}\left[ \sum_{t=0}^\infty \gamma^t \, r(s_t, a_t) \right]
 $$
 
 where $s_0 \sim p_0$, $a_t \sim \pi(\cdot \mid s_t)$, and $s_{t+1} \sim
@@ -82,13 +86,13 @@ $$
 v_\pi(s) = \sum_a \pi(a \mid s) \left( r(s,a) + \gamma \sum_{s'} p(s' \mid s, a) \, v_\pi(s') \right)
 $$
 
-and defines the action value
+and defines the **action value**
 
 $$
-q_\pi(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
+q_\pi(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, v_\pi(s')
 $$
 
-and the advantage, $q_\pi(s,a) - v_\pi(s)$.
+and the **advantage**, $q_\pi(s,a) - v_\pi(s)$.
 
 Then come the theorems: the policy gradient theorem, policy improvement, the
 linear programming formulation, ... each with its own proof and its own bag of
@@ -107,13 +111,13 @@ $s'$ in one step,
 
 $$
 \begin{align*}
-r_\pi(s) &= \sum_a \pi(a \mid s)\, r(s,a) \\
-P_\pi(s, s') &= \sum_a \pi(a \mid s)\, p(s' \mid s, a)
+r_\pi(s) &\defeq \sum_a \pi(a \mid s)\, r(s,a) \\
+P_\pi(s, s') &\defeq \sum_a \pi(a \mid s)\, p(s' \mid s, a)
 \end{align*}
 $$
 
-into the vector $\mathbf{r}_\pi$ and the matrix $\mathbf{P}_\pi$, and write
-$\mathbf{b} = (1-\gamma)\, \mathbf{p}_0$. In code,
+into the vector $\mathbf{r}_\pi$ and the matrix $\mathbf{P}_\pi$, and write the
+**restart mass** $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$. In code,
 
 ```python
 b = (1-γ) * p0                                 # restart mass
@@ -129,16 +133,16 @@ def J(π):                                      # arrays π[s,a], r[s,a], p[s,a,
 This program is tested.<a href="test_value_functions.py#test_program_for_J" title="test_program_for_J" class="verified" target="_blank">✓</a>
 
 In math, $J_\pi = \boldsymbol{\delta}_\pi^\top \mathbf{r}_\pi$, where
-$\boldsymbol{\delta}_\pi$ is the unique solution to the *balance
-equations*, written, as usual for distributions, with $\boldsymbol{\delta}_\pi$ as a
+$\boldsymbol{\delta}_\pi$ is the unique solution to the **balance
+equations**, written, as usual for distributions, with $\boldsymbol{\delta}_\pi$ as a
 row vector that multiplies $\mathbf{P}_\pi$ from the left,<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
 $$
 \boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi
 $$
 
-The vector $\boldsymbol{\delta}_\pi$ is called the (discounted) *occupancy
-measure*. Read the balance equations one entry at a time,
+The vector $\boldsymbol{\delta}_\pi$ is called the (discounted) **occupancy
+measure**. Read the balance equations one entry at a time,
 
 $$
 \delta_\pi(s') = b(s') + \gamma \sum_s \delta_\pi(s)\, P_\pi(s, s')
@@ -165,7 +169,7 @@ the absorbing state, so the restart version is the one to keep in
 mind.</footnote>
 
 Putting the two pieces together gives policy optimization as a constrained
-optimization problem. Its objective is $J(\pi, \boldsymbol{\delta}) =
+optimization problem. Its objective is $J(\pi, \boldsymbol{\delta}) \defeq
 \boldsymbol{\delta}^\top \mathbf{r}_\pi$, a function of the policy and of a
 free vector $\boldsymbol{\delta}$ that the constraints pin to
 $\boldsymbol{\delta}_\pi$; the policy enters through $\mathbf{r}_\pi$ and
@@ -217,7 +221,7 @@ $\boldsymbol{\lambda}$ of multipliers:
 
 $$
 \mathcal{L}(\pi, \boldsymbol{\delta}, \boldsymbol{\lambda})
-= \boldsymbol{\delta}^\top \mathbf{r}_\pi
+\defeq \boldsymbol{\delta}^\top \mathbf{r}_\pi
 + \left( \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}^\top \mathbf{P}_\pi - \boldsymbol{\delta}^\top \right) \boldsymbol{\lambda}
 $$
 
@@ -239,7 +243,7 @@ $$
 
 So $\boldsymbol{\delta}$ must be the occupancy measure,
 $\boldsymbol{\delta} = \boldsymbol{\delta}_\pi$.<a href="test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank">✓</a>
-This is the *forward pass*: it computes the intermediate variables from the
+This is the **forward pass**: it computes the intermediate variables from the
 inputs.
 
 **Intermediate variables** ($\boldsymbol{\delta}$): Setting the gradient with
@@ -265,14 +269,14 @@ $$
 *Key observation*: This equation should look very familiar. It is
 *exactly* the Bellman equation! Its unique solution is $\boldsymbol{\lambda}_\pi =
 \mathbf{v}_\pi$, the vector of values $v_\pi(s)$.<a href="test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank">✓</a>
-Policy evaluation is the *backward pass*: it propagates credit from the rewards
+Policy evaluation is the **backward pass**: it propagates credit from the rewards
 back to the states that lead to them.
 
 The expression in parentheses will keep coming back, so let's name it. For any
-multipliers $\boldsymbol{\lambda}$, the *one-step lookahead* is
+multipliers $\boldsymbol{\lambda}$, the **one-step lookahead** is
 
 $$
-q_{\boldsymbol{\lambda}}(s,a) = r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
+q_{\boldsymbol{\lambda}}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')
 $$
 
 the reward for taking $a$ in $s$, plus the discounted multiplier of where it
@@ -390,7 +394,7 @@ constraint.
 
 ### What Does the Multiplier Mean?
 
-The textbook interpretation of a Lagrange multiplier is a *sensitivity*: how
+The textbook interpretation of a Lagrange multiplier is a **sensitivity**: how
 much the objective changes per unit change in the constraint's right-hand side.
 Here, that right-hand side is $b(s)$, the probability mass that enters state
 $s$ by restarting.
@@ -471,9 +475,9 @@ the same system as the forward pass, with the transposed matrix. That's the
 backward pass from the Lagrangian, now carried out by an autodiff library that
 knows nothing about MDPs.
 
-Both passes share one matrix, and it has a name of its own. $\mathbf{M}_\pi = (\mathbf{I} -
+Both passes share one matrix, and it has a name of its own. $\mathbf{M}_\pi \defeq (\mathbf{I} -
 \gamma \mathbf{P}_\pi)^{-1} = \sum_{t=0}^\infty \gamma^t \mathbf{P}_\pi^t$ is
-the *successor representation* ([Dayan, 1993](https://doi.org/10.1162/neco.1993.5.4.613)): $M_\pi(s, s')$ is the expected
+the **successor representation** ([Dayan, 1993](https://doi.org/10.1162/neco.1993.5.4.613)): $M_\pi(s, s')$ is the expected
 discounted number of visits to $s'$ starting from $s$. Each row of
 $\mathbf{M}_\pi$, times $1-\gamma$, is the occupancy measure of a run that
 starts in that row's state, and $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top
@@ -500,7 +504,7 @@ back in as a decision variable, along with its constraints, $\pi(a \mid s) \ge
 0$ and $\sum_a \pi(a \mid s) = 1$. As written, the problem is not convex: the
 constraints multiply $\boldsymbol{\delta}$ by $\pi$. But there's a classic trick
 ([Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)). Change variables to the joint state–action frequencies,
-$\mu(s,a) = \delta(s)\, \pi(a \mid s)$. Everything becomes linear:
+$\mu(s,a) \defeq \delta(s)\, \pi(a \mid s)$. Everything becomes linear:
 
 $$
 \begin{align*}
@@ -520,7 +524,7 @@ equations, as before, and $\eta(s,a) \ge 0$ for the nonnegativity constraints,
 
 $$
 \begin{align*}
-& \mathcal{L}(\mu, \boldsymbol{\lambda}, \eta) = \sum_{s,a} \mu(s,a)\, r(s,a) \\
+& \mathcal{L}(\mu, \boldsymbol{\lambda}, \eta) \defeq \sum_{s,a} \mu(s,a)\, r(s,a) \\
 & \quad + \sum_{s'} \lambda(s') \Big( b(s') + \gamma \sum_{s,a} \mu(s,a)\, p(s' \mid s, a) \\
 & \qquad\qquad - \sum_a \mu(s',a) \Big) \\
 & \quad + \sum_{s,a} \eta(s,a)\, \mu(s,a)
@@ -620,7 +624,7 @@ distribution.<a href="test_value_functions.py#test_least_element" title="test_le
 **A picture.** With two states, every candidate value function is a point in
 the plane, so we can see both programs at once. The figure below uses a
 two-state, two-action MDP from [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524). The gray region is the
-*value polytope*: the set of $\mathbf{v}_\pi$ over all stochastic policies $\pi$.
+**value polytope**: the set of $\mathbf{v}_\pi$ over all stochastic policies $\pi$.
 The blue region is the dual feasible set: the multipliers $\boldsymbol{\lambda}$ that satisfy every dual constraint.
 Each of the four lines is one dual constraint, labeled by its state-action
 pair.
@@ -739,9 +743,9 @@ the policy improvement theorem).<a href="test_value_functions.py#test_policy_ite
 
 Policy *gradient* methods make the same two solves, then take a gradient step
 on the policy instead of maximizing. Actor–critic methods relax the second
-solve. A *critic* keeps an estimate $\boldsymbol{\lambda}$ of the multipliers
+solve. A **critic** keeps an estimate $\boldsymbol{\lambda}$ of the multipliers
 and improves it incrementally (e.g., by temporal-difference learning), and an
-*actor* steps along the partial derivative, with the critic's one-step lookahead
+**actor** steps along the partial derivative, with the critic's one-step lookahead
 in place of $q_\pi$,
 
 $$
@@ -751,8 +755,8 @@ $$
 How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
 $\partial_{\boldsymbol{\delta}} \mathcal{L} = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi
-\boldsymbol{\lambda} - \boldsymbol{\lambda}$, which is the critic's expected
-temporal-difference error. Call it $\mathbf{e}$.
+\boldsymbol{\lambda} - \boldsymbol{\lambda}$, which is the critic's **expected
+temporal-difference error**. Call it $\mathbf{e}$.
 
 <div class="theorem" markdown="1">
 
@@ -813,7 +817,7 @@ actor uses the critic's $\hat{q}$ only through
 
 $$
 \sum_{s,a} \mu(s,a)\, \hat{q}(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d} \theta},
-\qquad \mu(s,a) = \delta_\pi(s)\, \pi_\theta(a \mid s)
+\qquad \mu(s,a) \defeq \delta_\pi(s)\, \pi_\theta(a \mid s)
 $$
 
 an inner product of $\hat{q}$ with the score features $\mathrm{d} \log
@@ -825,7 +829,7 @@ every action was invisible. So the critic only needs the projection of
 $q_\pi$ onto the scores, and a critic built from the scores themselves,
 $\hat{q} = \mathbf{w}^\top \mathrm{d} \log \pi_\theta / \mathrm{d}\theta$, fit to
 $q_\pi$ by least squares weighted by $\mu$, gives the exact gradient even though
-$\hat{q} \ne q_\pi$.<a href="test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank">✓</a> These are the *compatible* features of
+$\hat{q} \ne q_\pi$.<a href="test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank">✓</a> These are the **compatible features** of
 [Sutton et al. (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
@@ -833,10 +837,10 @@ $\boldsymbol{\delta}_\pi$.
 
 The critic's weights are useful in their own right. The least-squares
 conditions say $\mathbf{F}_\theta\, \mathbf{w} = \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$, where
-$\mathbf{F}_\theta = \sum_{s,a} \mu(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta} \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta}^{\!\top}$
+$\mathbf{F}_\theta \defeq \sum_{s,a} \mu(s,a)\, \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta} \frac{\mathrm{d} \log \pi_\theta(a \mid s)}{\mathrm{d}\theta}^{\!\top}$
 is the policy's Fisher information. So
 $\mathbf{w} = \mathbf{F}_\theta^{-1}\, \mathrm{d}J_{\pi_\theta}/\mathrm{d}\theta$ is the
-*natural* gradient, and an actor that steps along $\mathbf{w}$ gets it for
+**natural gradient**, and an actor that steps along $\mathbf{w}$ gets it for
 free, without forming $\mathbf{F}_\theta$
 ([Kakade, 2002](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html)).<a href="test_value_functions.py#test_compatible_critic_weights_are_natural_gradient" title="test_compatible_critic_weights_are_natural_gradient" class="verified" target="_blank">✓</a>
 
@@ -867,7 +871,7 @@ taken at an extrapolated primal point, one step further along $\mu$'s last
 move. Give it a step size tied to the norm of the constraint matrix. Restart it from its
 running average, which gives linear convergence on linear programs
 ([Applegate et al., 2023](https://doi.org/10.1007/s10107-022-01901-9)). Add a
-*primal weight* that balances the primal and dual step sizes
+**primal weight** that balances the primal and dual step sizes
 ([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
 $1/(1-\gamma)$. That choice makes sense: $\mathbf{v}^*$ has entries of size
 $\lVert r \rVert/(1-\gamma)$, while the primal variables sum to one,
