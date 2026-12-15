@@ -39,9 +39,6 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \newcommand{\btd}{\mathbf{e}}
 \newcommand{\bFisher}{\mathbf{F}}
 \newcommand{\temp}{\tau}
-\newcommand{\cost}{c}
-\newcommand{\budget}{C}
-\newcommand{\costmult}{\nu}
 \newcommand{\gain}{g}
 \newcommand{\bias}{h}
 \newcommand{\E}{\mathbb{E}}
@@ -111,10 +108,6 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \Bellman :: The Bellman optimality operator: the right side of the Bellman optimality equation, with $\bmult$ in place of $\bval^*$.
 \btd :: The critic's expected temporal-difference error, $\btd = \brew_\pol + \disc \bTrans_\pol \bmult - \bmult$.
 \bFisher_\param :: The Fisher information matrix of the policy, weighted by $\freq$.
-\cost :: A cost: $\cost(s,a)$ is the cost of taking action $a$ in state $s$, in a constrained MDP.
-\budget :: The budget on the normalized expected cost, $\sum_{s,a} \freq(s,a)\, \cost(s,a) \le \budget$.
-\costmult :: The multiplier on the budget constraint, $\costmult \ge 0$. At the optimum, $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$.
-\costmult^* :: The optimal multiplier on the budget constraint, $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$.
 \temp :: The temperature: the weight on the entropy regularizer.
 \gain :: The multiplier on the normalization constraint $\sum_{s,a} \freq(s,a) = 1$ in the average-reward problem.
 \gain^* :: The optimal average reward: the optimal multiplier on the normalization constraint.
@@ -1033,17 +1026,17 @@ Bellman equation.<a href="test_value_functions.py#test_entropy_regularized" titl
 [Neu, Jonsson, and Gómez (2017)](https://arxiv.org/abs/1705.07798) work out the
 general version of this story.
 
-**Constrained MDPs.** Add a cost $\cost(s,a)$ and a budget on its normalized
-expected value, $\sum_{s,a} \freq(s,a)\, \cost(s,a) \le \budget$
-([Altman, 1999](https://doi.org/10.1201/9781315140223)). The budget gets its own
-multiplier, $\costmult \ge 0$, and the derivation goes through with the reward
-$\rew - \costmult\, \cost$: at the optimum, $\bmult^*$ is the optimal value function for
-the reward $\rew - \costmult^* \cost$, and $\costmult^* = \mathrm{d}\ret^*/\mathrm{d}\budget$ is the
-marginal value of budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> For a fixed
-policy, the program has two outputs, so it has two backward passes, one for the
-rewards and one for the costs.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a> What's new
-is that the optimal policy depends on the start distribution, because the budget is spent on
-average over $\init$.<a href="test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank">✓</a>
+**Constrained MDPs.** Once we know the recipe, constraints on other expected
+quantities, such as a budget on the expected cost
+([Altman, 1999](https://doi.org/10.1201/9781315140223)), are mechanical: add each
+constraint to the program, and it gets its own multiplier. That multiplier is
+again a sensitivity, here how much the optimal return changes per unit of
+budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> Each output of the program gets
+its own backward pass, so there is a value function for the costs as well as for
+the rewards, and the analogue of the policy gradient theorem combines their
+action values, weighted by the multipliers.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a>
+The algorithms split along the same lines as before: some keep value functions
+as critics, and others work on the linear program directly and never form them.
 
 **Other dynamic programs.** Nothing here was specific to reinforcement
 learning. Any dynamic program that computes a total over paths has a

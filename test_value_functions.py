@@ -873,24 +873,6 @@ def test_constrained_mdp_multipliers():
     assert np.isclose((μ * M.r).sum(), M.b @ λ + ν * C)        # no duality gap
 
 
-def test_constrained_mdp_depends_on_start_distribution():
-    """Unlike the unconstrained problem, the optimal policy depends on p0: the mixing weights move
-    with it.  ν* does not move continuously: it is always a value of ν where the greedy policy for
-    r - ν c changes, and those values don't depend on p0."""
-    M, c, C = cmdp()
-    νs, mixes = set(), []
-    for k in range(20):
-        b = (1 - M.γ) * np.random.default_rng(10 + k).dirichlet(np.ones(M.S))
-        μ, λ, ν = constrained_lp(M, c, C, b=b)
-        νs.add(round(ν, 8))
-        mixes.append((μ / μ.sum(axis=1, keepdims=True)).round(6))
-        Mν = lambda ν_: (setattr(Mν_, 'r', M.r - ν_ * c), greedy(Mν_.q_star()))[1]
-        Mν_ = MDP()
-        assert not np.array_equal(Mν(ν - 1e-6), Mν(ν + 1e-6))  # ν* is a switch point of the greedy policy
-    assert len(νs) < 20 // 2                                   # a few values, shared across p0's
-    assert len({m.tobytes() for m in mixes}) == 20             # every p0 gets its own policy
-
-
 def test_constrained_policy_gradient():
     """For fixed ν, the gradient of the Lagrangian J^r_π - ν J^c_π is δ_π(s) (q^r_π - ν q^c_π)(s,a):
     one backward pass per output."""
