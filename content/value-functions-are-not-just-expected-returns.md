@@ -813,7 +813,7 @@ averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_conv
 
 So, the optimal value function is not just the expected return of the optimal
 policy. It's the multiplier on the balance constraints: the marginal value of
-probability in each state. The Bellman
+probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a> The Bellman
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.
 

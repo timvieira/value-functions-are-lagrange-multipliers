@@ -107,12 +107,13 @@ class MDP:
 
     # The linear programs
 
-    def lp(self, average=False):
+    def lp(self, average=False, b=None):
         """max_μ Σ μ r  s.t.  Σ_a μ(s',a) = b(s') + γ Σ_{s,a} μ(s,a) p(s'|s,a),  μ >= 0.
         With average=True: drop γ and b and add Σ μ = 1.  Returns μ, the multipliers of the
-        equality constraints, and the multipliers η of μ >= 0."""
+        equality constraints, and the multipliers η of μ >= 0.  b defaults to self.b."""
         S, A = self.S, self.A
-        γ, b = (1, np.zeros(S)) if average else (self.γ, self.b)
+        b = self.b if b is None else b
+        γ, b = (1, np.zeros(S)) if average else (self.γ, b)
         A_eq = (self.I[:, :, None] - γ * self.p.transpose(2, 0, 1)).reshape(S, S * A)
         if average:
             A_eq, b = np.vstack([A_eq, np.ones(S * A)]), np.r_[b, 1]
@@ -430,6 +431,17 @@ def test_lp_multipliers_are_optimal_values():
     π = greedy(q)                                         # μ factors as δ_π* π*
     assert np.allclose(μ, M.δ_π(π)[:, None] * π, atol=1e-8)
     assert np.allclose(M.dual_lp(), v, atol=1e-8)
+
+
+def test_optimal_value_is_marginal_value():
+    """v* is the marginal value of probability: the derivative of the optimal return
+    J* = max_μ Σ μ r, as a function of the restart mass b, is v* (the envelope theorem:
+    dJ*/db is the partial derivative of the Lagrangian, which is the multiplier λ = v*)."""
+    M = MDP()
+    J_star = lambda b: (M.lp(b=b)[0] * M.r).sum()
+    # The optimal policy does not depend on b > 0, so J* = bᵀv* is linear near b and
+    # central differences are exact up to the LP's tolerance.
+    assert np.allclose(fd_grad(J_star, M.b, eps=1e-4), M.v_star(), atol=1e-6)
 
 
 def test_dual_lp_without_full_support():

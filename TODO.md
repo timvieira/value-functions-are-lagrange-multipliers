@@ -34,19 +34,42 @@ Items 1, 3 and 5 touch the article's claims, so each gets a draft for timv to ap
 Proposed additions. Formulas checked by hand only: each needs a ✓ test, and timv's yes to
 the exact equations, before it goes in.
 
-7. **The envelope theorem** (recommended: the real unlock). The derivative of the optimal
-   value with respect to any problem data is the partial derivative of the LP Lagrangian at
-   the saddle point. One line each:
-   - restart mass b(s): dJ*/db(s) = v*(s), the optimal value function;
-   - reward r(s,a): dJ*/dr(s,a) = μ*(s,a), the optimal state–action frequencies;
-   - transition p(s'|s,a): dJ*/dp(s'|s,a) = γ μ*(s,a) v*(s'), sensitivity to the model;
-   - budget C (constrained MDP): dJ*/dC = ν*, already tested.
+7. **The envelope theorem** (recommended, but as a framing, not a hammer). The
+   [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem) says the derivative
+   of an optimal value with respect to problem data is the partial derivative of the
+   Lagrangian at the optimum. timv's notes read it as *partial optimization*: split the
+   variables into a block that is optimized and a block that is differentiated; the old
+   Lagrangian story is the case where the optimized block is a step on the Lagrangian
+   ([lagrangeprop/general.py](https://github.com/timvieira/notes/blob/master/optimization/constraints/lagrangeprop/general.py);
+   FD-checked examples with inequality constraints, including a piecewise-constant problem
+   where x*(a) jumps but V*(a) still has a subgradient:
+   [envelope_theorem.py](https://github.com/timvieira/notes/blob/master/optimization/constraints/envelope_theorem.py),
+   [Evelope-theorem.ipynb](https://github.com/timvieira/notes/blob/master/optimization/constraints/Evelope-theorem.ipynb)).
 
-   Unlocks inverse RL's gradient (with r = Φw, dJ*/dw = Φᵀμ*: feature matching in
-   apprenticeship learning and max-ent IRL), and the model row is the starting point for
-   robust MDPs and model-based policy gradients. It would make multiplier-as-sensitivity the
-   organizing idea, tying "What Does the Multiplier Mean?", the LP section and the
-   constrained-MDP paragraph together. Could use the space freed by item 2.
+   Checked numerically (2026-12-15) before relying on it:
+   - **Policy gradient theorem** is the degenerate case: for fixed π the feasible set of δ
+     is a single point, and the envelope step is the implicit function theorem
+     ((I − γP_π) is invertible, so the constraint qualification holds). That is the post's
+     current proof; a one-sentence remark naming it (with the Wikipedia link) would be a
+     wording change for timv's yes.
+   - **dJ*/db(s) = v*(s)** holds always (for b > 0): v* is unique and J* = bᵀv*. FD of the
+     LP optimum matches v* to 2e-9. Now a ✓ test on the post's "marginal value of
+     probability" claim (`test_optimal_value_is_marginal_value`).
+   - **dJ*/dC = ν*** (constrained MDP): already tested.
+   - **dJ*/dr(s,a) = μ*(s,a)** and **dJ*/dp(s'|s,a) = γ μ*(s,a) v*(s')** hold only where μ*
+     is unique (FD matches to 1e-10). At ties in q*, J* is convex and kinked in r: the
+     one-sided derivatives differ (0 vs 0.06 in a constructed tie), so μ* is only a
+     subgradient. These rows belong in the sequel, where regularization smooths them.
+     (A p-perturbation test must keep p > 0: pushing entries of 3e-13 negative made one
+     FD step wrong.)
+   - **Not envelope applications:** actor–critic (the critic is not optimal; its error is
+     the bias) and policy iteration (alternation, not differentiation of an optimum).
+
+   Unlocks, for the sequel: inverse RL's gradient (with r = Φw, ∂J*/∂w = Φᵀμ* where μ* is
+   unique: feature matching in apprenticeship learning and max-ent IRL), and the model row
+   is the starting point for robust MDPs. In this post it would only tie "What Does the
+   Multiplier Mean?", the LP section and the constrained-MDP paragraph together under
+   multiplier-as-sensitivity.
 
 8. **Reward shaping is a change of variables in λ** (recommended, small). With
    r' = r + γPΦ − Φ, the dual constraints for r' with λ are those for r with λ + Φ, so
@@ -94,7 +117,10 @@ A strongly convex regularizer Ω on the policy (e.g., entropy) removes all three
    function approximation).
 3. **Strong convexity in the primal = smoothness in the dual**: unique solutions for every
    start distribution, a smooth dual objective, linear convergence of primal–dual methods.
-4. **The envelope theorem holds everywhere**, dJ*_τ/dr = μ*_τ with no kinks, which is why
+4. **The envelope theorem without kinks.** Unregularized, J* is convex but kinked in r and
+   p at ties in q*: dJ*/dr = μ* is only a subgradient there (dJ*/db = v* is always fine).
+   With τ > 0, μ*_τ is unique and smooth, so dJ*_τ/dr = μ*_τ and dJ*_τ/dp = γμ*_τ v*_τ hold
+   everywhere and the optimal policy itself is differentiable in the data, which is why
    max-ent IRL uses the entropy-regularized problem.
 5. **τ → 0 recovers the LP**: the unregularized story is the limit, and its kinks are limits
    of smooth maps.
