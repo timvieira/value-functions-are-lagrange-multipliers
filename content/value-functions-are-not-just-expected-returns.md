@@ -1028,6 +1028,18 @@ Bellman equation.<a href="test_value_functions.py#test_entropy_regularized" titl
 [Neu, Jonsson, and Gómez (2017)](https://arxiv.org/abs/1705.07798) work out the
 general version of this story.
 
+**Constrained MDPs.** Once we know the recipe, constraints on other expected
+quantities, such as a budget on the expected cost
+([Altman, 1999](https://doi.org/10.1201/9781315140223)), are mechanical: add each
+constraint to the program, and it gets its own multiplier. That multiplier is
+again a sensitivity, here how much the optimal return changes per unit of
+budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> Each output of the program gets
+its own backward pass, so there is a value function for the costs as well as for
+the rewards, and the analogue of the policy gradient theorem combines their
+action values, weighted by the multipliers.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a>
+The algorithms split along the same lines as before: some keep value functions
+as critics, and others work on the linear program directly and never form them.
+
 **Other dynamic programs.** Nothing here was specific to reinforcement
 learning. Any dynamic program that computes a total over paths has a
 "value function," and it's what backpropagation computes when you run it on the

@@ -838,3 +838,50 @@ if __name__ == '__main__':
         except pytest.skip.Exception as e:
             print(f'- {f.__name__} (skipped: {e})')
     print(f'{len(tests)} checks run')
+
+
+def constrained_lp(M, c, C, b=None):
+    """max_μ Σ μ r  s.t. the balance equations, Σ μ c <= C, μ >= 0, solved by the dual simplex
+    method, which returns a vertex.  Returns μ, the balance multipliers λ, and the budget's ν >= 0."""
+    S, A = M.S, M.A
+    b = M.b if b is None else b
+    A_eq = (M.I[:, :, None] - M.γ * M.p.transpose(2, 0, 1)).reshape(S, S * A)
+    res = linprog(-M.r.ravel(), A_ub=c.reshape(1, -1), b_ub=[C], A_eq=A_eq, b_eq=b,
+                  bounds=(0, None), method='highs-ds')
+    assert res.success, res.message
+    return res.x.reshape(S, A), -res.eqlin.marginals, -res.ineqlin.marginals[0]
+
+
+def cmdp(S=12, A=4):
+    "An MDP with a cost c(s,a) and a budget C halfway between the least cost and the cost of π*."
+    M = MDP(S, A)
+    c = np.random.default_rng(1).uniform(0, 1, size=(M.S, M.A))
+    least = linprog(c.ravel(), A_eq=(M.I[:, :, None] - M.γ * M.p.transpose(2, 0, 1)).reshape(M.S, -1),
+                    b_eq=M.b, bounds=(0, None), method='highs').fun
+    π_star = greedy(M.q_star())
+    C = (least + (M.δ_π(π_star)[:, None] * π_star * c).sum()) / 2
+    return M, c, C
+
+
+def test_constrained_mdp_multipliers():
+    """A constrained MDP adds Σ μ c <= C with a multiplier ν >= 0.  At the optimum, λ* = v* for the
+    reward r - ν* c, ν* = dJ*/dC, and the budget binds (complementary slackness, ν* > 0)."""
+    M, c, C = cmdp()
+    μ, λ, ν = constrained_lp(M, c, C)
+    assert ν > 1e-3 and np.isclose((μ * c).sum(), C)          # the budget binds
+    Mν = MDP(); Mν.r = M.r - ν * c                             # same p, p0, γ (same seed)
+    assert np.allclose(λ, Mν.v_star(), atol=1e-8)              # λ* = v* of r - ν* c
+    J_star = lambda C_: (constrained_lp(M, c, C_)[0] * M.r).sum()
+    ε = 1e-6
+    assert np.isclose((J_star(C + ε) - J_star(C - ε)) / (2 * ε), ν, rtol=1e-5)   # ν* = dJ*/dC
+    assert np.isclose((μ * M.r).sum(), M.b @ λ + ν * C)        # no duality gap
+
+
+def test_constrained_policy_gradient():
+    """For fixed ν, the gradient of the Lagrangian J^r_π - ν J^c_π is δ_π(s) (q^r_π - ν q^c_π)(s,a):
+    one backward pass per output."""
+    M, c, C = cmdp()
+    Mc = MDP(); Mc.r = c
+    π, ν = M.policy(), 0.7
+    f = lambda π_: M.J(π_) - ν * Mc.J(π_)
+    assert np.allclose(fd_grad(f, π), M.δ_π(π)[:, None] * (M.q_π(π) - ν * Mc.q_π(π)), atol=1e-8)
