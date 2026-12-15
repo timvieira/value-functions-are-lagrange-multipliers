@@ -388,7 +388,7 @@ def test_backprop_computes_value_function():
 def test_successor_representation():
     """M_π = (I - γ P_π)⁻¹ = Σ_t γᵗ P_πᵗ is the successor representation: M_π(s, s') is the
     expected discounted number of visits to s' starting from s.  δ_πᵀ = bᵀ M_π, v_π = M_π r_π,
-    and M_π(s, s') = dδ_π(s')/db(s) = dv_π(s)/dr_π(s').  With r_π = Φ w, v_π = Ψ_π w, where
+    and M_π(s, s') = dδ_π(s')/db(s) = dv_π(s)/dr_π(s') = d²J_π/db(s)dr_π(s').  With r_π = Φ w, v_π = Ψ_π w, where
     Ψ_π = M_π Φ are the successor features."""
     M = MDP()
     π = M.policy()
@@ -402,6 +402,10 @@ def test_successor_representation():
     v = lambda r_: np.linalg.solve(M.I - γ * P, r_)
     assert np.allclose(fd_grad(lambda b_: M.δ_π(π, b_), b), M_π.T, atol=1e-6)  # dδ_π(s')/db(s)
     assert np.allclose(fd_grad(v, r), M_π, atol=1e-6)      # dv_π(s)/dr_π(s')
+    J = lambda b_, r_: M.δ_π(π, b_) @ r_                   # J_π as a function of b and r_π
+    dJ_db = lambda r_: fd_grad(lambda b_: J(b_, r_), b, eps=1e-3)  # (J is bilinear, so central
+    d2J = fd_grad(dJ_db, r, eps=1e-3)                      #  differences are exact)
+    assert np.allclose(d2J, M_π, atol=1e-8)                # d²J_π/db(s)dr_π(s'), [s, s']
     Φ = M.rng.normal(size=(M.S, 3))
     w = M.rng.normal(size=3)
     Ψ = M_π @ Φ                                            # successor features
