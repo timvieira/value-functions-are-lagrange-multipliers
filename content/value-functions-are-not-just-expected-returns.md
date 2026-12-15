@@ -588,13 +588,15 @@ $\bsr_\pol$, times $1-\disc$, is the occupancy measure of a run that
 starts in that row's state, and $\bocc_\pol^\top = \brestart^\top
 \bsr_\pol$ mixes the rows by the start distribution. Each column says how
 much the values depend on the reward in that column's state, $\bval_\pol =
-\bsr_\pol \brew_\pol$. Its entries are derivatives of both passes,
+\bsr_\pol \brew_\pol$. Its entries are derivatives of both passes, and mixed
+second derivatives of the return, $\ret_\pol = \brestart^\top \bsr_\pol \brew_\pol$,
 
 $$
-\sr_\pol(s, s') = \frac{\mathrm{d}\occ_\pol(s')}{\mathrm{d}\restart(s)} = \frac{\mathrm{d}\val_\pol(s)}{\mathrm{d}\rew_\pol(s')}
+\sr_\pol(s, s') = \frac{\mathrm{d}\occ_\pol(s')}{\mathrm{d}\restart(s)} = \frac{\mathrm{d}\val_\pol(s)}{\mathrm{d}\rew_\pol(s')} = \frac{\mathrm{d}^2\ret_\pol}{\mathrm{d}\restart(s)\, \mathrm{d}\rew_\pol(s')}
 $$
 
-so the forward and backward passes are two readings of one table. If the
+so the forward and backward passes are two readings of one table, the two
+orders of differentiation. If the
 rewards are linear in features, $\brew_\pol = \bFeat
 \bweight$, then $\bval_\pol = \bsucfeat_\pol \bweight$, where
 $\bsucfeat_\pol = \bsr_\pol \bFeat$ are the *successor
