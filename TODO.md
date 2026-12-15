@@ -71,14 +71,14 @@ the exact equations, before it goes in.
    Multiplier Mean?", the LP section and the constrained-MDP paragraph together under
    multiplier-as-sensitivity.
 
-8. **Reward shaping is a change of variables in λ** (recommended, small). With
+8. **Reward shaping is a change of variables in λ** (SKIPPED by timv, 2026-12-15). With
    r' = r + γPΦ − Φ, the dual constraints for r' with λ are those for r with λ + Φ, so
    λ'* = v* − Φ and μ* is unchanged; every feasible μ's return shifts by the same −bᵀΦ.
    That is the policy invariance of potential-based shaping (Ng, Harada and Russell, 1999;
    check and link before citing). Pairs with "Where's the advantage?": how you write the
    problem moves the multipliers, not the solution.
 
-9. **Regularized MDPs and convex conjugates** (larger). Replace the hard max with the
+9. **Regularized MDPs and convex conjugates** (MOVED to the sequel below by timv, 2026-12-15). Replace the hard max with the
    conjugate of a regularizer Ω (Geist, Scherrer and Pietquin, 2019; check before citing):
    hard max, soft max (log-sum-exp) and other regularizers become one family, and mirror
    descent methods (TRPO, MPO) become proximal steps on μ. Could become the frame for
