@@ -27,7 +27,6 @@ The class MDP follows the post's notation:
   a star marks the optimum:  v_star, q_star
   b = (1-γ) p0 is the restart mass, and the arrays are p[s,a,s'] = p(s'|s,a) and r[s,a]
 """
-import itertools
 import numpy as np
 import pytest
 from scipy.optimize import linprog
@@ -872,30 +871,6 @@ def test_constrained_mdp_multipliers():
     ε = 1e-6
     assert np.isclose((J_star(C + ε) - J_star(C - ε)) / (2 * ε), ν, rtol=1e-5)   # ν* = dJ*/dC
     assert np.isclose((μ * M.r).sum(), M.b @ λ + ν * C)        # no duality gap
-
-
-def test_constrained_mdp_randomizes_in_at_most_K_states():
-    """A vertex of the constrained LP has at most S + K positive entries (K = 1 budget), and δ >= b > 0
-    gives every state at least one, so the optimal policy randomizes in at most K states.  It mixes
-    two actions that tie in the one-step lookahead for r - ν* c, and here no deterministic policy
-    is optimal."""
-    M, c, C = cmdp()
-    μ, λ, ν = constrained_lp(M, c, C)
-    positive = (μ > 1e-12).sum(axis=1)
-    assert (positive >= 1).all() and (positive > 1).sum() <= 1
-    [s] = np.flatnonzero(positive > 1)
-    η = λ[:, None] - (M.q(λ) - ν * c)                         # the slack, for the reward r - ν c
-    assert np.allclose(η[s][μ[s] > 1e-12], 0, atol=1e-9)       # the mixed actions tie
-    # On a small instance, check every deterministic policy.
-    M, c, C = cmdp(S=4, A=2)
-    μ, λ, ν = constrained_lp(M, c, C)
-    assert ((μ > 1e-12).sum(axis=1) > 1).sum() == 1
-    best = -np.inf
-    for actions in itertools.product(range(M.A), repeat=M.S):
-        π = np.eye(M.A)[list(actions)]
-        if (M.δ_π(π)[:, None] * π * c).sum() <= C + 1e-12:
-            best = max(best, M.J(π))
-    assert best < (μ * M.r).sum() - 1e-6
 
 
 def test_constrained_mdp_depends_on_start_distribution():

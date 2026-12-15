@@ -1042,9 +1042,7 @@ the reward $\rew - \costmult^* \cost$, and $\costmult^* = \mathrm{d}\ret^*/\math
 marginal value of budget.<a href="test_value_functions.py#test_constrained_mdp_multipliers" title="test_constrained_mdp_multipliers" class="verified" target="_blank">✓</a> For a fixed
 policy, the program has two outputs, so it has two backward passes, one for the
 rewards and one for the costs.<a href="test_value_functions.py#test_constrained_policy_gradient" title="test_constrained_policy_gradient" class="verified" target="_blank">✓</a> What's new
-is that the optimal policy may need to randomize, in at most one state per
-budget (Altman's Theorem 3.8),<a href="test_value_functions.py#test_constrained_mdp_randomizes_in_at_most_K_states" title="test_constrained_mdp_randomizes_in_at_most_K_states" class="verified" target="_blank">✓</a>
-and that it depends on the start distribution, because the budget is spent on
+is that the optimal policy depends on the start distribution, because the budget is spent on
 average over $\init$.<a href="test_value_functions.py#test_constrained_mdp_depends_on_start_distribution" title="test_constrained_mdp_depends_on_start_distribution" class="verified" target="_blank">✓</a>
 
 **Other dynamic programs.** Nothing here was specific to reinforcement
