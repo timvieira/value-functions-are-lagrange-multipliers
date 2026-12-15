@@ -21,11 +21,15 @@ for it with `external_url:` pointing here.
 
 ## Notation (the code and the article use the same names)
 
-- **Math is written through macros.** The post's `<macros>` block defines every bold,
-  blackboard and calligraphic symbol (`\bv`, `\blambda`, `\bP`, `\E`, `\Lag`, plus `\defeq`);
-  write `\bv_\pi`, never `\mathbf{v}_\pi`. A new such symbol gets a macro there and an entry
-  in the `<symbols>` glossary, keyed by the same spelling (`\bv_\pi :: ...`), which is what the
-  hover definitions match. `test_article.py` fails on a raw `\mathbf{...}` or an unused macro.
+- **Math is written through concept macros**, defined in the post's `<macros>` block: each
+  names what a symbol means, not how it looks. The plain name is an entry and a `b` prefix is
+  the vector: `\val_\pol(s)` and `\bval_\pol` (v), `\occ`/`\bocc` (δ), `\mult`/`\bmult` (λ),
+  `\rew`/`\brew` (r), `\trans` (p), `\Trans`/`\bTrans` (P), `\restart`/`\brestart` (b),
+  `\init`/`\binit` (p₀), `\qval` (q), `\ret` (J), `\sr`/`\bsr` (M), `\pol` (π), `\disc` (γ),
+  `\param`/`\bparam` (θ), `\freq` (μ), `\slack` (η), `\Lag` (𝓛), `\E`, `\defeq`, ... To change a
+  symbol, change its macro. A new symbol gets a macro and an entry in the `<symbols>`
+  glossary, keyed by the same spelling (`\bval_\pol :: ...`), which the hover definitions
+  match. `test_article.py` fails on a symbol written without its macro, or an unused macro.
 
 - Bare symbols are free variables; a subscript π marks what the policy determines
   (`δ_π`, `v_π`, `M_π`), and a star marks the optimum (`v*`, `π*`).
