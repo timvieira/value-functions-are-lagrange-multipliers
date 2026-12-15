@@ -14,7 +14,7 @@ quite a bit: the value function is a
 Write the return of a policy as a constrained optimization problem, whose
 constraints say how probability flows between states. The value function is
 the multiplier on those constraints, so $v_\pi(s)$ is the *marginal value* of
-probability in state $s$: how much the return goes up per extra unit of
+probability in state $s$: how much the return changes per extra unit of
 probability that arrives there.
 
 Several standard results come out of that one calculation:
@@ -438,7 +438,7 @@ evaluates. <span class="qed">$\blacksquare$</span>
 
 </div>
 
-So $v_\pi(s)$ is how much the return goes up if a little extra probability mass
+So $v_\pi(s)$ is how much the return changes if a little extra probability mass
 shows up in state $s$. That's precisely the informal meaning of "the value of
 being in state $s$," but now it's a *derivative*, not a definition. It's a
 total derivative, because the extra mass flows on through
@@ -951,7 +951,7 @@ The value function does not have to be introduced as a definition.
   opposite sides, because the constraints are cyclic.
 
 * As a multiplier, $v_\pi(s)$ is a derivative, $\mathrm{d}J_\pi / \mathrm{d}b(s)$:
-  how much the return goes up when extra probability mass shows up in state
+  how much the return changes when extra probability mass shows up in state
   $s$. So backprop through the program for $J_\pi$ computes the value function.
 
 * The policy gradient theorem is the Lagrangian's gradient with respect to the
