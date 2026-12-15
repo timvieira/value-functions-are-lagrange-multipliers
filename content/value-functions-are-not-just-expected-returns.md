@@ -1103,12 +1103,12 @@ everything else.
 > Martin L. Puterman. (1994)
 > [*Markov Decision Processes: Discrete Stochastic Dynamic Programming*](https://doi.org/10.1002/9780470316887). Wiley. Chapter 6.
 
-[Wang et al. (2008)](https://papers.nips.cc/paper_files/paper/2007/hash/069d3bb002acd8d7dd095917f9efe4cb-Abstract.html) study the primal side of this story, developing
+[Wang et al. (2007)](https://ualberta.scholaris.ca/server/api/core/bitstreams/9cf100c3-9238-45ea-a1ff-adc56c551884/content) study the primal side of this story in depth, developing
 dynamic programming algorithms that work with occupancy measures instead of
 value functions.
 
-> Tao Wang, Michael Bowling, Dale Schuurmans, and Daniel J. Lizotte. (2008)
-> [Stable Dual Dynamic Programming](https://papers.nips.cc/paper_files/paper/2007/hash/069d3bb002acd8d7dd095917f9efe4cb-Abstract.html). *NeurIPS*.
+> Tao Wang, Daniel Lizotte, Michael Bowling, and Dale Schuurmans. (2007)
+> [Dual Representations for Dynamic Programming](https://ualberta.scholaris.ca/server/api/core/bitstreams/9cf100c3-9238-45ea-a1ff-adc56c551884/content). Technical Report TR07-10, University of Alberta.
 
 The successor representation is from [Dayan (1993)](https://doi.org/10.1162/neco.1993.5.4.613), and successor features, which
 use it to transfer a policy's values to new reward weights, are from [Barreto et al. (2017)](https://arxiv.org/abs/1606.05312).
