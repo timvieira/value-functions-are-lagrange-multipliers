@@ -443,7 +443,7 @@ $\E_{s \sim \class{sym-23}{\occ_\pol},\, a \sim \class{sym-0}{\pol}}\big[ \class
 and for a log-linear policy,
 $\class{sym-2}{\pol_\param}(a \mid s) \propto \exp\big(\class{sym-4}{\bparam^\top} \class{sym-5}{\bfeat}(s,a)\big)$, it is
 $\sum_{s,a} \class{sym-23}{\occ_\pol}(s)\, \class{sym-0}{\pol}(a \mid s) \left( \class{sym-40}{\qval_\pol}(s,a) - \class{sym-35}{\val_\pol}(s) \right) \class{sym-5}{\bfeat}(s,a)$.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_softmax_policy_gradient">✓</a></p>
-<p><em>Where's the advantage?</em> The constraint has more than one correct way to write
+<p><a id="wheres-the-advantage"></a><em>Where's the advantage?</em> The constraint has more than one correct way to write
 it. Since $\sum_a \class{sym-0}{\pol}(a \mid s) = 1$, we could have written its left-hand side
 as $\sum_{a} \class{sym-27}{\occ}(s')\, \class{sym-0}{\pol}(a \mid s')$ instead of $\class{sym-27}{\occ}(s')$. That
 Lagrangian has the same multipliers, but its gradient with respect to the
@@ -500,7 +500,8 @@ total derivative, because the extra mass flows on through
 $\class{sym-22}{\bocc_\pol}$ to every state that $s$ can reach: in automatic
 differentiation terms, $\class{sym-34}{\bval_\pol}$ is the adjoint of $\class{sym-11}{\brestart}$. And it
 means we can compute the value function without ever writing down a Bellman
-equation: differentiate the program for $\class{sym-17}{\ret_\pol}$.</p>
+equation: differentiate the program for $\class{sym-17}{\ret_\pol}$, and an autodiff library that
+knows nothing about MDPs carries out the backward pass.</p>
 <details class="derivation">
 <summary>In code
 </summary>
@@ -518,10 +519,6 @@ equation: differentiate the program for $\class{sym-17}{\ret_\pol}$.</p>
 </code></pre>
 </div>
 </details>
-<p>The backward pass through the linear solve <em>is</em> policy evaluation: it solves
-the same system as the forward pass, with the transposed matrix. That's the
-backward pass from the Lagrangian, now carried out by an autodiff library that
-knows nothing about MDPs.</p>
 <p>Both passes share one matrix, and it has a name of its own. $\class{sym-45}{\bsr_\pol} \defeq (\bI -
 \class{sym-6}{\disc} \class{sym-15}{\bTrans_\pol})^{-1} = \sum_{t=0}^\infty \class{sym-6}{\disc^t} \class{sym-15}{\bTrans_\pol^t}$ is
 the <strong>successor representation</strong> (<a href="https://doi.org/10.1162/neco.1993.5.4.613">Dayan, 1993</a>): $\class{sym-46}{\sr_\pol}(s, s')$ is the expected
@@ -544,8 +541,8 @@ $(s, a, s')$ rather than states.<a href="https://github.com/timvieira/value-func
 <p>So far, the policy has been fixed. What about optimizing it? Let's put $\class{sym-0}{\pol}$
 back in as a decision variable, along with its constraints, $\class{sym-0}{\pol}(a \mid s) \ge
 0$ and $\sum_a \class{sym-0}{\pol}(a \mid s) = 1$. As written, the problem is not convex: the
-constraints multiply $\class{sym-26}{\bocc}$ by $\class{sym-0}{\pol}$. But there's a classic trick
-(<a href="https://doi.org/10.1287/mnsc.6.3.259">Manne, 1960</a>). Change variables to the joint state–action frequencies,
+constraints multiply $\class{sym-26}{\bocc}$ by $\class{sym-0}{\pol}$. But there's Manne's classic
+trick (<a href="https://doi.org/10.1287/mnsc.6.3.259">1960</a>). Change variables to the joint state–action frequencies,
 $\class{sym-50}{\freq}(s,a) \defeq \class{sym-27}{\occ}(s)\, \class{sym-0}{\pol}(a \mid s)$. Everything becomes linear:</p>
 <p>$$
 \begin{align*}
@@ -659,7 +656,7 @@ walls. Dadashi et al. showed that policies that agree in every state but one
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\class{sym-35}{\val_\pol}(s) = \class{sym-40}{\qval_\pol}(s,a)$.
-At $\class{sym-37}{\bval^*}$, the tight lines are the actions the optimal policy takes and the
+At $\class{sym-37}{\bval^*}$, the tight lines belong to the actions the optimal policy takes and the
 loose ones have slack $\class{sym-53}{\slack^*}(s,a) = \class{sym-38}{\val^*}(s) - \class{sym-41}{\qval^*}(s,a) > 0$, which is complementary slackness.</p>
 <p>Hover over (or tap) a line to see its constraint and its edge of the polytope.
 Move the sliders to change the policy, drag the diamond to move $\class{sym-29}{\bmult}$
@@ -702,7 +699,7 @@ needn't be convex. The lower bound is a union too. The two sets meet where
 $\class{sym-30}{\mult}(s) = \max_a \class{sym-42}{\qval_{\bmult}}(s,a)$ in every state, which is the Bellman optimality
 equation, so they meet only at $\class{sym-37}{\bval^*}$.</p>
 <p>Isn't non-convexity what Manne's trick was for? It is, but only for one start
-distribution. For a fixed $\class{sym-11}{\brestart}$, the occupancy measures $\class{sym-50}{\freq}$ form a convex
+distribution. For a fixed $\class{sym-11}{\brestart}$, the state–action frequencies $\class{sym-50}{\freq}$ form a convex
 polytope (the linear program's feasible set), so the returns
 $\class{sym-17}{\ret_\pol} = \class{sym-11}{\brestart^\top} \class{sym-34}{\bval_\pol}$, its image under a linear map, form an interval. The
 vector $\class{sym-34}{\bval_\pol}$ asks for more: $\class{sym-35}{\val_\pol}(s)$ is the return from starting in $s$,
@@ -737,7 +734,8 @@ intermediate variables, then for the multipliers, and then for the policy:</p>
    $\class{sym-27}{\occ}(s)\, \class{sym-40}{\qval_\pol}(s,a)$, so the maximizer puts all its mass on $\arg\max_a
    \class{sym-40}{\qval_\pol}(s,a)$ (policy improvement).</li>
 </ol>
-<p>Notice that $\class{sym-27}{\occ}(s) \ge 0$ doesn't change which action wins step 3, so
+<p>Notice that scaling by $\class{sym-27}{\occ}(s) \ge 0$ doesn't change which action wins step 3
+(where $\class{sym-27}{\occ}(s) = 0$, every action ties, and the greedy one is as good as any), so
 policy iteration can skip step 1 entirely. That's why you never see occupancy
 measures in policy iteration: they're there, but their only job is to scale
 the gradient, and greedy steps don't care about scale. The steps reach the
@@ -812,7 +810,7 @@ $$</p>
 \class{sym-2}{\pol_\param}(a \mid s) / \mathrm{d}\class{sym-3}{\param}$, weighted by the occupancy measure.
 Any error $\class{sym-40}{\qval_\pol} - \class{sym-44}{\hat{\qval}}$ that is orthogonal to the scores under that
 weighting is invisible to the actor. This is the parameterized version of the
-<em>Where's the advantage?</em> paragraph above, where an error that was the same for
+<a href="#wheres-the-advantage"><em>Where's the advantage?</em></a> paragraph, where an error that was the same for
 every action was invisible. So the critic only needs the projection of
 $\class{sym-40}{\qval_\pol}$ onto the scores, and a critic built from the scores themselves,
 $\class{sym-44}{\hat{\qval}} = \class{sym-49}{\bweight^\top} \mathrm{d} \log \class{sym-2}{\pol_\param} / \mathrm{d}\class{sym-3}{\param}$, fit to
@@ -821,7 +819,7 @@ $\class{sym-44}{\hat{\qval}} \ne \class{sym-40}{\qval_\pol}$.<a href="https://gi
 <a href="https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html">Sutton et al. (2000)</a>,
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
-$\class{sym-22}{\bocc_\pol}$.</p>
+$\class{sym-50}{\freq}$.</p>
 <p>The critic's weights are useful in their own right. The least-squares
 conditions say $\class{sym-56}{\bFisher_\param}\, \class{sym-49}{\bweight} = \mathrm{d}\class{sym-18}{\ret_{\pol_\param}}/\mathrm{d}\class{sym-3}{\param}$, where
 $\class{sym-56}{\bFisher_\param} \defeq \sum_{s,a} \class{sym-50}{\freq}(s,a)\, \frac{\mathrm{d} \log \class{sym-2}{\pol_\param}(a \mid s)}{\mathrm{d}\class{sym-3}{\param}} \frac{\mathrm{d} \log \class{sym-2}{\pol_\param}(a \mid s)}{\mathrm{d}\class{sym-3}{\param}}^{\!\top}$
@@ -845,8 +843,8 @@ develop algorithms along these lines, and
 family of duality-based methods for RL.</p>
 <p>A word of caution: the naive versions of these saddle-point methods that I
 tried converged far more slowly than policy iteration on small tabular
-problems. The fix comes from the linear programming literature, which is the
-point of this whole post: once a problem has an optimization form, its toolbox
+problems. The fix comes from the linear programming literature, and it's one
+payoff of this view: once a problem has an optimization form, its toolbox
 comes for free. Use the primal–dual hybrid gradient method (PDHG;
 <a href="https://doi.org/10.1007/s10851-010-0251-1">Chambolle and Pock, 2011</a>). It is
 gradient descent–ascent with one change: the step on $\class{sym-29}{\bmult}$ is
@@ -865,7 +863,7 @@ about 200. (The naive and improved solvers are side by side in
 <a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py::__whole__">saddle_lp.py</a>.) Value iteration
 exploits a contraction that a generic LP method knows nothing
 about, and exact policy evaluation is a really good block-coordinate step when
-you can afford it. The interesting cases are the ones where you can't.</p>
+you can afford it.</p>
 <div id="vf-generalizations">
 
 </div>
@@ -920,49 +918,31 @@ the two literatures have more to teach each other.</p>
 <ul>
 <li>
 <p>It's a vector of Lagrange multipliers, one for each balance equation in a
-  formulation of policy search where the occupancy measure is an intermediate
-  variable.</p>
-</li>
-<li>
-<p>The Bellman equation is the condition $\partial_{\class{sym-26}{\bocc}} \class{sym-28}{\Lag} = 0$, and
-  policy evaluation is the backward pass. The forward and backward passes are
-  linear solves with the same matrix, $\bI - \class{sym-6}{\disc} \class{sym-15}{\bTrans_\pol}$, from
-  opposite sides, because the constraints are cyclic.</p>
+  program for the return where the occupancy measure is an intermediate
+  variable. The Bellman equation is the condition $\partial_{\class{sym-26}{\bocc}} \class{sym-28}{\Lag} = 0$,
+  and policy evaluation is the backward pass.</p>
 </li>
 <li>
 <p>As a multiplier, $\class{sym-35}{\val_\pol}(s)$ is a derivative, $\mathrm{d}\class{sym-17}{\ret_\pol} / \mathrm{d}\class{sym-12}{\restart}(s)$:
   how much the return changes when extra probability mass shows up in state
-  $s$. So backprop through the program for $\class{sym-17}{\ret_\pol}$ computes the value function.</p>
+  $s$. So backprop through the program for $\class{sym-17}{\ret_\pol}$ computes the value
+  function, and the policy gradient theorem is the Lagrangian's partial
+  derivative with respect to the policy.</p>
 </li>
 <li>
-<p>The policy gradient theorem is the Lagrangian's gradient with respect to the
-  policy, once the forward and backward passes have run: the total derivative of
-  the return equals a partial derivative of the Lagrangian.</p>
+<p>The optimal value function is the solution of the dual linear program, and
+  the advantage is the (negated) dual slack. In a picture, the value polytope
+  and the dual feasible region meet only at $\class{sym-37}{\bval^*}$.</p>
 </li>
 <li>
-<p>The optimal value function is the solution of the dual linear program, the
-  advantage is the (negated) dual slack, and policy iteration is a
-  block-coordinate method for the Lagrangian. In a picture, the value polytope
-  and the dual feasible region meet only at $\class{sym-37}{\bval^*}$. The dual region is
-  convex because its constraints hold for every action; the polytope needn't
-  be, because its upper bound asks only for some action.</p>
-</li>
-<li>
-<p>Actor–critic methods solve the backward pass inexactly. The critic's error
-  biases the policy gradient through $\class{sym-45}{\bsr_\pol} \class{sym-55}{\btd}$, which is why
-  the critic runs on a faster timescale, and only the part of the error that the
-  policy's score functions can see matters.</p>
+<p>Algorithms are strategies for the Lagrangian: policy iteration solves each
+  block exactly, actor–critic methods solve the backward pass inexactly (the
+  critic's error reaches the actor through $\class{sym-45}{\bsr_\pol} \class{sym-55}{\btd}$), and saddle-point
+  methods such as restarted PDHG move all the blocks at once.</p>
 </li>
 <li>
 <p>The same calculation covers average reward, entropy regularization and
-  function approximation. And once the problem is a linear program, its
-  toolbox applies: restarted primal–dual hybrid gradient (PDHG) with a primal weight converges where naive
-  saddle-point methods stall.</p>
-</li>
-<li>
-<p>The notation can follow the program: bare symbols are its free variables, a
-  subscript $\class{sym-0}{\pol}$ marks what the policy determines, and $\mathrm{d}$ versus
-  $\partial$ says whether a derivative goes through the solve.</p>
+  function approximation.</p>
 </li>
 </ul>
 <h2 id="further-reading">Further Reading</h2>
@@ -1120,7 +1100,7 @@ the two linear programs.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">q_π</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">π</span><span class="p">):</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v_π</span><span class="p">(</span><span class="n">π</span><span class="p">))</span>
 </code></pre></div>
 
-<p>With it, the policy gradient theorem is a three-line check: the partial derivative of
+<p>With it, the policy gradient theorem is a short check: the partial derivative of
 $\class{sym-28}{\Lag}$ with respect to $\class{sym-0}{\pol}$, taken at the solutions of the forward and backward
 passes, matches a finite-difference derivative of the return.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_policy_gradient_theorem</span><span class="p">():</span>

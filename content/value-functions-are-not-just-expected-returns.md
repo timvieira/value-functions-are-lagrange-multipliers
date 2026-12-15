@@ -486,7 +486,7 @@ and for a log-linear policy,
 $\pol_\param(a \mid s) \propto \exp\big(\bparam^\top \bfeat(s,a)\big)$, it is
 $\sum_{s,a} \occ_\pol(s)\, \pol(a \mid s) \left( \qval_\pol(s,a) - \val_\pol(s) \right) \bfeat(s,a)$.<a href="test_value_functions.py#test_softmax_policy_gradient" title="test_softmax_policy_gradient" class="verified" target="_blank">✓</a>
 
-*Where's the advantage?* The constraint has more than one correct way to write
+<a id="wheres-the-advantage"></a>*Where's the advantage?* The constraint has more than one correct way to write
 it. Since $\sum_a \pol(a \mid s) = 1$, we could have written its left-hand side
 as $\sum_{a} \occ(s')\, \pol(a \mid s')$ instead of $\occ(s')$. That
 Lagrangian has the same multipliers, but its gradient with respect to the
@@ -555,7 +555,8 @@ total derivative, because the extra mass flows on through
 $\bocc_\pol$ to every state that $s$ can reach: in automatic
 differentiation terms, $\bval_\pol$ is the adjoint of $\brestart$. And it
 means we can compute the value function without ever writing down a Bellman
-equation: differentiate the program for $\ret_\pol$.
+equation: differentiate the program for $\ret_\pol$, and an autodiff library that
+knows nothing about MDPs carries out the backward pass.
 
 <details class="derivation" markdown="1">
 <summary>In code</summary>
@@ -575,11 +576,6 @@ assert np.allclose(π.grad, δ_π[:, None] * q_π) # the policy gradient
 ```
 
 </details>
-
-The backward pass through the linear solve *is* policy evaluation: it solves
-the same system as the forward pass, with the transposed matrix. That's the
-backward pass from the Lagrangian, now carried out by an autodiff library that
-knows nothing about MDPs.
 
 Both passes share one matrix, and it has a name of its own. $\bsr_\pol \defeq (\bI -
 \disc \bTrans_\pol)^{-1} = \sum_{t=0}^\infty \disc^t \bTrans_\pol^t$ is
@@ -608,8 +604,8 @@ $(s, a, s')$ rather than states.<a href="test_value_functions.py#test_successor_
 So far, the policy has been fixed. What about optimizing it? Let's put $\pol$
 back in as a decision variable, along with its constraints, $\pol(a \mid s) \ge
 0$ and $\sum_a \pol(a \mid s) = 1$. As written, the problem is not convex: the
-constraints multiply $\bocc$ by $\pol$. But there's a classic trick
-([Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)). Change variables to the joint state–action frequencies,
+constraints multiply $\bocc$ by $\pol$. But there's Manne's classic
+trick ([1960](https://doi.org/10.1287/mnsc.6.3.259)). Change variables to the joint state–action frequencies,
 $\freq(s,a) \defeq \occ(s)\, \pol(a \mid s)$. Everything becomes linear:
 
 $$
@@ -745,7 +741,7 @@ walls. Dadashi et al. showed that policies that agree in every state but one
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\val_\pol(s) = \qval_\pol(s,a)$.
-At $\bval^*$, the tight lines are the actions the optimal policy takes and the
+At $\bval^*$, the tight lines belong to the actions the optimal policy takes and the
 loose ones have slack $\slack^*(s,a) = \val^*(s) - \qval^*(s,a) > 0$, which is complementary slackness.
 
 Hover over (or tap) a line to see its constraint and its edge of the polytope.
@@ -796,7 +792,7 @@ $\mult(s) = \max_a \qval_{\bmult}(s,a)$ in every state, which is the Bellman opt
 equation, so they meet only at $\bval^*$.
 
 Isn't non-convexity what Manne's trick was for? It is, but only for one start
-distribution. For a fixed $\brestart$, the occupancy measures $\freq$ form a convex
+distribution. For a fixed $\brestart$, the state–action frequencies $\freq$ form a convex
 polytope (the linear program's feasible set), so the returns
 $\ret_\pol = \brestart^\top \bval_\pol$, its image under a linear map, form an interval. The
 vector $\bval_\pol$ asks for more: $\val_\pol(s)$ is the return from starting in $s$,
@@ -838,7 +834,8 @@ intermediate variables, then for the multipliers, and then for the policy:
    $\occ(s)\, \qval_\pol(s,a)$, so the maximizer puts all its mass on $\arg\max_a
    \qval_\pol(s,a)$ (policy improvement).
 
-Notice that $\occ(s) \ge 0$ doesn't change which action wins step 3, so
+Notice that scaling by $\occ(s) \ge 0$ doesn't change which action wins step 3
+(where $\occ(s) = 0$, every action ties, and the greedy one is as good as any), so
 policy iteration can skip step 1 entirely. That's why you never see occupancy
 measures in policy iteration: they're there, but their only job is to scale
 the gradient, and greedy steps don't care about scale. The steps reach the
@@ -930,7 +927,7 @@ an inner product of $\hat{\qval}$ with the score features $\mathrm{d} \log
 \pol_\param(a \mid s) / \mathrm{d}\param$, weighted by the occupancy measure.
 Any error $\qval_\pol - \hat{\qval}$ that is orthogonal to the scores under that
 weighting is invisible to the actor. This is the parameterized version of the
-*Where's the advantage?* paragraph above, where an error that was the same for
+[*Where's the advantage?*](#wheres-the-advantage) paragraph, where an error that was the same for
 every action was invisible. So the critic only needs the projection of
 $\qval_\pol$ onto the scores, and a critic built from the scores themselves,
 $\hat{\qval} = \bweight^\top \mathrm{d} \log \pol_\param / \mathrm{d}\param$, fit to
@@ -939,7 +936,7 @@ $\hat{\qval} \ne \qval_\pol$.<a href="test_value_functions.py#test_compatible_cr
 [Sutton et al. (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
 and Konda and Tsitsiklis build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
-$\bocc_\pol$.
+$\freq$.
 
 The critic's weights are useful in their own right. The least-squares
 conditions say $\bFisher_\param\, \bweight = \mathrm{d}\ret_{\pol_\param}/\mathrm{d}\param$, where
@@ -968,8 +965,8 @@ family of duality-based methods for RL.
 
 A word of caution: the naive versions of these saddle-point methods that I
 tried converged far more slowly than policy iteration on small tabular
-problems. The fix comes from the linear programming literature, which is the
-point of this whole post: once a problem has an optimization form, its toolbox
+problems. The fix comes from the linear programming literature, and it's one
+payoff of this view: once a problem has an optimization form, its toolbox
 comes for free. Use the primal–dual hybrid gradient method (PDHG;
 [Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)). It is
 gradient descent–ascent with one change: the step on $\bmult$ is
@@ -988,7 +985,7 @@ about 200. (The naive and improved solvers are side by side in
 [saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).) Value iteration
 exploits a contraction that a generic LP method knows nothing
 about, and exact policy evaluation is a really good block-coordinate step when
-you can afford it. The interesting cases are the ones where you can't.
+you can afford it.
 
 
 <div id="vf-generalizations"></div>
@@ -1052,42 +1049,27 @@ the two literatures have more to teach each other.
 The value function does not have to be introduced as a definition.
 
 * It's a vector of Lagrange multipliers, one for each balance equation in a
-  formulation of policy search where the occupancy measure is an intermediate
-  variable.
-
-* The Bellman equation is the condition $\partial_{\bocc} \Lag = 0$, and
-  policy evaluation is the backward pass. The forward and backward passes are
-  linear solves with the same matrix, $\bI - \disc \bTrans_\pol$, from
-  opposite sides, because the constraints are cyclic.
+  program for the return where the occupancy measure is an intermediate
+  variable. The Bellman equation is the condition $\partial_{\bocc} \Lag = 0$,
+  and policy evaluation is the backward pass.
 
 * As a multiplier, $\val_\pol(s)$ is a derivative, $\mathrm{d}\ret_\pol / \mathrm{d}\restart(s)$:
   how much the return changes when extra probability mass shows up in state
-  $s$. So backprop through the program for $\ret_\pol$ computes the value function.
+  $s$. So backprop through the program for $\ret_\pol$ computes the value
+  function, and the policy gradient theorem is the Lagrangian's partial
+  derivative with respect to the policy.
 
-* The policy gradient theorem is the Lagrangian's gradient with respect to the
-  policy, once the forward and backward passes have run: the total derivative of
-  the return equals a partial derivative of the Lagrangian.
+* The optimal value function is the solution of the dual linear program, and
+  the advantage is the (negated) dual slack. In a picture, the value polytope
+  and the dual feasible region meet only at $\bval^*$.
 
-* The optimal value function is the solution of the dual linear program, the
-  advantage is the (negated) dual slack, and policy iteration is a
-  block-coordinate method for the Lagrangian. In a picture, the value polytope
-  and the dual feasible region meet only at $\bval^*$. The dual region is
-  convex because its constraints hold for every action; the polytope needn't
-  be, because its upper bound asks only for some action.
-
-* Actor–critic methods solve the backward pass inexactly. The critic's error
-  biases the policy gradient through $\bsr_\pol \btd$, which is why
-  the critic runs on a faster timescale, and only the part of the error that the
-  policy's score functions can see matters.
+* Algorithms are strategies for the Lagrangian: policy iteration solves each
+  block exactly, actor–critic methods solve the backward pass inexactly (the
+  critic's error reaches the actor through $\bsr_\pol \btd$), and saddle-point
+  methods such as restarted PDHG move all the blocks at once.
 
 * The same calculation covers average reward, entropy regularization and
-  function approximation. And once the problem is a linear program, its
-  toolbox applies: restarted primal–dual hybrid gradient (PDHG) with a primal weight converges where naive
-  saddle-point methods stall.
-
-* The notation can follow the program: bare symbols are its free variables, a
-  subscript $\pol$ marks what the policy determines, and $\mathrm{d}$ versus
-  $\partial$ says whether a derivative goes through the solve.
+  function approximation.
 
 
 ## Further Reading
@@ -1244,7 +1226,7 @@ class MDP:
     def q_π(self, π): return self.q(self.v_π(π))
 ```
 
-With it, the policy gradient theorem is a three-line check: the partial derivative of
+With it, the policy gradient theorem is a short check: the partial derivative of
 $\Lag$ with respect to $\pol$, taken at the solutions of the forward and backward
 passes, matches a finite-difference derivative of the return.
 
