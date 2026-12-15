@@ -143,7 +143,10 @@ to <a href="https://doi.org/10.1287/mnsc.6.3.259">Manne, 1960</a>), but I don't 
 consequences of one idea. These connections have been in the back of my mind
 for about a decade, and this post is where I finally work them all out. That
 makes it longer than my usual posts, partly thanks to AI helpers, which made it
-easy to chase down every loose end and to test every claim. The main thread
+easy to chase down every loose end and to test every claim. The tests double
+as clean reference code for everything in the post: one small <code>MDP</code> class with
+the program, its Lagrangian and both passes, written in the post's notation
+(see <a href="#code">Code</a>). The main thread
 stands on its own, and the side trips are collapsed into asides, so feel free
 to skip them.</p>
 <p><strong>Before you start.</strong> I assume you've seen Markov decision processes, policies,
@@ -152,10 +155,7 @@ gradients, the chain rule and solving linear systems. Some exposure to Lagrange
 multipliers and LP duality helps. A
 <a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py" class="verified" target="_blank" data-snippets="test_value_functions.py::__file__">✓</a> marks
 a claim that is numerically verified: click it to see its test in
-<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py::__whole__">test_value_functions.py</a>.
-That file is also clean reference code for everything in the post: one small
-<code>MDP</code> class with the program, its Lagrangian and both passes, written in the
-post's notation (see <a href="#code">Code</a>).</p>
+<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py::__whole__">test_value_functions.py</a>.</p>
 <div class="toc">
 <ul>
 <li><a href="#the-usual-story">The Usual Story</a></li>

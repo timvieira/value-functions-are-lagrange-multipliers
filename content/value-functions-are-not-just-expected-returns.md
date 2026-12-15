@@ -152,7 +152,10 @@ to [Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)), but I don't often see t
 consequences of one idea. These connections have been in the back of my mind
 for about a decade, and this post is where I finally work them all out. That
 makes it longer than my usual posts, partly thanks to AI helpers, which made it
-easy to chase down every loose end and to test every claim. The main thread
+easy to chase down every loose end and to test every claim. The tests double
+as clean reference code for everything in the post: one small `MDP` class with
+the program, its Lagrangian and both passes, written in the post's notation
+(see [Code](#code)). The main thread
 stands on its own, and the side trips are collapsed into asides, so feel free
 to skip them.
 
@@ -163,9 +166,6 @@ multipliers and LP duality helps. A
 <a href="test_value_functions.py" class="verified" target="_blank">✓</a> marks
 a claim that is numerically verified: click it to see its test in
 [test_value_functions.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py).
-That file is also clean reference code for everything in the post: one small
-`MDP` class with the program, its Lagrangian and both passes, written in the
-post's notation (see [Code](#code)).
 
 [TOC]
 
