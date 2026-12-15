@@ -8,6 +8,15 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \newcommand{\defeq}{\overset{\small\text{def}}{=}}
 </macros>
 
+<symbols>
+\boldsymbol{\lambda} :: The multipliers, one per balance equation. The backward pass sets them to $\mathbf{v}_\pi$.
+\mathbf{v}_\pi :: The value function of $\pi$: the solution of the backward pass, $\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi$.
+\boldsymbol{\delta}_\pi :: The occupancy measure of $\pi$: the solution of the balance equations, $\boldsymbol{\delta}_\pi^\top = \mathbf{b}^\top + \gamma\, \boldsymbol{\delta}_\pi^\top \mathbf{P}_\pi$.
+q_{\boldsymbol{\lambda}} :: The one-step lookahead, $q_{\boldsymbol{\lambda}}(s,a) \defeq r(s,a) + \gamma \sum_{s'} p(s' \mid s,a)\, \lambda(s')$.
+\mathbf{b} :: The restart mass, $\mathbf{b} \defeq (1-\gamma)\, \mathbf{p}_0$.
+\mathbf{M}_\pi :: The successor representation, $\mathbf{M}_\pi \defeq (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}$.
+</symbols>
+
 <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; margin-bottom: 1.5em; border-radius: 4px; font-size: 0.95em;"><p style="margin: 0;"><strong>Draft</strong> — This article is a work in progress. Content may change.</p></div>
 
 The value function is usually introduced as an expected return: $v_\pi(s)$ is
