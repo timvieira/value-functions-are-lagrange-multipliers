@@ -13,8 +13,9 @@ quite a bit: the value function is a
 [Lagrange multiplier](https://en.wikipedia.org/wiki/Lagrange_multiplier).
 Write the return of a policy as a constrained optimization problem, whose
 constraints say how probability flows between states. The value function is
-the multiplier on those constraints, so $v_\pi(s)$ is the price of one more
-unit of probability in state $s$.
+the multiplier on those constraints, so $v_\pi(s)$ is the *marginal value* of
+probability in state $s$: how much the return goes up per extra unit of
+probability that arrives there.
 
 Several standard results come out of that one calculation:
 
