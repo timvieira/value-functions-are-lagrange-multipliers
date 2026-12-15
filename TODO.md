@@ -66,4 +66,44 @@ the exact equations, before it goes in.
     al.) is a case of semiring Newton, which connects to timv's semiring Newton work. Leave a
     pointer here at most.
 
+## Possible sequel: regularized duality (2026-12-15)
+
+A frame that ties together items 7 (envelope theorem) and 9 (regularized MDPs), mirror
+descent, the entropy paragraph, the "p0 misses some states" aside and the PDHG difficulty.
+Probably too much for this article; this one sets up the Lagrangian, a sequel shows what
+regularization does to it. Nothing here is tested yet.
+
+The unregularized LP is a degenerate case of convex duality:
+- the map from multipliers to policy is an argmax (jumps, ties, not differentiable);
+- the saddle function 𝓛(μ, λ) is bilinear, so neither strongly convex nor strongly concave,
+  a structural reason the PDHG section has to work so hard;
+- solutions can be non-unique (the p0 aside, ties between actions, randomization in
+  constrained MDPs).
+
+A strongly convex regularizer Ω on the policy (e.g., entropy) removes all three:
+1. **Policy = gradient of the conjugate**, π = ∇Ω*(q_λ): for entropy, Ω* is log-sum-exp and
+   its gradient is softmax. "Greedy" becomes a smooth, invertible map, and the soft Bellman
+   equation is the dual optimality condition.
+2. **Mirror descent is gradient ascent in dual coordinates.** For entropy, the dual
+   coordinates are the logits; the proximal step log π_{k+1} = log π_k + η q_k adds up the
+   q's, so KL-regularized iteration is entropy regularization with averaged q-values
+   (Vieillard et al., 2020, "Leverage the Average"; check against the paper). Policy
+   iteration (η → ∞), mirror descent and the natural gradient become steps in the dual
+   geometry Ω defines. The one-knob view: the δ-weighted KL makes δ(s) cancel, extending "greedy
+   steps don't care about scale" to mirror steps (exact for tabular softmax; approximate with
+   function approximation).
+3. **Strong convexity in the primal = smoothness in the dual**: unique solutions for every
+   start distribution, a smooth dual objective, linear convergence of primal–dual methods.
+4. **The envelope theorem holds everywhere**, dJ*_τ/dr = μ*_τ with no kinks, which is why
+   max-ent IRL uses the entropy-regularized problem.
+5. **τ → 0 recovers the LP**: the unregularized story is the limit, and its kinks are limits
+   of smooth maps.
+
+Possible extras (not core): mirror descent on μ (relative entropy policy search, TRPO;
+Neu, Jonsson and Gómez, 2017), KL geometry on μ as a fix for PDHG (needs an experiment),
+convergence rates (Lan, 2022; Xiao, 2022; Agarwal et al., 2021).
+
+References to check before citing: Geist, Scherrer and Pietquin (2019); Neu, Jonsson and
+Gómez (2017); Vieillard et al. (2020); Lan (2022); Xiao (2022); Agarwal et al. (2021).
+
 Then the publication checklist (issue #8): review the glossary first, then publish.
