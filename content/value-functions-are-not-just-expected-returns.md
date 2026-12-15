@@ -742,7 +742,7 @@ duality in coordinates: $\ret_\pol = \brestart^\top \bval_\pol \le \brestart^\to
 \bmult$.<a href="test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank">✓</a>
 The dotted line is the level set $\brestart^\top \bmult = \ret^*$: it supports both
 regions at $\bval^*$, and that is strong duality. The two regions also share their
-walls. Dadashi et al. showed that policies that agree in every state but one
+walls. [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) showed that policies that agree in every state but one
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\val_\pol(s) = \qval_\pol(s,a)$.
@@ -761,7 +761,7 @@ until it reaches $\bval^*$.
 <summary>Aside: why isn't the value polytope convex?</summary>
 
 In the figure, the gray region is not
-convex, and Dadashi et al. note that value polytopes generally aren't. The
+convex, and [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) note that value polytopes generally aren't. The
 one-step lookahead explains why: it says which multipliers are value functions.
 
 <div class="theorem" markdown="1">
@@ -939,7 +939,7 @@ $\hat{\qval} = \bweight^\top \mathrm{d} \log \pol_\param / \mathrm{d}\param$, fi
 $\qval_\pol$ by least squares weighted by $\freq$, gives the exact gradient even though
 $\hat{\qval} \ne \qval_\pol$.<a href="test_value_functions.py#test_compatible_critic" title="test_compatible_critic" class="verified" target="_blank">✓</a> These are the **compatible features** of
 [Sutton et al. (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html),
-and Konda and Tsitsiklis build their critics on this projection. Notice the
+and [Konda and Tsitsiklis (2000)](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) build their critics on this projection. Notice the
 weighting: the critic's regression is weighted by the primal variable
 $\freq$.
 
@@ -1101,17 +1101,17 @@ everything else.
 > [Linear Programming and Sequential Decisions](https://doi.org/10.1287/mnsc.6.3.259). *Management Science*, 6(3), 259–267.
 
 > Martin L. Puterman. (1994)
-> [*Markov Decision Processes: Discrete Stochastic Dynamic Programming*](https://doi.org/10.1002/9780470316887). Chapter 6.
+> [*Markov Decision Processes: Discrete Stochastic Dynamic Programming*](https://doi.org/10.1002/9780470316887). Wiley. Chapter 6.
 
-Wang et al. study the primal side of this story in depth, developing dynamic
-programming algorithms that work with occupancy measures instead of value
-functions.
+[Wang et al. (2008)](https://papers.nips.cc/paper_files/paper/2007/hash/069d3bb002acd8d7dd095917f9efe4cb-Abstract.html) study the primal side of this story, developing
+dynamic programming algorithms that work with occupancy measures instead of
+value functions.
 
-> Tao Wang, Daniel Lizotte, Michael Bowling, and Dale Schuurmans. (2008)
-> [Dual Representations for Dynamic Programming](https://webdocs.cs.ualberta.ca/~dale/papers/dualdp.pdf).
+> Tao Wang, Michael Bowling, Dale Schuurmans, and Daniel J. Lizotte. (2008)
+> [Stable Dual Dynamic Programming](https://papers.nips.cc/paper_files/paper/2007/hash/069d3bb002acd8d7dd095917f9efe4cb-Abstract.html). *NeurIPS*.
 
-The successor representation is from Dayan, and successor features, which
-use it to transfer a policy's values to new reward weights, are from Barreto et al.
+The successor representation is from [Dayan (1993)](https://doi.org/10.1162/neco.1993.5.4.613), and successor features, which
+use it to transfer a policy's values to new reward weights, are from [Barreto et al. (2017)](https://arxiv.org/abs/1606.05312).
 
 > Peter Dayan. (1993)
 > [Improving Generalization for Temporal Difference Learning: The Successor Representation](https://doi.org/10.1162/neco.1993.5.4.613). *Neural Computation*, 5(4), 613–624.
@@ -1120,7 +1120,7 @@ use it to transfer a policy's values to new reward weights, are from Barreto et 
 > [Successor Features for Transfer in Reinforcement Learning](https://arxiv.org/abs/1606.05312). *NeurIPS*.
 
 The value polytope in the figure, and the fact that its walls are made of
-line segments, are from Dadashi et al.
+line segments, are from [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524).
 
 > Robert Dadashi, Adrien Ali Taïga, Nicolas Le Roux, Dale Schuurmans, and Marc G. Bellemare. (2019)
 > [The Value Function Polytope in Reinforcement Learning](https://arxiv.org/abs/1901.11524). *ICML*.
@@ -1128,19 +1128,19 @@ line segments, are from Dadashi et al.
 Several RL algorithms turn out to be optimization methods in disguise, and the
 connection has paid off. Gradient TD's auxiliary weight vector is the dual
 variable of a convex–concave saddle-point problem, which gave the first
-finite-sample bounds for the family and new, faster variants (Liu et al.).
+finite-sample bounds for the family and new, faster variants ([Liu et al., 2015](https://auai.org/uai2015/proceedings/papers/38.pdf)).
 Policy iteration is the exact semismooth Newton method on the Bellman equation,
-with local quadratic convergence (Gargiani et al.). The compatible critic's weights
+with local quadratic convergence ([Gargiani et al., 2022](https://arxiv.org/abs/2203.08678)). The compatible critic's weights
 are the natural policy gradient, which moves toward the greedy action that one
-step of policy iteration would choose (Kakade). And SBEED smooths the Bellman optimality equation into a primal–dual
+step of policy iteration would choose ([Kakade, 2002](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html)). And SBEED smooths the Bellman optimality equation into a primal–dual
 problem with convergence guarantees under nonlinear function approximation
-(Dai et al.).
+([Dai et al., 2018](https://arxiv.org/abs/1712.10285)).
 
 > Bo Liu, Ji Liu, Mohammad Ghavamzadeh, Sridhar Mahadevan, and Marek Petrik. (2015)
 > [Finite-Sample Analysis of Proximal Gradient TD Algorithms](https://auai.org/uai2015/proceedings/papers/38.pdf). *UAI*.
 
 > Matilde Gargiani, Andrea Zanelli, Dominic Liao-McPherson, Tyler Summers, and John Lygeros. (2022)
-> [Dynamic Programming Through the Lens of Semismooth Newton-Type Methods](https://arxiv.org/abs/2203.08678).
+> [Dynamic Programming Through the Lens of Semismooth Newton-Type Methods](https://arxiv.org/abs/2203.08678). *IEEE Control Systems Letters*, 6, 2996–3001.
 
 > Sham M. Kakade. (2002)
 > [A Natural Policy Gradient](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html). *NeurIPS*.
@@ -1153,7 +1153,7 @@ maximum principle, where the multipliers are called *costates*. Ben Recht has a
 great post on the connection to backprop.
 
 > Ben Recht. (2016)
-> [Mates of Costate](http://www.argmin.net/2016/05/18/mates-of-costate/).
+> [Mates of Costate](https://archives.argmin.net/2016/05/18/mates-of-costate/).
 
 The same method of Lagrange multipliers also explains backpropagation, which I
 wrote about in an earlier post.
