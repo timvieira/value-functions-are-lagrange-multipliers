@@ -19,7 +19,7 @@ Items 1, 3 and 5 touch the article's claims, so each gets a draft for timv to ap
 3. **Link the two appearances of the advantage** (DONE): the baseline from rewriting the constraint
    ("Where's the advantage?") and the negated LP slack. One clause in the LP proposition.
 
-4. **Generalizations is uneven.** (Synthetic gradients: KEPT in place, 2026-12-16.) Average reward, entropy and constrained MDPs are mechanical
+4. **Generalizations is uneven.** (CLOSED 2026-12-16: synthetic gradients kept in place; "Other dynamic programs" left as is.) Average reward, entropy and constrained MDPs are mechanical
    applications of the recipe; "Other dynamic programs" and the synthetic-gradients sentence
    are associative. Move synthetic gradients to Further Reading.
 
