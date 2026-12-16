@@ -113,7 +113,7 @@ constraints say how probability flows between states. The value function is
 the multiplier on those constraints, so $\class{sym-35}{\val_\pol}(s)$ is the <em>marginal value</em> of
 probability in state $s$: how much the return changes per extra unit of
 probability that arrives there.</p>
-<p>Several standard results come out of that one calculation:</p>
+<p>Several standard results follow from this view:</p>
 <ul>
 <li>
 <p><strong><a href="#value-functions-by-the-method-of-lagrange-multipliers">Value functions</a>.</strong>
@@ -129,12 +129,11 @@ probability that arrives there.</p>
 </li>
 <li>
 <p><strong><a href="#algorithms-are-strategies-for-the-lagrangian">Algorithms</a>.</strong> Policy
-  iteration, actor–critic and saddle-point methods are different strategies
-  for the same Lagrangian. They differ in which of its conditions they solve
-  exactly, and which they solve only approximately.</p>
+  iteration, actor–critic and saddle-point methods differ in which optimality
+  conditions they solve exactly, and which they solve only approximately.</p>
 </li>
 <li>
-<p><strong><a href="#generalizations">Generalizations</a>.</strong> The same calculation covers average
+<p><strong><a href="#generalizations">Generalizations</a>.</strong> The same approach extends to average
   reward, entropy regularization and function approximation.</p>
 </li>
 </ul>
@@ -202,8 +201,8 @@ $$</p>
 $$</p>
 <p>and the <strong>advantage</strong>, $\class{sym-40}{\qval_\pol}(s,a) - \class{sym-35}{\val_\pol}(s)$.</p>
 <p>Then come the theorems: the policy gradient theorem, policy improvement, the
-linear programming formulation, ... each with its own proof and its own bag of
-tricks. Here, they all come from one Lagrangian.</p>
+linear programming formulation, ... each usually with its own proof. Here, we
+derive them with Lagrange multipliers instead.</p>
 <h2 id="value-functions-by-the-method-of-lagrange-multipliers">Value Functions by the Method of Lagrange Multipliers</h2>
 <p>If we were writing <em>a program</em> to compute $\class{sym-17}{\ret_\pol}$, we wouldn't simulate
 infinitely long trajectories. We'd compute how often the policy visits each
@@ -292,7 +291,10 @@ $$</p>
 </ul>
 <p>(We also need $\class{sym-0}{\pol}(\cdot \mid s)$ to be a distribution. I'll ignore that
 constraint until the policy needs optimizing.)</p>
-<p><strong>Notation.</strong> The notation keeps the program's variables apart from the values
+<details class="derivation">
+<summary>Notation
+</summary>
+<p>The notation keeps the program's variables apart from the values
 they take once the constraints are solved.</p>
 <ul>
 <li>
@@ -313,6 +315,7 @@ they take once the constraints are solved.</p>
   holds the other free variables fixed.</p>
 </li>
 </ul>
+</details>
 <h3 id="the-lagrangian">The Lagrangian</h3>
 <p>Attach a multiplier $\class{sym-30}{\mult}(s')$ to each balance equation, i.e., a vector
 $\class{sym-29}{\bmult}$ of multipliers:</p>
@@ -560,8 +563,11 @@ $$</p>
 <p>We can recover the original variables from a solution:
 $\class{sym-27}{\occ}(s) = \sum_a \class{sym-50}{\freq}(s,a)$ and $\class{sym-0}{\pol}(a \mid s) = \class{sym-50}{\freq}(s,a)/\class{sym-27}{\occ}(s).$
 The sum-to-one constraint on $\class{sym-0}{\pol}$ is automatic.</p>
-<p>The Lagrangian now has two kinds of multipliers: $\class{sym-30}{\mult}(s')$ for the balance
-equations, as before, and $\class{sym-52}{\slack}(s,a) \ge 0$ for the nonnegativity constraints,</p>
+<p>This is a new Lagrangian, for a new (and convex) problem, but its constraints
+are the same balance equations, written in terms of $\class{sym-50}{\freq}$, so their
+multipliers mean the same thing as before. It has two kinds of multipliers:
+$\class{sym-30}{\mult}(s')$ for the balance equations and $\class{sym-52}{\slack}(s,a) \ge 0$ for the
+nonnegativity constraints,</p>
 <p>$$
 \begin{align*}
 & \class{sym-28}{\Lag}(\class{sym-50}{\freq}, \class{sym-29}{\bmult}, \class{sym-52}{\slack}) \defeq \sum_{s,a} \class{sym-50}{\freq}(s,a)\, \class{sym-10}{\rew}(s,a) \\
@@ -722,12 +728,12 @@ probability in each state.<a href="https://github.com/timvieira/value-functions-
 optimality equation is not just a recursive identity. It's dual feasibility
 plus complementary slackness.</p>
 <h2 id="algorithms-are-strategies-for-the-lagrangian">Algorithms Are Strategies for the Lagrangian</h2>
-<p>The stationarity conditions of the Lagrangian say what each block of variables
-must satisfy at the optimum. An algorithm is a strategy for getting there:
-which conditions it solves exactly, which it solves only approximately, and in
-what order. Policy iteration solves each block exactly in turn, actor–critic
-methods solve the backward pass inexactly, and saddle-point methods move all
-the blocks at once.</p>
+<p>The optimality conditions say what each block of variables must satisfy at
+the optimum. An algorithm is a strategy for getting there: which conditions it
+solves exactly, which it solves only approximately, and in what order. Policy
+iteration solves each block exactly in turn, actor–critic methods solve the
+backward pass inexactly, and saddle-point methods move all the variables of
+the linear program at once.</p>
 <h3 id="policy-iteration-is-block-coordinate-ascent">Policy Iteration Is Block-Coordinate Ascent</h3>
 <p>Policy iteration takes block-coordinate steps that solve exactly for the
 intermediate variables, then for the multipliers, and then for the policy:</p>
@@ -851,7 +857,17 @@ family of duality-based methods for RL.</p>
 tried converged far more slowly than policy iteration on small tabular
 problems. The fix comes from the linear programming literature, and it's one
 payoff of this view: once a problem has an optimization form, its toolbox
-comes for free. Use the primal–dual hybrid gradient method (PDHG;
+comes for free. Restarted PDHG with a primal weight
+(<a href="https://doi.org/10.1007/s10851-010-0251-1">Chambolle and Pock, 2011</a>; <a href="https://arxiv.org/abs/2106.04756">Applegate et al., 2021</a>, <a href="https://doi.org/10.1007/s10107-022-01901-9">2023</a>)
+takes a random 50-state MDP from no progress in 40,000 matrix–vector products
+to $\lVert \class{sym-39}{\bval} - \class{sym-37}{\bval^*} \rVert_\infty < 10^{-8}$ in about 5,000.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank" data-snippets="test_value_functions.py::test_restarted_pdhg">✓</a> Value
+iteration needs about 200: it exploits a contraction that a generic LP method
+knows nothing about, and exact policy evaluation is a really good
+block-coordinate step when you can afford it.</p>
+<details class="derivation">
+<summary>Aside: how to make PDHG work
+</summary>
+<p>Use the primal–dual hybrid gradient method (PDHG;
 <a href="https://doi.org/10.1007/s10851-010-0251-1">Chambolle and Pock, 2011</a>). It is
 gradient descent–ascent with one change: the step on $\class{sym-29}{\bmult}$ is
 taken at an extrapolated primal point, one step further along $\class{sym-50}{\freq}$'s last
@@ -862,14 +878,10 @@ running average, which gives linear convergence on linear programs
 (<a href="https://arxiv.org/abs/2106.04756">Applegate et al., 2021</a>), here
 $1/(1-\class{sym-6}{\disc})$. That choice makes sense: $\class{sym-37}{\bval^*}$ has entries of size
 $\lVert \class{sym-10}{\rew} \rVert/(1-\class{sym-6}{\disc})$, while the primal variables sum to one,
-$\sum_{s,a} \class{sym-50}{\freq}(s,a) = 1$. On a random 50-state MDP, these changes take the method from no
-progress in 40,000 matrix–vector products to $\lVert \class{sym-39}{\bval} - \class{sym-37}{\bval^*}
-\rVert_\infty < 10^{-8}$ in about 5,000.<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank" data-snippets="test_value_functions.py::test_restarted_pdhg">✓</a> Value iteration needs
-about 200. (The naive and improved solvers are side by side in
-<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py::__whole__">saddle_lp.py</a>.) Value iteration
-exploits a contraction that a generic LP method knows nothing
-about, and exact policy evaluation is a really good block-coordinate step when
-you can afford it.</p>
+$\sum_{s,a} \class{sym-50}{\freq}(s,a) = 1$.
+(The naive and improved solvers are side by side in
+<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py" class="code-file" data-snippets="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py::__whole__">saddle_lp.py</a>.)</p>
+</details>
 <div id="vf-generalizations">
 
 </div>
@@ -958,7 +970,7 @@ the two literatures have more to teach each other.</p>
   methods such as restarted PDHG move all the blocks at once.</p>
 </li>
 <li>
-<p>The same calculation covers average reward, entropy regularization and
+<p>The same approach extends to average reward, entropy regularization and
   function approximation.</p>
 </li>
 </ul>

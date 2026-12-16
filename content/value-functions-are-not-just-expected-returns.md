@@ -127,7 +127,7 @@ the multiplier on those constraints, so $\val_\pol(s)$ is the *marginal value* o
 probability in state $s$: how much the return changes per extra unit of
 probability that arrives there.
 
-Several standard results come out of that one calculation:
+Several standard results follow from this view:
 
 * **[Value functions](#value-functions-by-the-method-of-lagrange-multipliers).**
   Policy evaluation is the backward pass of the program for the return, so
@@ -140,11 +140,10 @@ Several standard results come out of that one calculation:
   the slack in the dual's constraints.
 
 * **[Algorithms](#algorithms-are-strategies-for-the-lagrangian).** Policy
-  iteration, actor–critic and saddle-point methods are different strategies
-  for the same Lagrangian. They differ in which of its conditions they solve
-  exactly, and which they solve only approximately.
+  iteration, actor–critic and saddle-point methods differ in which optimality
+  conditions they solve exactly, and which they solve only approximately.
 
-* **[Generalizations](#generalizations).** The same calculation covers average
+* **[Generalizations](#generalizations).** The same approach extends to average
   reward, entropy regularization and function approximation.
 
 None of these facts is new on its own (the linear programming view goes back
@@ -204,8 +203,8 @@ $$
 and the **advantage**, $\qval_\pol(s,a) - \val_\pol(s)$.
 
 Then come the theorems: the policy gradient theorem, policy improvement, the
-linear programming formulation, ... each with its own proof and its own bag of
-tricks. Here, they all come from one Lagrangian.
+linear programming formulation, ... each usually with its own proof. Here, we
+derive them with Lagrange multipliers instead.
 
 
 ## Value Functions by the Method of Lagrange Multipliers
@@ -306,7 +305,10 @@ The variables fall into three categories:
 (We also need $\pol(\cdot \mid s)$ to be a distribution. I'll ignore that
 constraint until the policy needs optimizing.)
 
-**Notation.** The notation keeps the program's variables apart from the values
+<details class="derivation" markdown="1">
+<summary>Notation</summary>
+
+The notation keeps the program's variables apart from the values
 they take once the constraints are solved.
 
 * Bare symbols are free variables of the program: $\pol$,
@@ -322,6 +324,8 @@ they take once the constraints are solved.
 * $\partial_{\bmult} \Lag$ is short for the partial
   derivative $\partial \Lag / \partial \bmult$, which
   holds the other free variables fixed.
+
+</details>
 
 ### The Lagrangian
 
@@ -626,8 +630,11 @@ We can recover the original variables from a solution:
 $\occ(s) = \sum_a \freq(s,a)$ and $\pol(a \mid s) = \freq(s,a)/\occ(s).$
 The sum-to-one constraint on $\pol$ is automatic.
 
-The Lagrangian now has two kinds of multipliers: $\mult(s')$ for the balance
-equations, as before, and $\slack(s,a) \ge 0$ for the nonnegativity constraints,
+This is a new Lagrangian, for a new (and convex) problem, but its constraints
+are the same balance equations, written in terms of $\freq$, so their
+multipliers mean the same thing as before. It has two kinds of multipliers:
+$\mult(s')$ for the balance equations and $\slack(s,a) \ge 0$ for the
+nonnegativity constraints,
 
 $$
 \begin{align*}
@@ -820,12 +827,12 @@ plus complementary slackness.
 
 ## Algorithms Are Strategies for the Lagrangian
 
-The stationarity conditions of the Lagrangian say what each block of variables
-must satisfy at the optimum. An algorithm is a strategy for getting there:
-which conditions it solves exactly, which it solves only approximately, and in
-what order. Policy iteration solves each block exactly in turn, actor–critic
-methods solve the backward pass inexactly, and saddle-point methods move all
-the blocks at once.
+The optimality conditions say what each block of variables must satisfy at
+the optimum. An algorithm is a strategy for getting there: which conditions it
+solves exactly, which it solves only approximately, and in what order. Policy
+iteration solves each block exactly in turn, actor–critic methods solve the
+backward pass inexactly, and saddle-point methods move all the variables of
+the linear program at once.
 
 ### Policy Iteration Is Block-Coordinate Ascent
 
@@ -973,7 +980,18 @@ A word of caution: the naive versions of these saddle-point methods that I
 tried converged far more slowly than policy iteration on small tabular
 problems. The fix comes from the linear programming literature, and it's one
 payoff of this view: once a problem has an optimization form, its toolbox
-comes for free. Use the primal–dual hybrid gradient method (PDHG;
+comes for free. Restarted PDHG with a primal weight
+([Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1); [Applegate et al., 2021](https://arxiv.org/abs/2106.04756), [2023](https://doi.org/10.1007/s10107-022-01901-9))
+takes a random 50-state MDP from no progress in 40,000 matrix–vector products
+to $\lVert \bval - \bval^* \rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value
+iteration needs about 200: it exploits a contraction that a generic LP method
+knows nothing about, and exact policy evaluation is a really good
+block-coordinate step when you can afford it.
+
+<details class="derivation" markdown="1">
+<summary>Aside: how to make PDHG work</summary>
+
+Use the primal–dual hybrid gradient method (PDHG;
 [Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1)). It is
 gradient descent–ascent with one change: the step on $\bmult$ is
 taken at an extrapolated primal point, one step further along $\freq$'s last
@@ -984,14 +1002,11 @@ running average, which gives linear convergence on linear programs
 ([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
 $1/(1-\disc)$. That choice makes sense: $\bval^*$ has entries of size
 $\lVert \rew \rVert/(1-\disc)$, while the primal variables sum to one,
-$\sum_{s,a} \freq(s,a) = 1$. On a random 50-state MDP, these changes take the method from no
-progress in 40,000 matrix–vector products to $\lVert \bval - \bval^*
-\rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value iteration needs
-about 200. (The naive and improved solvers are side by side in
-[saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).) Value iteration
-exploits a contraction that a generic LP method knows nothing
-about, and exact policy evaluation is a really good block-coordinate step when
-you can afford it.
+$\sum_{s,a} \freq(s,a) = 1$.
+(The naive and improved solvers are side by side in
+[saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).)
+
+</details>
 
 
 <div id="vf-generalizations"></div>
@@ -1086,7 +1101,7 @@ The value function does not have to be introduced as a definition.
   critic's error reaches the actor through $\bsr_\pol \btd$), and saddle-point
   methods such as restarted PDHG move all the blocks at once.
 
-* The same calculation covers average reward, entropy regularization and
+* The same approach extends to average reward, entropy regularization and
   function approximation.
 
 
