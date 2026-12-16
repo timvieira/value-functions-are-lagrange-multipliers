@@ -66,7 +66,9 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \restart :: The restart mass, $\restart(s) \defeq (1-\disc)\, \init(s)$: the right-hand side of the balance equations.
 \brew_\pol :: The policy's expected reward in each state, $\rew_\pol(s) \defeq \sum_a \pol(a \mid s)\, \rew(s,a)$.
 \rew_\pol :: The policy's expected reward in state $s$, $\rew_\pol(s) \defeq \sum_a \pol(a \mid s)\, \rew(s,a)$.
+\brew_{\pol^*} :: The optimal policy's expected reward in each state: $\brew_\pol$ with $\pol = \pol^*$.
 \bTrans_\pol :: The policy's state-to-state transition matrix, $\Trans_\pol(s,s') \defeq \sum_a \pol(a \mid s)\, \trans(s' \mid s,a)$.
+\bTrans_{\pol^*} :: The optimal policy's state-to-state transition matrix: $\bTrans_\pol$ with $\pol = \pol^*$.
 \Trans_\pol :: The policy's state-to-state transition matrix, $\Trans_\pol(s,s') \defeq \sum_a \pol(a \mid s)\, \trans(s' \mid s,a)$.
 \ret_\pol :: The return of $\pol$: the normalized expected discounted reward, $\ret_\pol \defeq (1-\disc)\, \E\left[ \sum_{t=0}^\infty \disc^t \, \rew(s_t, a_t) \right] = \bocc_\pol^\top \brew_\pol$.
 \ret_{\pol_\param} :: The return of the parametric policy $\pol_\param$, a function of $\param$.
@@ -77,11 +79,15 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \occ_\pol :: The occupancy measure of $\pol$: the solution of the balance equations, $\occ_\pol(s') = \restart(s') + \disc \sum_s \occ_\pol(s)\, \Trans_\pol(s,s')$.
 \bocc_{\pol^*} :: The occupancy measure of an optimal policy $\pol^*$.
 \occ_{\pol^*} :: The occupancy measure of an optimal policy $\pol^*$.
+\pol_1 :: One of two policies whose occupancy measures are averaged.
+\pol_2 :: One of two policies whose occupancy measures are averaged.
+\occ_{\pol_1} :: The occupancy measure of $\pol_1$.
+\occ_{\pol_2} :: The occupancy measure of $\pol_2$.
 \bocc :: A free vector of state masses, which the balance equations pin to $\bocc_\pol$.
 \occ :: A free vector of state masses, which the balance equations pin to $\bocc_\pol$.
-\Lag :: The Lagrangian, $\Lag(\pol, \bocc, \bmult) \defeq \bocc^\top \brew_\pol + \left( \brestart^\top + \disc\, \bocc^\top \bTrans_\pol - \bocc^\top \right) \bmult$; for the linear program, $\Lag(\freq, \bmult, \slack)$.
-\bmult :: The multipliers, one per balance equation. The backward pass sets them to $\bval_\pol$.
-\mult :: The multipliers, one per balance equation. The backward pass sets them to $\bval_\pol$.
+\Lag :: The Lagrangian of the program for the return, $\Lag(\pol, \bocc, \bmult) \defeq \bocc^\top \brew_\pol + \left( \brestart^\top + \disc\, \bocc^\top \bTrans_\pol - \bocc^\top \right) \bmult$; In the linear program, $\Lag(\freq, \bmult, \slack)$ is that program's own Lagrangian, a different function with the same balance multipliers $\bmult$.
+\bmult :: The multipliers, one per balance equation. The backward pass sets them to $\bval_\pol$. At the optimum of the linear program, they are $\bval^*$.
+\mult :: The multipliers, one per balance equation. The backward pass sets them to $\bval_\pol$. At the optimum of the linear program, they are $\bval^*$.
 \bmult_\pol :: The solution of the backward pass for $\pol$, which is $\bval_\pol$.
 \bmult^* :: The solution of the dual linear program, which is $\bval^*$.
 \bmult_0 :: The critic's initial estimate of the multipliers.
@@ -90,7 +96,7 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \bval_{\pol^*} :: The value function of an optimal policy, which is $\bval^*$.
 \bval^* :: The optimal value function: the solution of the Bellman optimality equation, $\val^*(s) = \max_a \qval^*(s,a)$.
 \val^* :: The optimal value function: the solution of the Bellman optimality equation, $\val^*(s) = \max_a \qval^*(s,a)$.
-\bval :: A value-function iterate.
+\bval :: A saddle-point method's current estimate of $\bval^*$: its iterate for $\bmult$.
 \qval_\pol :: The action value of $\pol$, $\qval_\pol(s,a) \defeq \rew(s,a) + \disc \sum_{s'} \trans(s' \mid s,a)\, \val_\pol(s')$.
 \qval^* :: The optimal action value: the action value $\qval_\pol$ of an optimal policy.
 \qval_{\bmult} :: The one-step lookahead, $\qval_{\bmult}(s,a) \defeq \rew(s,a) + \disc \sum_{s'} \trans(s' \mid s,a)\, \mult(s')$.
