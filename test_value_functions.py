@@ -176,6 +176,19 @@ def test_occupancy_and_utility():
         assert np.isclose(M.J(π), M.b @ M.v_π(π))
 
 
+def test_derivative_wrt_initial_distribution():
+    "Since b = (1-γ) p0, dJ_π/dp0(s) = (1-γ) v_π(s)."
+    M = MDP()
+    π = M.policy()
+    def J(p0):
+        M.p0 = p0
+        return M.J(π)
+    p0 = M.p0.copy()
+    g = fd_grad(J, p0)
+    M.p0 = p0
+    assert np.allclose(g, (1 - M.γ) * M.v_π(π), atol=1e-8)
+
+
 def test_occupancy_series():
     "δ_π(s) = (1-γ) Σ_t γ^t Pr[s_t = s]."
     M = MDP()

@@ -142,15 +142,15 @@ Several standard results follow from this view:
 
 * **[Optimal value functions](#the-optimal-value-function-is-the-optimal-multiplier).**
   The optimal value function is the optimal multiplier: it solves the dual of
-  a linear program over state–action frequencies, and the negated advantage is
-  the slack in the dual's constraints.
+  a linear program over state–action frequencies, and at the optimum the negated
+  advantage is the slack in the dual's constraints.
 
 * **[Algorithms](#algorithms-are-strategies-for-the-lagrangian).** Policy
   iteration, actor–critic and saddle-point methods differ in which optimality
   conditions they solve exactly, and which they solve only approximately.
 
 * **[Generalizations](#generalizations).** The same approach extends to average
-  reward, entropy regularization and function approximation.
+  reward, entropy regularization, constraints and function approximation.
 
 None of these facts is new on its own (the linear programming view goes back
 to [Manne, 1960](https://doi.org/10.1287/mnsc.6.3.259)), but I don't often see them presented together, as
@@ -344,7 +344,7 @@ $$
 + \left( \brestart^\top + \disc\, \bocc^\top \bTrans_\pol - \bocc^\top \right) \bmult
 $$
 
-Let's set the partial derivatives of $\Lag$ to zero, one variable type
+Let's look at the partial derivatives of $\Lag$, one variable type
 at a time.<a href="test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients, test_vector_form" class="verified" target="_blank">✓</a>
 
 **Multipliers** ($\bmult$): Setting the gradient with respect to the
@@ -385,8 +385,7 @@ $$
 \mult(s) = \sum_a \pol(a \mid s) \left( \rew(s,a) + \disc \sum_{s'} \trans(s' \mid s, a)\, \mult(s') \right)
 $$
 
-*Key observation*: This equation should look very familiar. It is
-*exactly* the Bellman equation! Its unique solution is $\bmult_\pol =
+This is the Bellman equation for $\pol$, so its unique solution is $\bmult_\pol =
 \bval_\pol$, the vector of values $\val_\pol(s)$.<a href="test_value_functions.py#test_backward_pass_is_policy_evaluation" title="test_backward_pass_is_policy_evaluation" class="verified" target="_blank">✓</a>
 Policy evaluation is the **backward pass**: it propagates credit from the rewards
 back to the states that lead to them.
@@ -407,8 +406,8 @@ Notice that both passes use the same matrix, from opposite sides. The forward
 pass multiplies by $(\bI - \disc \bTrans_\pol)^{-1}$ from the left,
 pushing probability mass forward along transitions, and the backward pass
 multiplies by it from the right, pulling credit backward along the same
-transitions. Both come from the one term that couples the two blocks,
-$\disc\, \bocc^\top \bTrans_\pol \bmult$. In
+transitions. Both come from the part of $\Lag$ that couples the two blocks,
+$-\bocc^\top (\bI - \disc \bTrans_\pol) \bmult$. In
 fact, the two passes are the two ways to group one product,
 
 $$
@@ -438,8 +437,7 @@ $$
 
 which, once the forward and backward passes have set $\bocc = \bocc_\pol$ and
 $\bmult = \bval_\pol$, is $\occ_\pol(s)\, \qval_\pol(s,a)$. Better yet, at that point
-it's also the derivative of the return, but a different *kind* of
-derivative.<footnote>A partial derivative ($\partial$) nudges one variable and
+it equals the *total* derivative of the return.<footnote>A partial derivative ($\partial$) nudges one variable and
 holds the others fixed; a total derivative ($\mathrm{d}$) lets the variables
 that the constraints tie to it follow along.
 For more, see Wikipedia on
@@ -460,10 +458,7 @@ $$
 = \occ_\pol(s)\, \qval_\pol(s,a)
 $$
 
-<details class="derivation" markdown="1">
-<summary>Proof</summary>
-
-Since $\bocc_\pol$ satisfies the constraints, the second term of the Lagrangian
+*Proof.* Since $\bocc_\pol$ satisfies the constraints, the second term of the Lagrangian
 is zero, so $\ret_\pol = \Lag(\pol, \bocc_\pol, \bmult)$ for *any*
 $\bmult$.<a href="test_value_functions.py#test_return_is_lagrangian_for_any_multipliers" title="test_return_is_lagrangian_for_any_multipliers" class="verified" target="_blank">✓</a> Differentiate both sides with respect to $\pol$, remembering that
 $\bocc_\pol$ depends on $\pol$ (by the
@@ -483,13 +478,11 @@ $\partial_{\bocc} \Lag = 0$, so the indirect effect vanishes.
 What's left is the direct effect, the partial derivative that we already
 computed, $\occ_\pol(s)\, \qval_\pol(s,a)$. <span class="qed">$\blacksquare$</span>
 
-</details>
-
 </div>
 
 That's the whole proof. Compare it with the usual proof, which unrolls the
 Bellman equation and pushes the derivative through an infinite sum. The
-Lagrangian version says *why* $\qval_\pol$ shows up: it's assembled from the
+Lagrangian version gives a reason $\qval_\pol$ shows up: it's assembled from the
 multipliers of the constraints that the policy feeds into.
 
 For a parameterized policy $\pol = \pol_\param$, the chain rule turns this into the
@@ -516,7 +509,9 @@ constraint.
 The textbook interpretation of a Lagrange multiplier is a **sensitivity**: how
 much the objective changes per unit change in the constraint's right-hand side.
 Here, that right-hand side is $\restart(s)$, the probability mass that enters state
-$s$ by restarting.
+$s$ by restarting.<footnote>Since $\brestart = (1-\disc)\binit$, the derivative with
+respect to the initial distribution is $\mathrm{d}\ret_\pol / \mathrm{d}\init(s) =
+(1-\disc)\, \val_\pol(s)$.<a href="test_value_functions.py#test_derivative_wrt_initial_distribution" title="test_derivative_wrt_initial_distribution" class="verified" target="_blank">✓</a></footnote>
 
 <div class="theorem" markdown="1">
 
@@ -563,10 +558,11 @@ evaluates. <span class="qed">$\blacksquare$</span>
 
 So $\val_\pol(s)$ is how much the return changes if a little extra probability mass
 shows up in state $s$. That's precisely the informal meaning of "the value of
-being in state $s$," but now it's a *derivative*, not a definition. It's a
+being in state $s$," and here it comes out as a derivative. It's a
 total derivative, because the extra mass flows on through
 $\bocc_\pol$ to every state that $s$ can reach: in automatic
-differentiation terms, $\bval_\pol$ is the adjoint of $\brestart$. And it
+differentiation terms, $\bval_\pol$ is the adjoint of $\brestart$, the gradient that the backward pass
+carries back to it. And it
 means we can compute the value function without ever writing down a Bellman
 equation: differentiate the program for $\ret_\pol$, and an autodiff library that
 knows nothing about MDPs carries out the backward pass.
@@ -657,6 +653,9 @@ $$
 \slack(s,a) = \mult(s) - \qval_{\bmult}(s,a)
 $$
 
+Since $\Lag$ is linear in $\freq$, its maximum over $\freq$ is finite only when
+this coefficient is zero, and then every $\freq$ term cancels, leaving
+$\Lag = \sum_s \restart(s)\, \mult(s)$: the dual objective.<a href="test_value_functions.py#test_lp_lagrangian_gives_the_dual" title="test_lp_lagrangian_gives_the_dual" class="verified" target="_blank">✓</a>
 The requirement that $\slack \ge 0$ turns this into a family of inequalities,
 which are precisely the constraints of the dual linear program,
 
@@ -668,7 +667,8 @@ $$
 \end{align*}
 $$
 
-Here's the punchline.
+Here's the punchline. Write $\bval^*$ and $\qval^*$ for the optimal value and
+action-value functions: the largest $\bval_\pol$ and $\qval_\pol$ over all policies.
 
 <div class="theorem" markdown="1">
 
@@ -824,11 +824,12 @@ averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_conv
 
 </details>
 
-So, the optimal value function is not just the expected return of the optimal
-policy. It's the multiplier on the balance constraints: the marginal value of
-probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a><footnote>This is the [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem): the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in.</footnote> The Bellman
-optimality equation is not just a recursive identity. It's dual feasibility
-plus complementary slackness.
+So the optimal value function is also the multiplier on the balance
+constraints: the marginal value of probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a><footnote>This is the [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem): the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in. Here it holds exactly:
+$\bval^*$ solves the dual for every $\brestart > 0$, so $\ret^* = \brestart^\top \bval^*$ is
+linear in $\brestart$.</footnote> The Bellman
+optimality equation, in turn, is dual feasibility plus complementary
+slackness.
 
 
 ## Algorithms Are Strategies for the Lagrangian
@@ -912,8 +913,8 @@ leads to it. The bias vanishes when the critic has solved the backward
 pass, $\btd = \bzero$ (though not only then: errors in states that no transition
 enters never reach the actor).<a href="test_value_functions.py#test_bias_can_vanish_with_td_errors" title="test_bias_can_vanish_with_td_errors" class="verified" target="_blank">✓</a>
 
-**Two timescales.** This is why actor–critic methods run the critic on a faster
-timescale than the actor ([Konda and Tsitsiklis, 2000](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
+**Two timescales.** This gives a reason why actor–critic methods run the critic
+on a faster timescale than the actor ([Konda and Tsitsiklis, 2000](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
 At $\bocc = \bocc_\pol$, the constraint term is zero,
 so $\Lag$ doesn't depend on $\bmult$ at all. The critic
 isn't optimizing anything; it's solving the stationarity condition
@@ -986,10 +987,10 @@ family of duality-based methods for RL.
 A word of caution: the naive versions of these saddle-point methods that I
 tried converged far more slowly than policy iteration on small tabular
 problems. The fix comes from the linear programming literature, and it's one
-payoff of this view: once a problem has an optimization form, its toolbox
-comes for free. Restarted PDHG with a primal weight
+payoff of this view: once a problem has an optimization form, that
+literature's tools apply. Restarted PDHG with a primal weight
 ([Chambolle and Pock, 2011](https://doi.org/10.1007/s10851-010-0251-1); [Applegate et al., 2021](https://arxiv.org/abs/2106.04756), [2023](https://doi.org/10.1007/s10107-022-01901-9))
-takes a random 50-state MDP from no progress in 40,000 matrix–vector products
+takes a random 50-state MDP from little progress in 40,000 matrix–vector products
 to $\lVert \bval - \bval^* \rVert_\infty < 10^{-8}$ in about 5,000.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a> Value
 iteration needs about 200: it exploits a contraction that a generic LP method
 knows nothing about, and exact policy evaluation is a really good
@@ -1063,8 +1064,8 @@ action values, weighted by the multipliers.<a href="test_value_functions.py#test
 The algorithms split along the same lines as before: some keep value functions
 as critics, and others work on the linear program directly and never form them.
 
-**Other dynamic programs.** Nothing here was specific to reinforcement
-learning. Any dynamic program that computes a total over paths has a
+**Other dynamic programs.** The program-and-backprop half of this post isn't
+specific to reinforcement learning. Any dynamic program that computes a total over paths has a
 "value function," and it's what backpropagation computes when you run it on the
 program that computes the total.
 For example, the backward algorithm for HMMs and the outside algorithm for
@@ -1100,8 +1101,8 @@ The value function does not have to be introduced as a definition.
   function, and the policy gradient theorem is the Lagrangian's partial
   derivative with respect to the policy.
 
-* The optimal value function is the solution of the dual linear program, and
-  the advantage is the (negated) dual slack. In a picture, the value polytope
+* The optimal value function is the solution of the dual linear program, and at
+  the optimum the advantage is the (negated) dual slack. In a picture, the value polytope
   and the dual feasible region meet only at $\bval^*$.
 
 * Algorithms are strategies for the Lagrangian: policy iteration solves each
@@ -1109,8 +1110,8 @@ The value function does not have to be introduced as a definition.
   critic's error reaches the actor through $\bsr_\pol \btd$), and saddle-point
   methods such as restarted PDHG move all the blocks at once.
 
-* The same approach extends to average reward, entropy regularization and
-  function approximation.
+* The same approach extends to average reward, entropy regularization,
+  constraints and function approximation.
 
 
 ## Further Reading

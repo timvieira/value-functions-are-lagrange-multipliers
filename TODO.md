@@ -138,13 +138,13 @@ Three passes (cold reader, claim coverage, citations). Line numbers as of 77e209
 Items marked (checked) were verified by hand.
 
 **Errors**
-- [ ] "No progress in 40,000 matrix–vector products" (PDHG paragraph): extragradient
+- [x] "No progress in 40,000 matrix–vector products" (PDHG paragraph): extragradient
   takes ‖λ − v*‖∞ from 7.4 to 5.8, so "little progress" is accurate. Test now asserts > 75%.
 - [x] E1 (checked) L911, L920: "The bias vanishes exactly when … $\btd = \bzero$" is false in the
   "only if" direction: the bias is γδ(s) Σ p(s'|s,a)(v_π − λ)(s'), which is zero whenever
   v_π − λ is supported on states no transition enters. Say "vanishes when"; same for "only
   once that holds". Add a counterexample test.
-- [ ] E2 (checked) L409: "Both come from the one term that couples the two blocks,
+- [x] E2 (checked) L409: "Both come from the one term that couples the two blocks,
   γδᵀP_πλ". The −δᵀλ term couples them too; it's the bilinear part −δᵀ(I − γP_π)λ.
 - [x] E3 (checked) L1021–1030, average reward: g* is the optimal average reward and h* solves
   the Bellman equation for unichain MDPs; h* is unique only up to a constant. Say so.
@@ -156,32 +156,32 @@ Items marked (checked) were verified by hand.
   "the tight lines belong to optimal actions".
 
 **Gaps for a reader**
-- [ ] Dual objective (L654–669): no line says why it is bᵀλ (𝓛 is linear in μ, so sup is
+- [x] Dual objective (L654–669): no line says why it is bᵀλ (𝓛 is linear in μ, so sup is
   finite only when the coefficients vanish, and then 𝓛 = bᵀλ).
-- [ ] q* is used (L679–690) but defined only in the glossary.
-- [ ] "adjoint" (L569) is defined only inside the collapsed backprop proof.
-- [ ] L347 "set the partial derivatives to zero, one variable type at a time": the π block
+- [x] q* is used (L679–690) but defined only in the glossary.
+- [x] "adjoint" (L569) is defined only inside the collapsed backprop proof.
+- [x] L347 "set the partial derivatives to zero, one variable type at a time": the π block
   isn't set to zero.
-- [ ] L440 "a different *kind* of derivative" reads as a contradiction; say partial = total.
+- [x] L440 "a different *kind* of derivative" reads as a contradiction; say partial = total.
 - [x] L244 code comment "the average reward under δ": WONTFIX, it is deliberate (the next
   paragraph says the discounted objective is an average reward).
-- [ ] "Extra unit of probability" (L133, L518, L564): a reader thinks p₀, but dJ/dp₀ = (1−γ)v.
-- [ ] L490 "That's the whole proof. Compare it…" points at a collapsed proof; uncollapse the
+- [x] "Extra unit of probability" (L133, L518, L564): a reader thinks p₀, but dJ/dp₀ = (1−γ)v.
+- [x] L490 "That's the whole proof. Compare it…" points at a collapsed proof; uncollapse the
   PG proof (8 lines, the centerpiece)?
-- [ ] L285: the program is introduced as argmax_π, but π is fixed for the next 300 lines.
-- [ ] Intro and Summary lists of generalizations omit constrained MDPs and other DPs.
-- [ ] L145, L1102 "the negated advantage is the slack": at the optimum.
-- [ ] L829: one main-thread sentence on why J* is linear in b (v* solves the dual for every
+- [x] WONTFIX (bigger rewrite than the problem): L285: the program is introduced as argmax_π, but π is fixed for the next 300 lines.
+- [x] Intro and Summary lists of generalizations omit constrained MDPs and other DPs.
+- [x] L145, L1102 "the negated advantage is the slack": at the optimum.
+- [x] L829: one main-thread sentence on why J* is linear in b (v* solves the dual for every
   b > 0) would make the envelope footnote self-contained.
 
 **Tone** (judgment calls)
-- [ ] The "X is not just A. It's B" pattern (L827–831, L566, L1088, title).
-- [ ] L388 "*Key observation*: … It is *exactly* the Bellman equation!"
-- [ ] L987 "its toolbox comes for free", followed by a 25× loss to value iteration.
-- [ ] L914 "This is why actor–critic methods run the critic on a faster timescale" → "This
+- [x] The "X is not just A. It's B" pattern (L827–831, L566, L1088, title).
+- [x] L388 "*Key observation*: … It is *exactly* the Bellman equation!"
+- [x] L987 "its toolbox comes for free", followed by a 25× loss to value iteration.
+- [x] L914 "This is why actor–critic methods run the critic on a faster timescale" → "This
   gives a reason"; L1064 "Nothing here was specific to reinforcement learning" (the LP half
   is MDP-specific).
-- [ ] "Policy Iteration Is Block-Coordinate Ascent": steps 1–2 solve stationarity conditions,
+- [x] WONTFIX (J never decreases, so "ascent" is defensible): "Policy Iteration Is Block-Coordinate Ascent": steps 1–2 solve stationarity conditions,
   they don't ascend 𝓛.
 
 **Tests**
