@@ -272,7 +272,7 @@ $\occ_\pol(s) = (1-\disc) \sum_{t=0}^\infty \disc^t \Pr[s_t = s]$: a visit at ti
 $t$ counts $\disc^t$, and the factor $(1-\disc)$ makes the weights sum to
 one.<a href="test_value_functions.py#test_occupancy_series" title="test_occupancy_series" class="verified" target="_blank">✓</a> Summing the balance equations over $s'$
 gives the same normalization: the total mass $m = \sum_s \occ_\pol(s)$ satisfies
-$m = (1-\disc) + \disc m$, so $m = 1$, and we never need to add a sum-to-one
+$m = (1-\disc) + \disc m$, so $m = 1$,<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a> and we never need to add a sum-to-one
 constraint (but see the average-reward case
 <a href="#vf-generalizations">below</a>). A related reading *ends* the episode
 with probability $1-\disc$ at each step, e.g., by moving to an absorbing state
@@ -424,12 +424,12 @@ $\brestart$.<a href="test_value_functions.py#test_occupancy_and_utility" title="
 
 Also notice what's missing: $\bocc$ dropped out. The Lagrangian is linear in
 $\bocc$, so the multipliers don't depend on where the policy actually goes. We
-can evaluate a policy in states that it never visits. That's why the value
+can evaluate a policy in states that it never visits.<a href="test_value_functions.py#test_evaluation_in_unvisited_states" title="test_evaluation_in_unvisited_states" class="verified" target="_blank">✓</a> That's why the value
 function is a function of *every* state.
 
 **Input variables** ($\pol$): Here's where it pays off. The policy enters
 the Lagrangian only through $\brew_\pol$ and $\bTrans_\pol$, so its
-gradient is
+gradient is<a href="test_value_functions.py#test_lagrangian_gradients" title="test_lagrangian_gradients" class="verified" target="_blank">✓</a>
 
 $$
 \frac{\partial \Lag}{\partial \pol(a \mid s)}
@@ -574,7 +574,7 @@ knows nothing about MDPs carries out the backward pass.
 <details class="derivation" markdown="1">
 <summary>In code</summary>
 
-The same program as before, in PyTorch, with `r`, `p`, `γ` and `I` as tensors, and with `π` and `b` as tensors that require gradients:
+The same program as before, in PyTorch, with `r`, `p`, `γ` and `I` as tensors, and with `π` and `b` as tensors that require gradients:<a href="test_value_functions.py#test_backprop_computes_value_function" title="test_backprop_computes_value_function" class="verified" target="_blank">✓</a>
 
 ```python
 def J(π, b):                                   # the program for J, in torch
@@ -634,7 +634,7 @@ $$
 
 We can recover the original variables from a solution:
 $\occ(s) = \sum_a \freq(s,a)$ and $\pol(a \mid s) = \freq(s,a)/\occ(s).$
-The sum-to-one constraint on $\pol$ is automatic.
+The sum-to-one constraint on $\pol$ is automatic.<a href="test_value_functions.py#test_lp_multipliers_are_optimal_values" title="test_lp_multipliers_are_optimal_values" class="verified" target="_blank">✓</a>
 
 This is a new Lagrangian, for a new (and convex) problem, but its constraints
 are the same balance equations, written in terms of $\freq$, so their
@@ -651,7 +651,7 @@ $$
 \end{align*}
 $$
 
-Setting $\partial_{\freq(s,a)} \Lag = 0$ and solving for the slack gives
+Setting $\partial_{\freq(s,a)} \Lag = 0$ and solving for the slack gives<a href="test_value_functions.py#test_lp_lagrangian_gives_the_dual" title="test_lp_lagrangian_gives_the_dual" class="verified" target="_blank">✓</a>
 
 $$
 \slack(s,a) = \mult(s) - \qval_{\bmult}(s,a)
@@ -759,7 +759,7 @@ walls. [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) showed that pol
 trace out a line segment. In fact, a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\val_\pol(s) = \qval_\pol(s,a)$.
-At $\bval^*$, the tight lines belong to the actions the optimal policy takes and the
+At $\bval^*$, the tight lines belong to the optimal actions and the
 loose ones have slack $\slack^*(s,a) = \val^*(s) - \qval^*(s,a) > 0$, which is complementary slackness.
 
 Hover over (or tap) a line to see its constraint and its edge of the polytope.
@@ -774,7 +774,7 @@ until it reaches $\bval^*$.
 <summary>Aside: why isn't the value polytope convex?</summary>
 
 In the figure, the gray region is not
-convex, and [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) note that value polytopes generally aren't. The
+convex, and [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) note that value polytopes need not be. The
 one-step lookahead explains why: it says which multipliers are value functions.
 
 <div class="theorem" markdown="1">
@@ -854,7 +854,7 @@ intermediate variables, then for the multipliers, and then for the policy:
 
 Notice that scaling by $\occ(s) \ge 0$ doesn't change which action wins step 3
 (where $\occ(s) = 0$, every action ties, and the greedy one is as good as any), so
-policy iteration can skip step 1 entirely. That's why you never see occupancy
+policy iteration can skip step 1 entirely.<a href="test_value_functions.py#test_policy_iteration_skips_the_occupancy" title="test_policy_iteration_skips_the_occupancy" class="verified" target="_blank">✓</a> That's why you never see occupancy
 measures in policy iteration: they're there, but their only job is to scale
 the gradient, and greedy steps don't care about scale. The steps reach the
 optimum of the linear program, and $\ret_\pol$ never decreases along the way (that's
@@ -908,16 +908,17 @@ $\qval_\pol(s,a) - \qval_{\bmult}(s,a) = \disc \sum_{s'} \trans(s' \mid s,a)
 
 The critic's temporal-difference errors reach the actor through the successor
 representation, so an error in one state biases the policy in every state that
-leads to it. The bias vanishes exactly when the critic has solved the backward
-pass, $\btd = \bzero$.
+leads to it. The bias vanishes when the critic has solved the backward
+pass, $\btd = \bzero$ (though not only then: errors in states that no transition
+enters never reach the actor).<a href="test_value_functions.py#test_bias_can_vanish_with_td_errors" title="test_bias_can_vanish_with_td_errors" class="verified" target="_blank">✓</a>
 
 **Two timescales.** This is why actor–critic methods run the critic on a faster
 timescale than the actor ([Konda and Tsitsiklis, 2000](https://papers.nips.cc/paper_files/paper/1999/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)).
 At $\bocc = \bocc_\pol$, the constraint term is zero,
 so $\Lag$ doesn't depend on $\bmult$ at all. The critic
 isn't optimizing anything; it's solving the stationarity condition
-$\partial_{\bocc} \Lag = 0$, and the actor's step is the
-gradient of $\ret_\pol$ only once that holds. A slow actor sees a critic that has
+$\partial_{\bocc} \Lag = 0$, and once that holds, the actor's step is the
+gradient of $\ret_\pol$. A slow actor sees a critic that has
 nearly caught up with the current policy. Each exact sweep of the backward
 pass, $\bmult \leftarrow \brew_\pol + \disc \bTrans_\pol
 \bmult$, shrinks $\bval_\pol - \bmult$ by a
@@ -1008,7 +1009,7 @@ running average, which gives linear convergence on linear programs
 ([Applegate et al., 2021](https://arxiv.org/abs/2106.04756)), here
 $1/(1-\disc)$. That choice makes sense: $\bval^*$ has entries of size
 $\lVert \rew \rVert/(1-\disc)$, while the primal variables sum to one,
-$\sum_{s,a} \freq(s,a) = 1$.
+$\sum_{s,a} \freq(s,a) = 1$.<a href="test_value_functions.py#test_restarted_pdhg" title="test_restarted_pdhg" class="verified" target="_blank">✓</a>
 (The naive and improved solvers are side by side in
 [saddle_lp.py](https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/saddle_lp.py).)
 
@@ -1021,8 +1022,9 @@ $\sum_{s,a} \freq(s,a) = 1$.
 **Average reward.** For the average reward criterion, drop $\disc$ and $\brestart$
 from the balance equations. Now the balance equations no longer pin down the
 total mass, so we have to add the constraint $\sum_{s,a} \freq(s,a) = 1$, and it
-gets its own multiplier, $\gain$. At the optimum, $\gain^*$ is the optimal average
-reward, and the balance multipliers $\bias^*$ satisfy the average-reward Bellman
+gets its own multiplier, $\gain$. For a unichain MDP (one where every policy has a single recurrent class), at the
+optimum $\gain^*$ is the optimal average reward, and the balance multipliers
+$\bias^*$, which are unique only up to an added constant, satisfy the average-reward Bellman
 equation,<a href="test_value_functions.py#test_average_reward_multiplier_is_gain" title="test_average_reward_multiplier_is_gain" class="verified" target="_blank">✓</a>
 
 $$
@@ -1040,7 +1042,7 @@ conditions.<a href="test_value_functions.py#test_occupancy_is_restart_stationary
 
 **Entropy regularization.** Add $\temp$ times the policy's entropy, weighted by
 the occupancy measure, to the objective: $-\temp \sum_{s,a} \freq(s,a) \log
-\pol(a \mid s)$, which is concave in $\freq$. The same derivation goes through
+\pol(a \mid s)$, which is concave in $\freq$.<a href="test_value_functions.py#test_entropy_term_is_concave" title="test_entropy_term_is_concave" class="verified" target="_blank">✓</a> The same derivation goes through
 with one extra term. Setting
 $\partial_{\freq(s,a)} \Lag = 0$ gives $\temp \log \pol(a \mid s) = \qval_{\bmult}(s,a) -
 \mult(s)$, so the policy is a softmax of $\qval_{\bmult}/\temp$, and its normalization forces
@@ -1155,7 +1157,7 @@ with local quadratic convergence ([Gargiani et al., 2022](https://arxiv.org/abs/
 are the natural policy gradient, which moves toward the greedy action that one
 step of policy iteration would choose ([Kakade, 2002](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html)). And SBEED smooths the Bellman optimality equation into a primal–dual
 problem with convergence guarantees under nonlinear function approximation
-([Dai et al., 2018](https://arxiv.org/abs/1712.10285)).
+([Dai et al., 2018b](https://arxiv.org/abs/1712.10285)).
 
 > Bo Liu, Ji Liu, Mohammad Ghavamzadeh, Sridhar Mahadevan, and Marek Petrik. (2015)
 > [Finite-Sample Analysis of Proximal Gradient TD Algorithms](https://auai.org/uai2015/proceedings/papers/38.pdf). *UAI*.
@@ -1166,7 +1168,7 @@ problem with convergence guarantees under nonlinear function approximation
 > Sham M. Kakade. (2002)
 > [A Natural Policy Gradient](https://papers.nips.cc/paper_files/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html). *NeurIPS*.
 
-> Bo Dai, Albert Shaw, Lihong Li, Lin Xiao, Niao He, Zhen Liu, Jianshu Chen, and Le Song. (2018)
+> Bo Dai, Albert Shaw, Lihong Li, Lin Xiao, Niao He, Zhen Liu, Jianshu Chen, and Le Song. (2018b)
 > [SBEED: Convergent Reinforcement Learning with Nonlinear Function Approximation](https://arxiv.org/abs/1712.10285). *ICML*.
 
 In continuous-time optimal control, the analogous story is Pontryagin's

@@ -228,6 +228,23 @@ def test_occupancy_absorbing_reading():
     assert np.allclose(d, np.eye(S + 1)[S])
 
 
+def test_evaluation_in_unvisited_states():
+    """The backward pass doesn't involve δ, so it evaluates the policy in states it never visits:
+    here no transition enters state 0 and p0(0) = 0, so δ_π(0) = 0, yet λ(0) from ∂_δ L = 0 is
+    still the expected discounted reward from state 0 (summed as a series, independently)."""
+    M = MDP()
+    M.p[:, :, 0] = 0; M.p /= M.p.sum(axis=2, keepdims=True)
+    M.p0[0] = 0; M.p0 /= M.p0.sum()
+    π = M.policy()
+    assert np.isclose(M.δ_π(π)[0], 0)
+    λ = np.linalg.solve(M.I - M.γ * M.P_π(π), M.r_π(π))     # ∂_δ L = r_π + γ P_π λ - λ = 0
+    assert np.allclose(M.grad_L(π, M.rng.uniform(0, 1, M.S), λ)[1], 0)   # for any δ
+    P, r, x = M.P_π(π), M.r_π(π), M.I[0]
+    series = 0
+    for t in range(2000): series += M.γ**t * x @ r; x = x @ P
+    assert np.isclose(λ[0], series)
+
+
 def test_lagrangian_gradients():
     "The partial derivatives of L match finite differences."
     M = MDP()
@@ -444,6 +461,23 @@ def test_optimal_value_is_marginal_value():
     assert np.allclose(fd_grad(J_star, M.b, eps=1e-4), M.v_star(), atol=1e-6)
 
 
+def test_lp_lagrangian_gives_the_dual():
+    """For the LP's Lagrangian L(μ, λ, η) = Σ μ r + Σ_s' λ(s')(b(s') + γ Σ μ p - Σ_a μ(s',a)) + Σ η μ,
+    ∂L/∂μ(s,a) = q_λ(s,a) - λ(s) + η(s,a) at every μ, λ, η.  L is linear in μ, so it is bounded
+    in μ only where that coefficient is zero, i.e., η = λ - q_λ; there every μ term cancels and
+    L = bᵀλ, the dual objective."""
+    M = MDP()
+    def L(μ, λ, η):
+        return ((μ * M.r).sum() + λ @ (M.b + M.γ * np.einsum('sa,sat->t', μ, M.p) - μ.sum(1))
+                + (η * μ).sum())
+    μ, λ, η = M.rng.uniform(0, 1, (M.S, M.A)), M.rng.normal(size=M.S), M.rng.uniform(0, 1, (M.S, M.A))
+    assert np.allclose(fd_grad(lambda x: L(x, λ, η), μ), M.q(λ) - λ[:, None] + η, atol=1e-8)
+    η = M.slack(λ)                                          # η = λ - q_λ
+    assert np.allclose(fd_grad(lambda x: L(x, λ, η), μ), 0, atol=1e-8)
+    for _ in range(5):
+        assert np.isclose(L(M.rng.uniform(0, 1, (M.S, M.A)), λ, η), M.b @ λ)
+
+
 def test_dual_lp_without_full_support():
     """If p0(s) = 0 for some s, v* still solves the dual LP, but other solutions can differ from
     v* off the states that p0 reaches by optimal actions.  On those states every dual optimum
@@ -509,6 +543,15 @@ def test_least_element():
     for _ in range(50):
         λ1, λ2 = feasible_above(), feasible_above()
         assert np.all(M.slack(np.minimum(λ1, λ2)) >= -1e-10)
+    for _ in range(50):                                   # feasible points not built above v*:
+        λ = v + M.rng.normal(scale=5, size=M.S)          # start partly below v* and raise
+        assert np.any(λ < v)                              # λ <- max(λ, Tλ) until λ >= Tλ
+        for _ in range(5000):
+            new = np.maximum(λ, M.q(λ).max(axis=1))
+            if np.allclose(new, λ, atol=0, rtol=0): break
+            λ = new
+        assert np.all(M.slack(λ) >= -1e-10)                # feasible
+        assert np.all(λ >= v - 1e-9)                       # and above v*
     policies = set()
     for _ in range(10):
         M.p0 = M.rng.dirichlet(np.full(M.S, 0.3)) + 1e-6; M.p0 /= M.p0.sum()
@@ -644,6 +687,25 @@ def test_policy_iteration_is_block_coordinate():
     assert len(Js) < 20
 
 
+def test_policy_iteration_skips_the_occupancy():
+    """Scaling by δ(s) >= 0 doesn't change step 3: greedy in q_π gives the same iterates as greedy
+    in δ_π q_π.  Where δ_π(s) = 0 (no transition enters state 0 and p0(0) = 0), the two can
+    choose different actions there, but the returns are the same at every iteration."""
+    for unvisited in (False, True):
+        M = MDP()
+        if unvisited:
+            M.p[:, :, 0] = 0; M.p /= M.p.sum(axis=2, keepdims=True)
+            M.p0[0] = 0; M.p0 /= M.p0.sum()
+        π1 = π2 = M.policy()
+        for _ in range(30):
+            π1 = greedy(M.q_π(π1))                                    # usual policy iteration
+            π2 = greedy(M.δ_π(π2)[:, None] * M.q_π(π2))               # step 3 with δ
+            assert np.isclose(M.J(π1), M.J(π2))
+            if not unvisited:
+                assert np.allclose(π1, π2)
+        assert np.isclose(M.J(π1), (M.lp()[0] * M.r).sum())
+
+
 def test_actor_critic_bias():
     """With critic multipliers λ, the actor steps along ∂L/∂π(a|s) = δ_π(s) q_λ(s,a).  Its error is
     the indirect effect: dJ_π/dπ(a|s) - δ_π(s) q_λ(s,a) = γ δ_π(s) Σ_s' p(s'|s,a) (M_π e)(s'),
@@ -661,6 +723,19 @@ def test_actor_critic_bias():
     assert np.allclose(fd_grad(M.J, π) - actor, bias, atol=1e-8)
 
 
+def test_bias_can_vanish_with_td_errors():
+    """The bias vanishes when e = 0, but not only then: it is γ δ_π(s) Σ_s' p(s'|s,a)(v_π - λ)(s'),
+    so a critic error in a state that no transition enters (state 0 here) is invisible to the actor."""
+    M = MDP()
+    M.p[:, :, 0] = 0; M.p /= M.p.sum(axis=2, keepdims=True)
+    π = M.policy()
+    δ, v = M.δ_π(π), M.v_π(π)
+    λ = v + M.I[0]                                         # wrong only in state 0
+    e = M.r_π(π) + M.γ * M.P_π(π) @ λ - λ
+    assert not np.allclose(e, 0)
+    assert np.allclose(fd_grad(M.J, π), M.grad_L(π, δ, λ)[0], atol=1e-8)   # no bias
+
+
 def test_critic_sweeps():
     """K sweeps of the backward pass, λ <- r_π + γ P_π λ, shrink v_π - λ by γ per sweep in the max
     norm, so the actor's bias is at most γ^(K+1) δ_π(s) ‖v_π - λ_0‖∞.  K = ∞ is exact."""
@@ -669,7 +744,9 @@ def test_critic_sweeps():
     δ, v, γ = M.δ_π(π), M.v_π(π), M.γ
     λ = λ0 = np.zeros(M.S)
     for K in range(1, 60):
+        prev = np.abs(v - λ).max()
         λ = M.r_π(π) + γ * M.P_π(π) @ λ
+        assert np.abs(v - λ).max() <= γ * prev + 1e-12      # each sweep shrinks the error by γ
         bias = δ[:, None] * (M.q_π(π) - M.q(λ))
         assert np.all(np.abs(bias) <= γ**(K + 1) * δ[:, None] * np.abs(v - λ0).max() + 1e-12)
 
@@ -746,6 +823,9 @@ def test_restarted_pdhg():
         μh, λh = np.maximum(μ + α * (r - K.T @ λ), 0), λ - α * (b - K @ μ)
         return np.maximum(μ + α * (r - K.T @ λh), 0), λ - α * (b - K @ μh)
     assert products(extragradient, 4, 40000) is None
+    μ, λ = np.zeros(S * A), np.zeros(S)
+    for _ in range(40000 // 4): μ, λ = extragradient(μ, λ)
+    assert np.abs(λ - v_star).max() > 0.75 * np.abs(v_star).max()   # hardly closer than λ = 0
     α, ω = 0.9 / np.linalg.norm(K, 2), 1 / (1 - γ)
     st = dict(n=0, sum_μ=0, sum_λ=0, e0=kkt(np.zeros(S * A), np.zeros(S)))
     def restarted_pdhg(μ, λ):
@@ -758,10 +838,10 @@ def test_restarted_pdhg():
             if e <= 0.2 * st['e0']: μ, λ = μ_r, λ_r; st.update(n=0, sum_μ=0, sum_λ=0, e0=e)
         return μ, λ
     n = products(restarted_pdhg, 2, 40000)
-    assert n is not None and n < 6000
+    assert n is not None and 4500 < n < 5500                        # about 5,000
     λ, t = np.zeros(S), 0
     while np.abs(λ - v_star).max() >= 1e-8: λ, t = M.q(λ).max(axis=1), t + 1   # value iteration
-    assert t < 250
+    assert 180 < t < 210                                            # about 200
     π_star = greedy(M.q(v_star))                    # why ω = 1/(1-γ): the scales of μ* and v*
     assert np.isclose((M.δ_π(π_star)[:, None] * π_star).sum(), 1)      # Σ μ* = 1
     assert np.abs(v_star).max() <= np.abs(M.r).max() / (1 - γ)          # |v*| <= ‖r‖/(1-γ)
@@ -771,12 +851,14 @@ def test_restarted_pdhg():
 # Generalizations
 
 def test_average_reward_multiplier_is_gain():
-    """Average reward: drop γ and b, and add Σ μ = 1.  Its multiplier is the optimal gain g*, and
+    """Average reward (unichain): drop γ and b, and add Σ μ = 1.  Its multiplier is the optimal gain g*, and
     the balance multipliers h* satisfy  g* + h*(s) = max_a r(s,a) + Σ_s' p(s'|s,a) h*(s')."""
     M = MDP()                     # dense random p makes every policy ergodic
     μ, y, _ = M.lp(average=True)
     h, g = y[:M.S], y[M.S]
     assert np.isclose(g, (μ * M.r).sum())
+    assert np.allclose(g + h, (M.r + M.p @ h).max(axis=1), atol=1e-8)
+    h = h + 1                     # unique only up to an added constant
     assert np.allclose(g + h, (M.r + M.p @ h).max(axis=1), atol=1e-8)
 
 
@@ -806,6 +888,17 @@ def test_entropy_regularized():
     for _ in range(20):
         assert J_τ(M.policy()) <= J_τ(π) + 1e-12
 
+
+
+def test_entropy_term_is_concave():
+    """-τ Σ μ(s,a) log π(a|s), with π = μ/Σ_a μ, is concave in μ (it is a sum of perspectives of
+    the entropy).  Check midpoint concavity at random pairs."""
+    M = MDP()
+    τ = 0.3
+    H = lambda μ: -τ * (μ * np.log(μ / μ.sum(axis=1, keepdims=True))).sum()
+    for _ in range(200):
+        μ1, μ2 = M.rng.uniform(0, 1, (2, M.S, M.A)) ** 3 + 1e-9
+        assert H((μ1 + μ2) / 2) >= (H(μ1) + H(μ2)) / 2 - 1e-12
 
 
 def test_gradient_td_auxiliary_is_dual_variable():

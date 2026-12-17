@@ -138,61 +138,66 @@ Three passes (cold reader, claim coverage, citations). Line numbers as of 77e209
 Items marked (checked) were verified by hand.
 
 **Errors**
-- E1 (checked) L911, L920: "The bias vanishes exactly when … $\btd = \bzero$" is false in the
+- [ ] "No progress in 40,000 matrix–vector products" (PDHG paragraph): extragradient
+  takes ‖λ − v*‖∞ from 7.4 to 5.8, so "little progress" is accurate. Test now asserts > 75%.
+- [x] E1 (checked) L911, L920: "The bias vanishes exactly when … $\btd = \bzero$" is false in the
   "only if" direction: the bias is γδ(s) Σ p(s'|s,a)(v_π − λ)(s'), which is zero whenever
   v_π − λ is supported on states no transition enters. Say "vanishes when"; same for "only
   once that holds". Add a counterexample test.
-- E2 (checked) L409: "Both come from the one term that couples the two blocks,
+- [ ] E2 (checked) L409: "Both come from the one term that couples the two blocks,
   γδᵀP_πλ". The −δᵀλ term couples them too; it's the bilinear part −δᵀ(I − γP_π)λ.
-- E3 (checked) L1021–1030, average reward: g* is the optimal average reward and h* solves
+- [x] E3 (checked) L1021–1030, average reward: g* is the optimal average reward and h* solves
   the Bellman equation for unichain MDPs; h* is unique only up to a constant. Say so.
-- E4 (checked) L1158: SBEED is "Dai et al., 2018" in Further Reading but "2018b" in prose;
+- [x] E4 (checked) L1158: SBEED is "Dai et al., 2018" in Further Reading but "2018b" in prose;
   2018a (Dual-AC) has no entry.
-- E5 (checked) L777: Dadashi et al. say value polytopes are "possibly non-convex", not that
+- [x] E5 (checked) L777: Dadashi et al. say value polytopes are "possibly non-convex", not that
   they "generally aren't". Say "need not be".
-- E6 (checked) L762: with ties, more lines are tight than the optimal policy's actions: say
+- [x] E6 (checked) L762: with ties, more lines are tight than the optimal policy's actions: say
   "the tight lines belong to optimal actions".
 
 **Gaps for a reader**
-- Dual objective (L654–669): no line says why it is bᵀλ (𝓛 is linear in μ, so sup is
+- [ ] Dual objective (L654–669): no line says why it is bᵀλ (𝓛 is linear in μ, so sup is
   finite only when the coefficients vanish, and then 𝓛 = bᵀλ).
-- q* is used (L679–690) but defined only in the glossary.
-- "adjoint" (L569) is defined only inside the collapsed backprop proof.
-- L347 "set the partial derivatives to zero, one variable type at a time": the π block
+- [ ] q* is used (L679–690) but defined only in the glossary.
+- [ ] "adjoint" (L569) is defined only inside the collapsed backprop proof.
+- [ ] L347 "set the partial derivatives to zero, one variable type at a time": the π block
   isn't set to zero.
-- L440 "a different *kind* of derivative" reads as a contradiction; say partial = total.
-- L244 code comment "the average reward under δ": collides with the average-reward
-  criterion; say "expected reward".
-- "Extra unit of probability" (L133, L518, L564): a reader thinks p₀, but dJ/dp₀ = (1−γ)v.
-- L490 "That's the whole proof. Compare it…" points at a collapsed proof; uncollapse the
+- [ ] L440 "a different *kind* of derivative" reads as a contradiction; say partial = total.
+- [x] L244 code comment "the average reward under δ": WONTFIX, it is deliberate (the next
+  paragraph says the discounted objective is an average reward).
+- [ ] "Extra unit of probability" (L133, L518, L564): a reader thinks p₀, but dJ/dp₀ = (1−γ)v.
+- [ ] L490 "That's the whole proof. Compare it…" points at a collapsed proof; uncollapse the
   PG proof (8 lines, the centerpiece)?
-- L285: the program is introduced as argmax_π, but π is fixed for the next 300 lines.
-- Intro and Summary lists of generalizations omit constrained MDPs and other DPs.
-- L145, L1102 "the negated advantage is the slack": at the optimum.
-- L829: one main-thread sentence on why J* is linear in b (v* solves the dual for every
+- [ ] L285: the program is introduced as argmax_π, but π is fixed for the next 300 lines.
+- [ ] Intro and Summary lists of generalizations omit constrained MDPs and other DPs.
+- [ ] L145, L1102 "the negated advantage is the slack": at the optimum.
+- [ ] L829: one main-thread sentence on why J* is linear in b (v* solves the dual for every
   b > 0) would make the envelope footnote self-contained.
 
 **Tone** (judgment calls)
-- The "X is not just A. It's B" pattern (L827–831, L566, L1088, title).
-- L388 "*Key observation*: … It is *exactly* the Bellman equation!"
-- L987 "its toolbox comes for free", followed by a 25× loss to value iteration.
-- L914 "This is why actor–critic methods run the critic on a faster timescale" → "This
+- [ ] The "X is not just A. It's B" pattern (L827–831, L566, L1088, title).
+- [ ] L388 "*Key observation*: … It is *exactly* the Bellman equation!"
+- [ ] L987 "its toolbox comes for free", followed by a 25× loss to value iteration.
+- [ ] L914 "This is why actor–critic methods run the critic on a faster timescale" → "This
   gives a reason"; L1064 "Nothing here was specific to reinforcement learning" (the LP half
   is MDP-specific).
-- "Policy Iteration Is Block-Coordinate Ascent": steps 1–2 solve stationarity conditions,
+- [ ] "Policy Iteration Is Block-Coordinate Ascent": steps 1–2 solve stationarity conditions,
   they don't ascend 𝓛.
 
 **Tests**
-- Pills missing where a test already checks the claim: ∂𝓛/∂π = δq_λ (L434,
-  test_lagrangian_gradients); the "In code" aside (L577, test_backprop_computes_value_function);
-  PDHG aside sizes (L1009, test_restarted_pdhg); recovering δ, π from μ (L635); total mass 1
-  footnote (L273, test_occupancy_and_utility).
-- New tests: η = λ − q_λ at random λ (L654); evaluation in an unvisited state (L425); PI
-  greedy in q_π equals greedy in δq_π (L855); entropy term concave in μ (L1042); E1's
-  counterexample.
-- Weak tests: test_least_element only samples λ ≥ v* by construction; test_restarted_pdhg
-  asserts looser bounds than "no progress in 40,000", "about 5,000", "about 200";
-  test_critic_sweeps doesn't check the per-sweep γ contraction.
+- [x] Pill: ∂𝓛/∂π = δ q_λ (L434) → test_lagrangian_gradients.
+- [x] Pill: the "In code" aside (L577) → test_backprop_computes_value_function.
+- [x] Pill: PDHG aside, v* entries of size ‖r‖/(1−γ) and Σμ = 1 (L1009) → test_restarted_pdhg.
+- [x] Pill: recovering δ and π from μ (L635) → test_lp_multipliers_are_optimal_values.
+- [x] Pill: total mass 1 footnote (L273) → test_occupancy_and_utility.
+- [x] New test: η = λ − q_λ at random λ (L654).
+- [x] New test: evaluation in a state the policy never visits (L425).
+- [x] New test: greedy in q_π equals greedy in δ q_π, including δ(s) = 0 (L855).
+- [x] New test: the entropy term is concave in μ (L1042).
+- [x] New test: E1's counterexample (bias zero, TD error not).
+- [x] Tighten test_least_element: sample feasible λ that are not built as v* + u.
+- [x] Tighten test_restarted_pdhg to match "no progress in 40,000", "about 5,000", "about 200".
+- [x] Tighten test_critic_sweeps: check the per-sweep γ contraction.
 
 **Citations: fine.** All links resolve, and no misattributions. Notes: Manne (1960) is the
 average-cost LP (discounted: d'Epenoux, 1963); Altman's DOI resolves to the 2021 reprint;
