@@ -1,6 +1,5 @@
 title: Value Functions Are Not Just Expected Returns
-date: 2026-12-11
-status: draft
+date: 2026-12-18
 comments: true
 tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-function-theorem, gradient
 
@@ -119,8 +118,6 @@ tags: RL, Lagrange-multipliers, optimization, linear-programming, implicit-funct
 \gain^* :: The optimal average reward: the optimal multiplier on the normalization constraint.
 \bias^* :: The optimal balance multipliers for the average-reward problem, which satisfy the average-reward Bellman equation.
 </symbols>
-
-<div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; margin-bottom: 1.5em; border-radius: 4px; font-size: 0.95em;"><p style="margin: 0;"><strong>Draft</strong> — This article is a work in progress. Content may change.</p></div>
 
 The value function is usually introduced as an expected return: $\val_\pol(s)$ is
 the expected discounted reward of following the policy $\pol$ from state $s$.
