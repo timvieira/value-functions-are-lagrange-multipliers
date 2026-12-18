@@ -363,7 +363,8 @@ $$
 So $\bocc$ must be the occupancy measure,
 $\bocc = \bocc_\pol$.<a href="test_value_functions.py#test_forward_pass_is_occupancy" title="test_forward_pass_is_occupancy" class="verified" target="_blank">✓</a>
 This is the **forward pass**: it computes the intermediate variables from the
-inputs.
+inputs. (The names come from backpropagation, and the connection becomes literal
+[shortly](#what-does-the-multiplier-mean).)
 
 **Intermediate variables** ($\bocc$): Setting the gradient with
 respect to the intermediate variables to zero tells us what to do with the
@@ -421,10 +422,9 @@ Note that $\bval_\pol$ keeps its usual, unnormalized definition: the
 $(1-\disc)$ in $\ret_\pol$ lives in
 $\brestart$.<a href="test_value_functions.py#test_occupancy_and_utility" title="test_occupancy_and_utility" class="verified" target="_blank">✓</a>
 
-Also notice what's missing: $\bocc$ dropped out. The Lagrangian is linear in
+Also, $\bocc$ dropped out. The Lagrangian is linear in
 $\bocc$, so the multipliers don't depend on where the policy actually goes. We
-can evaluate a policy in states that it never visits.<a href="test_value_functions.py#test_evaluation_in_unvisited_states" title="test_evaluation_in_unvisited_states" class="verified" target="_blank">✓</a> That's why the value
-function is a function of *every* state.
+can evaluate a policy in states that it never visits.<a href="test_value_functions.py#test_evaluation_in_unvisited_states" title="test_evaluation_in_unvisited_states" class="verified" target="_blank">✓</a>
 
 **Input variables** ($\pol$): Here's where it pays off. The policy enters
 the Lagrangian only through $\brew_\pol$ and $\bTrans_\pol$, so its
@@ -495,7 +495,8 @@ $\sum_{s,a} \occ_\pol(s)\, \pol(a \mid s) \left( \qval_\pol(s,a) - \val_\pol(s) 
 <a id="wheres-the-advantage"></a>*Where's the advantage?* The constraint has more than one correct way to write
 it. Since $\sum_a \pol(a \mid s) = 1$, we could have written its left-hand side
 as $\sum_{a} \occ(s')\, \pol(a \mid s')$ instead of $\occ(s')$. That
-Lagrangian has the same multipliers, but its gradient with respect to the
+Lagrangian has the same multipliers (its derivative with respect to $\occ(s')$
+is $\sum_a \pol(a \mid s') = 1$, as before), but its gradient with respect to the
 policy is $\occ_\pol(s) \left( \qval_\pol(s,a) - \val_\pol(s) \right)$ instead of $\occ_\pol(s)\,
 \qval_\pol(s,a)$.<a href="test_value_functions.py#test_equivalent_constraint_gives_advantage" title="test_equivalent_constraint_gives_advantage" class="verified" target="_blank">✓</a>
 The two differ by $\occ_\pol(s)\, \val_\pol(s)$, which is the same for every
@@ -849,7 +850,7 @@ intermediate variables, then for the multipliers, and then for the policy:
    $\occ(s)\, \qval_\pol(s,a)$, so the maximizer puts all its mass on $\arg\max_a
    \qval_\pol(s,a)$ (policy improvement).
 
-Notice that scaling by $\occ(s) \ge 0$ doesn't change which action wins step 3
+Scaling by $\occ(s) \ge 0$ doesn't change which action wins step 3
 (where $\occ(s) = 0$, every action ties, and the greedy one is as good as any), so
 policy iteration can skip step 1 entirely.<a href="test_value_functions.py#test_policy_iteration_skips_the_occupancy" title="test_policy_iteration_skips_the_occupancy" class="verified" target="_blank">✓</a> That's why you never see occupancy
 measures in policy iteration: they're there, but their only job is to scale
@@ -874,7 +875,14 @@ How wrong is this step when the critic is wrong? The total derivative already
 told us: the error is the indirect effect, and its coefficient is
 $\partial_{\bocc} \Lag = \brew_\pol + \disc \bTrans_\pol
 \bmult - \bmult$, which is the critic's **expected
-temporal-difference error**. Call it $\btd$.
+temporal-difference error**. Call it $\btd$. The other factor of the indirect effect is
+
+$$
+\frac{\mathrm{d}\occ_\pol(s'')}{\mathrm{d}\pol(a \mid s)} = \disc\, \occ_\pol(s) \sum_{s'} \trans(s' \mid s,a)\, \sr_\pol(s', s'')
+$$
+
+since extra probability on $a$ in $s$ sends mass to each $s'$, and the successor
+representation carries it on from there.<a href="test_value_functions.py#test_occupancy_derivative" title="test_occupancy_derivative" class="verified" target="_blank">✓</a>
 
 <div class="theorem" markdown="1">
 

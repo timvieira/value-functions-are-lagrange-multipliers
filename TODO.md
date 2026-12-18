@@ -210,12 +210,12 @@ the NeurIPS year rule is "proceedings year" (2017 and 2021 are right for Barreto
       compatible critic) onto two lines.
 - [x] Code section pass: the excerpt matches (test_code_section_quotes_the_source enforces it);
       tests reordered to follow the post, as the Code table says.
-- [ ] "That's why the value function is a function of *every* state" (backward pass) overreaches:
+- [x] "That's why the value function is a function of *every* state" (backward pass) overreaches:
       the usual definition already covers every state.
-- [ ] Critic bias: "The total derivative already told us…", then a different proof. One line
+- [x] Critic bias: "The total derivative already told us…", then a different proof. One line
       (dδ_π/dπ in terms of M_π) would connect them.
-- [ ] "Where's the advantage?": one sentence on why the multipliers are unchanged.
-- [ ] "Forward pass" and "backward pass" are named before the autodiff connection.
-- [ ] Repetition pass: light. Three "Notice"s and two "Here's"; two trims drafted.
+- [x] "Where's the advantage?": one sentence on why the multipliers are unchanged.
+- [x] "Forward pass" and "backward pass" are named before the autodiff connection.
+- [x] Repetition pass: light. Three "Notice"s and two "Here's"; two trims drafted.
 
 Then the publication checklist (issue #8): review the glossary first, then publish.
