@@ -719,6 +719,21 @@ def test_policy_iteration_is_block_coordinate():
     assert len(Js) < 20
 
 
+def test_occupancy_derivative():
+    """dδ_π(s'')/dπ(a|s) = γ δ_π(s) Σ_s' p(s'|s,a) M_π(s', s''): extra probability on a in s sends
+    mass γ δ_π(s) p(s'|s,a) to each s', and M_π carries it on.  So the indirect effect,
+    Σ_s'' e(s'') dδ_π(s'')/dπ(a|s), is γ δ_π(s) Σ_s' p(s'|s,a) (M_π e)(s')."""
+    M = MDP()
+    π = M.policy()
+    δ, γ = M.δ_π(π), M.γ
+    M_π = np.linalg.inv(M.I - γ * M.P_π(π))
+    dδ = fd_grad(M.δ_π, π)                                 # [s'', s, a]
+    assert np.allclose(dδ, np.einsum('s,sat,tu->usa', γ * δ, M.p, M_π), atol=1e-8)
+    λ = M.v_π(π) + M.rng.normal(size=M.S)
+    e = M.grad_L(π, δ, λ)[1]
+    assert np.allclose(np.einsum('u,usa->sa', e, dδ), γ * δ[:, None] * (M.p @ (M_π @ e)), atol=1e-8)
+
+
 def test_actor_critic_bias():
     """With critic multipliers λ, the actor steps along ∂L/∂π(a|s) = δ_π(s) q_λ(s,a).  Its error is
     the indirect effect: dJ_π/dπ(a|s) - δ_π(s) q_λ(s,a) = γ δ_π(s) Σ_s' p(s'|s,a) (M_π e)(s'),

@@ -216,6 +216,6 @@ the NeurIPS year rule is "proceedings year" (2017 and 2021 are right for Barreto
       (dδ_π/dπ in terms of M_π) would connect them.
 - [ ] "Where's the advantage?": one sentence on why the multipliers are unchanged.
 - [ ] "Forward pass" and "backward pass" are named before the autodiff connection.
-- [ ] Repetition pass: phrases and points echoed across sections.
+- [ ] Repetition pass: light. Three "Notice"s and two "Here's"; two trims drafted.
 
 Then the publication checklist (issue #8): review the glossary first, then publish.
