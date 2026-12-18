@@ -728,16 +728,7 @@ and it still solves the dual program, but the dual program can have other
 solutions. The uniqueness step pins $\bmult$ down only where
 $\occ_{\pol^*}(s) > 0$: every dual optimum equals $\bval^*$ on the states that
 $\init$ reaches by taking optimal actions, and elsewhere it can be anything
-feasible.<a href="test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank">✓</a><footnote>Why doesn't the
-dual's solution depend on $\brestart$? The dual constraints say $\bmult \ge
-\Bellman\bmult$, where $\Bellman$ is the Bellman optimality operator: the right
-side of the Bellman optimality equation, with $\bmult$ in place of
-$\bval^*$. $\Bellman$ is monotone and a $\disc$-contraction with fixed point
-$\bval^*$, so every feasible $\bmult$ satisfies $\bmult \ge
-\Bellman\bmult \ge \Bellman^2\bmult \ge \cdots \to \bval^*$. So $\bval^*$ is
-the least element of the dual feasible set, every $\brestart > 0$ picks it out,
-and the same policy is optimal from every start
-distribution.<a href="test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank">✓</a></footnote>
+feasible.<a href="test_value_functions.py#test_dual_lp_without_full_support" title="test_dual_lp_without_full_support" class="verified" target="_blank">✓</a>
 
 </details>
 
@@ -755,8 +746,7 @@ duality in coordinates: $\ret_\pol = \brestart^\top \bval_\pol \le \brestart^\to
 \bmult$.<a href="test_value_functions.py#test_value_polytope_and_dual_region" title="test_value_polytope_and_dual_region" class="verified" target="_blank">✓</a>
 The dotted line is the level set $\brestart^\top \bmult = \ret^*$: it supports both
 regions at $\bval^*$, and that is strong duality. The two regions also share their
-walls. [Dadashi et al. (2019)](https://arxiv.org/abs/1901.11524) showed that policies that agree in every state but one
-trace out a line segment. In fact, a policy that always plays $a$ in state $s$
+walls: a policy that always plays $a$ in state $s$
 has its value function on the line where the dual constraint for $(s, a)$
 holds with equality: the constraint is tight because $\val_\pol(s) = \qval_\pol(s,a)$.
 At $\bval^*$, the tight lines belong to the optimal actions and the
@@ -825,9 +815,15 @@ averaged values.<a href="test_value_functions.py#test_value_polytope_is_not_conv
 </details>
 
 So the optimal value function is also the multiplier on the balance
-constraints: the marginal value of probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a><footnote>This is the [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem): the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in. Here it holds exactly:
-$\bval^*$ solves the dual for every $\brestart > 0$, so $\ret^* = \brestart^\top \bval^*$ is
-linear in $\brestart$.</footnote> The Bellman
+constraints: the marginal value of probability in each state.<a href="test_value_functions.py#test_optimal_value_is_marginal_value" title="test_optimal_value_is_marginal_value" class="verified" target="_blank">✓</a><footnote>This is the [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem): the derivative of an optimal value with respect to the problem's data is the multiplier on the constraint that data appears in. Here it holds exactly,
+because $\bval^*$ solves the dual for every $\brestart > 0$: the dual constraints say
+$\bmult \ge \Bellman\bmult$, where $\Bellman$ is the Bellman optimality operator (the right
+side of the Bellman optimality equation, with $\bmult$ in place of $\bval^*$), and
+$\Bellman$ is monotone and a $\disc$-contraction with fixed point $\bval^*$, so every
+feasible $\bmult$ satisfies $\bmult \ge \Bellman\bmult \ge \Bellman^2\bmult \ge \cdots \to \bval^*$.
+So $\bval^*$ is the least element of the dual feasible set, every $\brestart > 0$ picks
+it out, and $\ret^* = \brestart^\top \bval^*$ is linear in $\brestart$. (The same policy is
+optimal from every start distribution, too.)<a href="test_value_functions.py#test_least_element" title="test_least_element" class="verified" target="_blank">✓</a></footnote> The Bellman
 optimality equation, in turn, is dual feasibility plus complementary
 slackness.
 
