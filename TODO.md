@@ -218,4 +218,4 @@ the NeurIPS year rule is "proceedings year" (2017 and 2021 are right for Barreto
 - [x] "Forward pass" and "backward pass" are named before the autodiff connection.
 - [x] Repetition pass: light. Three "Notice"s and two "Here's"; two trims drafted.
 
-Then the publication checklist (issue #8): review the glossary first, then publish.
+PUBLISHED 2026-12-18 (draft status and banner removed; blog stub dated; added to blog_posts.yaml). Publication checklist: issue #8.
