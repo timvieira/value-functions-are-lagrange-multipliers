@@ -634,7 +634,7 @@ $\class{sym-57}{\freq^*}(s,a) > 0$ only where $\class{sym-47}{\qval^*}(s,a) = \c
 </details>
 </div>
 <details class="derivation">
-<summary>Aside: what if p<sub>0</sub> misses some states?
+<summary>Aside: what if p₀ misses some states?
 </summary>
 <p>If some states have $\class{sym-8}{\init}(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
@@ -770,8 +770,10 @@ temporal-difference error</strong>. Call it $\class{sym-61}{\btd}$.</p>
 <p><strong>Proposition (critic bias):</strong> For any policy $\class{sym-0}{\pol}$ and any multipliers
 $\class{sym-35}{\bmult}$,<a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank" data-snippets="test_value_functions.py::test_actor_critic_bias">✓</a></p>
 <p>$$
-\frac{\mathrm{d} \class{sym-19}{\ret_\pol}}{\mathrm{d} \class{sym-0}{\pol}(a \mid s)} - \class{sym-25}{\occ_\pol}(s)\, \class{sym-48}{\qval_{\bmult}}(s,a)
-= \class{sym-6}{\disc}\, \class{sym-25}{\occ_\pol}(s) \sum_{s'} \class{sym-7}{\trans}(s' \mid s,a)\, (\class{sym-51}{\bsr_\pol} \class{sym-61}{\btd})(s')
+\begin{align*}
+& \frac{\mathrm{d} \class{sym-19}{\ret_\pol}}{\mathrm{d} \class{sym-0}{\pol}(a \mid s)} - \class{sym-25}{\occ_\pol}(s)\, \class{sym-48}{\qval_{\bmult}}(s,a) \\
+& \qquad = \class{sym-6}{\disc}\, \class{sym-25}{\occ_\pol}(s) \sum_{s'} \class{sym-7}{\trans}(s' \mid s,a)\, (\class{sym-51}{\bsr_\pol} \class{sym-61}{\btd})(s')
+\end{align*}
 $$</p>
 <p>where $\class{sym-51}{\bsr_\pol} \class{sym-61}{\btd} = \class{sym-40}{\bval_\pol} - \class{sym-35}{\bmult}$.</p>
 <details class="derivation">
@@ -814,8 +816,10 @@ equation for it.</p>
 <p>With a parameterized policy $\class{sym-2}{\pol_\param}$, the
 actor uses the critic's $\class{sym-50}{\hat{\qval}}$ only through</p>
 <p>$$
-\sum_{s,a} \class{sym-56}{\freq}(s,a)\, \class{sym-50}{\hat{\qval}}(s,a)\, \frac{\mathrm{d} \log \class{sym-2}{\pol_\param}(a \mid s)}{\mathrm{d} \class{sym-3}{\param}},
-\qquad \class{sym-56}{\freq}(s,a) \defeq \class{sym-25}{\occ_\pol}(s)\, \class{sym-2}{\pol_\param}(a \mid s)
+\begin{align*}
+& \sum_{s,a} \class{sym-56}{\freq}(s,a)\, \class{sym-50}{\hat{\qval}}(s,a)\, \frac{\mathrm{d} \log \class{sym-2}{\pol_\param}(a \mid s)}{\mathrm{d} \class{sym-3}{\param}}, \\
+& \qquad \class{sym-56}{\freq}(s,a) \defeq \class{sym-25}{\occ_\pol}(s)\, \class{sym-2}{\pol_\param}(a \mid s)
+\end{align*}
 $$</p>
 <p>an inner product of $\class{sym-50}{\hat{\qval}}$ with the score features $\mathrm{d} \log
 \class{sym-2}{\pol_\param}(a \mid s) / \mathrm{d}\class{sym-3}{\param}$, weighted by the occupancy measure.

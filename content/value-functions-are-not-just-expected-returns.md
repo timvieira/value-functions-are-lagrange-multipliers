@@ -721,7 +721,7 @@ $\freq^*(s,a) > 0$ only where $\qval^*(s,a) = \val^*(s)$.
 </div>
 
 <details class="derivation" markdown="1">
-<summary>Aside: what if p<sub>0</sub> misses some states?</summary>
+<summary>Aside: what if p₀ misses some states?</summary>
 
 If some states have $\init(s) = 0$, the optimal value function is still unique,
 and it still solves the dual program, but the dual program can have other
@@ -882,8 +882,10 @@ temporal-difference error**. Call it $\btd$.
 $\bmult$,<a href="test_value_functions.py#test_actor_critic_bias" title="test_actor_critic_bias" class="verified" target="_blank">✓</a>
 
 $$
-\frac{\mathrm{d} \ret_\pol}{\mathrm{d} \pol(a \mid s)} - \occ_\pol(s)\, \qval_{\bmult}(s,a)
-= \disc\, \occ_\pol(s) \sum_{s'} \trans(s' \mid s,a)\, (\bsr_\pol \btd)(s')
+\begin{align*}
+& \frac{\mathrm{d} \ret_\pol}{\mathrm{d} \pol(a \mid s)} - \occ_\pol(s)\, \qval_{\bmult}(s,a) \\
+& \qquad = \disc\, \occ_\pol(s) \sum_{s'} \trans(s' \mid s,a)\, (\bsr_\pol \btd)(s')
+\end{align*}
 $$
 
 where $\bsr_\pol \btd = \bval_\pol - \bmult$.
@@ -935,8 +937,10 @@ With a parameterized policy $\pol_\param$, the
 actor uses the critic's $\hat{\qval}$ only through
 
 $$
-\sum_{s,a} \freq(s,a)\, \hat{\qval}(s,a)\, \frac{\mathrm{d} \log \pol_\param(a \mid s)}{\mathrm{d} \param},
-\qquad \freq(s,a) \defeq \occ_\pol(s)\, \pol_\param(a \mid s)
+\begin{align*}
+& \sum_{s,a} \freq(s,a)\, \hat{\qval}(s,a)\, \frac{\mathrm{d} \log \pol_\param(a \mid s)}{\mathrm{d} \param}, \\
+& \qquad \freq(s,a) \defeq \occ_\pol(s)\, \pol_\param(a \mid s)
+\end{align*}
 $$
 
 an inner product of $\hat{\qval}$ with the score features $\mathrm{d} \log

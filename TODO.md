@@ -205,8 +205,11 @@ the NeurIPS year rule is "proceedings year" (2017 and 2021 are right for Barreto
 
 ## Before the read-through (2026-12-18)
 
-- [ ] Phone pass: screenshots at phone width of wide equations, sidenotes and asides.
-- [ ] Code section pass: the `MDP` excerpt in Code matches test_value_functions.py.
+- [x] Phone pass (iPhone 13 width): nothing overflows. Fixed the p₀ aside title (the <sub>
+      broke its flex layout) and split two equations that shrank to 12px (critic bias,
+      compatible critic) onto two lines.
+- [x] Code section pass: the excerpt matches (test_code_section_quotes_the_source enforces it);
+      tests reordered to follow the post, as the Code table says.
 - [ ] "That's why the value function is a function of *every* state" (backward pass) overreaches:
       the usual definition already covers every state.
 - [ ] Critic bias: "The total derivative already told us…", then a different proof. One line
