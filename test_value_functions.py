@@ -176,30 +176,6 @@ def test_occupancy_and_utility():
         assert np.isclose(M.J(π), M.b @ M.v_π(π))
 
 
-def test_derivative_wrt_initial_distribution():
-    "Since b = (1-γ) p0, dJ_π/dp0(s) = (1-γ) v_π(s)."
-    M = MDP()
-    π = M.policy()
-    def J(p0):
-        M.p0 = p0
-        return M.J(π)
-    p0 = M.p0.copy()
-    g = fd_grad(J, p0)
-    M.p0 = p0
-    assert np.allclose(g, (1 - M.γ) * M.v_π(π), atol=1e-8)
-
-
-def test_occupancy_series():
-    "δ_π(s) = (1-γ) Σ_t γ^t Pr[s_t = s]."
-    M = MDP()
-    π = M.policy()
-    δ, p_t = np.zeros(M.S), M.p0.copy()                # p_t = distribution of s_t
-    for t in range(2000):
-        δ += (1 - M.γ) * M.γ**t * p_t
-        p_t = p_t @ M.P_π(π)
-    assert np.allclose(δ, M.δ_π(π))
-
-
 def test_occupancy_is_restart_stationary():
     """δ_π is the stationary distribution of the chain that restarts from p0 with probability 1-γ
     and otherwise follows π and p, so J_π is that chain's long-run average reward per step."""
@@ -225,6 +201,17 @@ def test_occupancy_is_restart_stationary():
     assert np.isclose(total / T, M.J(π), atol=0.01)
 
 
+def test_occupancy_series():
+    "δ_π(s) = (1-γ) Σ_t γ^t Pr[s_t = s]."
+    M = MDP()
+    π = M.policy()
+    δ, p_t = np.zeros(M.S), M.p0.copy()                # p_t = distribution of s_t
+    for t in range(2000):
+        δ += (1 - M.γ) * M.γ**t * p_t
+        p_t = p_t @ M.P_π(π)
+    assert np.allclose(δ, M.δ_π(π))
+
+
 def test_occupancy_absorbing_reading():
     """If the episode instead ends with probability 1-γ (moving to an absorbing state), then δ_π(s)
     is (1-γ) times the expected number of visits to s before the end, but the stationary
@@ -241,23 +228,6 @@ def test_occupancy_absorbing_reading():
     assert np.allclose(d, np.eye(S + 1)[S])
 
 
-def test_evaluation_in_unvisited_states():
-    """The backward pass doesn't involve δ, so it evaluates the policy in states it never visits:
-    here no transition enters state 0 and p0(0) = 0, so δ_π(0) = 0, yet λ(0) from ∂_δ L = 0 is
-    still the expected discounted reward from state 0 (summed as a series, independently)."""
-    M = MDP()
-    M.p[:, :, 0] = 0; M.p /= M.p.sum(axis=2, keepdims=True)
-    M.p0[0] = 0; M.p0 /= M.p0.sum()
-    π = M.policy()
-    assert np.isclose(M.δ_π(π)[0], 0)
-    λ = np.linalg.solve(M.I - M.γ * M.P_π(π), M.r_π(π))     # ∂_δ L = r_π + γ P_π λ - λ = 0
-    assert np.allclose(M.grad_L(π, M.rng.uniform(0, 1, M.S), λ)[1], 0)   # for any δ
-    P, r, x = M.P_π(π), M.r_π(π), M.I[0]
-    series = 0
-    for t in range(2000): series += M.γ**t * x @ r; x = x @ P
-    assert np.isclose(λ[0], series)
-
-
 def test_lagrangian_gradients():
     "The partial derivatives of L match finite differences."
     M = MDP()
@@ -266,21 +236,6 @@ def test_lagrangian_gradients():
     assert np.allclose(dπ, fd_grad(lambda x: M.L(x, δ, λ), π), atol=1e-8)
     assert np.allclose(dδ, fd_grad(lambda x: M.L(π, x, λ), δ), atol=1e-8)
     assert np.allclose(dλ, fd_grad(lambda x: M.L(π, δ, x), λ), atol=1e-8)
-
-
-def test_vector_form():
-    """L(π, δ, λ) = δᵀ r_π + (bᵀ + γ δᵀ P_π - δᵀ) λ.  Both passes use (I - γ P_π)⁻¹, from the left
-    and from the right, and they are the two ways to group J_π = bᵀ (I - γ P_π)⁻¹ r_π."""
-    M = MDP()
-    π = M.policy()
-    P, r, b, γ = M.P_π(π), M.r_π(π), M.b, M.γ
-    δ, λ = M.rng.uniform(0, 1, M.S), M.rng.normal(size=M.S)
-    assert np.isclose(M.L(π, δ, λ), δ @ r + (b + γ * δ @ P - δ) @ λ)
-    G = np.linalg.inv(M.I - γ * P)
-    assert np.allclose(b @ G, M.δ_π(π))                    # forward:  δ_πᵀ = bᵀ G
-    assert np.allclose(G @ r, M.v_π(π))                    # backward: v_π = G r_π
-    assert np.isclose((b @ G) @ r, M.J(π))                 # group left:  δ_πᵀ r_π
-    assert np.isclose(b @ (G @ r), M.J(π))                 # group right: bᵀ v_π
 
 
 def test_forward_pass_is_occupancy():
@@ -304,6 +259,47 @@ def test_backward_pass_is_policy_evaluation():
     assert np.allclose(v, M.v_π(π))
 
 
+def test_vector_form():
+    """L(π, δ, λ) = δᵀ r_π + (bᵀ + γ δᵀ P_π - δᵀ) λ.  Both passes use (I - γ P_π)⁻¹, from the left
+    and from the right, and they are the two ways to group J_π = bᵀ (I - γ P_π)⁻¹ r_π."""
+    M = MDP()
+    π = M.policy()
+    P, r, b, γ = M.P_π(π), M.r_π(π), M.b, M.γ
+    δ, λ = M.rng.uniform(0, 1, M.S), M.rng.normal(size=M.S)
+    assert np.isclose(M.L(π, δ, λ), δ @ r + (b + γ * δ @ P - δ) @ λ)
+    G = np.linalg.inv(M.I - γ * P)
+    assert np.allclose(b @ G, M.δ_π(π))                    # forward:  δ_πᵀ = bᵀ G
+    assert np.allclose(G @ r, M.v_π(π))                    # backward: v_π = G r_π
+    assert np.isclose((b @ G) @ r, M.J(π))                 # group left:  δ_πᵀ r_π
+    assert np.isclose(b @ (G @ r), M.J(π))                 # group right: bᵀ v_π
+
+
+def test_evaluation_in_unvisited_states():
+    """The backward pass doesn't involve δ, so it evaluates the policy in states it never visits:
+    here no transition enters state 0 and p0(0) = 0, so δ_π(0) = 0, yet λ(0) from ∂_δ L = 0 is
+    still the expected discounted reward from state 0 (summed as a series, independently)."""
+    M = MDP()
+    M.p[:, :, 0] = 0; M.p /= M.p.sum(axis=2, keepdims=True)
+    M.p0[0] = 0; M.p0 /= M.p0.sum()
+    π = M.policy()
+    assert np.isclose(M.δ_π(π)[0], 0)
+    λ = np.linalg.solve(M.I - M.γ * M.P_π(π), M.r_π(π))     # ∂_δ L = r_π + γ P_π λ - λ = 0
+    assert np.allclose(M.grad_L(π, M.rng.uniform(0, 1, M.S), λ)[1], 0)   # for any δ
+    P, r, x = M.P_π(π), M.r_π(π), M.I[0]
+    series = 0
+    for t in range(2000): series += M.γ**t * x @ r; x = x @ P
+    assert np.isclose(λ[0], series)
+
+
+def test_policy_gradient_theorem():
+    "dJ_π/dπ(a|s) = ∂L/∂π(a|s) at δ = δ_π, λ = v_π, which is δ_π(s) q_π(s,a)."
+    M = MDP()
+    π = M.policy()
+    dπ = M.grad_L(π, M.δ_π(π), M.v_π(π))[0]
+    assert np.allclose(dπ, M.δ_π(π)[:, None] * M.q_π(π))
+    assert np.allclose(dπ, fd_grad(M.J, π), atol=1e-8)
+
+
 def test_return_is_lagrangian_for_any_multipliers():
     "J_π = L(π, δ_π, λ) for any λ."
     M = MDP()
@@ -325,15 +321,6 @@ def test_total_derivative_is_direct_plus_indirect():
         indirect = np.einsum('t,tsa->sa', dδL, dδ)
         assert np.allclose(total, dπ + indirect, atol=1e-7)
         assert np.allclose(indirect, 0, atol=1e-7) == indirect_vanishes
-
-
-def test_policy_gradient_theorem():
-    "dJ_π/dπ(a|s) = ∂L/∂π(a|s) at δ = δ_π, λ = v_π, which is δ_π(s) q_π(s,a)."
-    M = MDP()
-    π = M.policy()
-    dπ = M.grad_L(π, M.δ_π(π), M.v_π(π))[0]
-    assert np.allclose(dπ, M.δ_π(π)[:, None] * M.q_π(π))
-    assert np.allclose(dπ, fd_grad(M.J, π), atol=1e-8)
 
 
 def test_parameterized_policy_gradient():
@@ -385,6 +372,19 @@ def test_equivalent_constraint_gives_advantage():
     for _ in range(10):                                   # directions tangent to the simplex
         u = M.rng.normal(size=π.shape); u -= u.mean(axis=1, keepdims=True)
         assert np.isclose((g1 * u).sum(), (g2 * u).sum())
+
+
+def test_derivative_wrt_initial_distribution():
+    "Since b = (1-γ) p0, dJ_π/dp0(s) = (1-γ) v_π(s)."
+    M = MDP()
+    π = M.policy()
+    def J(p0):
+        M.p0 = p0
+        return M.J(π)
+    p0 = M.p0.copy()
+    g = fd_grad(J, p0)
+    M.p0 = p0
+    assert np.allclose(g, (1 - M.γ) * M.v_π(π), atol=1e-8)
 
 
 def test_value_is_marginal_value():
@@ -463,17 +463,6 @@ def test_lp_multipliers_are_optimal_values():
     assert np.allclose(M.dual_lp(), v, atol=1e-8)
 
 
-def test_optimal_value_is_marginal_value():
-    """v* is the marginal value of probability: the derivative of the optimal return
-    J* = max_μ Σ μ r, as a function of the restart mass b, is v* (the envelope theorem:
-    dJ*/db is the partial derivative of the Lagrangian, which is the multiplier λ = v*)."""
-    M = MDP()
-    J_star = lambda b: (M.lp(b=b)[0] * M.r).sum()
-    # The optimal policy does not depend on b > 0, so J* = bᵀv* is linear near b and
-    # central differences are exact up to the LP's tolerance.
-    assert np.allclose(fd_grad(J_star, M.b, eps=1e-4), M.v_star(), atol=1e-6)
-
-
 def test_lp_lagrangian_gives_the_dual():
     """For the LP's Lagrangian L(μ, λ, η) = Σ μ r + Σ_s' λ(s')(b(s') + γ Σ μ p - Σ_a μ(s',a)) + Σ η μ,
     ∂L/∂μ(s,a) = q_λ(s,a) - λ(s) + η(s,a) at every μ, λ, η.  L is linear in μ, so it is bounded
@@ -489,6 +478,48 @@ def test_lp_lagrangian_gives_the_dual():
     assert np.allclose(fd_grad(lambda x: L(x, λ, η), μ), 0, atol=1e-8)
     for _ in range(5):
         assert np.isclose(L(M.rng.uniform(0, 1, (M.S, M.A)), λ, η), M.b @ λ)
+
+
+def test_lp_duality_proof():
+    """The proof's steps.  v* is dual feasible; μ* = δ_π* π* is primal feasible with the same
+    objective, so both are optimal (weak duality); and since δ_π* >= b > 0, complementary
+    slackness makes any dual optimum solve the backward pass for π*, so it equals v*."""
+    M = MDP()
+    v, q = M.v_star(), M.q_star()
+    π = greedy(q)
+    assert np.allclose(M.v_π(π), v)                       # a greedy policy attains v*
+    assert np.all(M.slack(v) >= -1e-12)                   # dual feasible
+    δ = M.δ_π(π)
+    μ = δ[:, None] * π
+    assert np.all(μ >= 0)                                 # primal feasible:
+    assert np.allclose(μ.sum(1), M.b + M.γ * np.einsum('sa,sat->t', μ, M.p))
+    assert np.isclose((μ * M.r).sum(), M.b @ v)           # equal objectives
+    assert np.all(δ >= M.b - 1e-15) and np.all(M.b > 0)   # δ_π* >= b > 0
+    # Weak duality: every primal-feasible value is below every dual-feasible value.
+    for _ in range(20):
+        π_ = M.policy()
+        λ = v + M.rng.uniform(0, 1) * np.ones(M.S)        # feasible: slack grows by (1-γ)c
+        assert M.J(π_) <= M.b @ λ + 1e-12
+    # Tight wherever μ* > 0: any such λ solves λ = r_π* + γ P_π* λ, whose only solution is v*.
+    assert np.allclose(np.linalg.solve(M.I - M.γ * M.P_π(π), M.r_π(π)), v)
+
+
+def test_kkt_at_optimum():
+    """The LP's Lagrangian  L(μ, λ, η) = Σ μ r + λ·(b + γ Σ μ p - Σ_a μ) + Σ η μ  is stationary at
+    μ* = δ_π* π*, λ = v*, η = v* - q*, and every other KKT condition holds."""
+    M = MDP()
+    v, q = M.v_star(), M.q_star()
+    π = greedy(q)
+    μ, η = M.δ_π(π)[:, None] * π, M.slack(v)
+
+    def L(μ_, λ, η_):
+        c = M.b + M.γ * np.einsum('sa,sat->t', μ_, M.p) - μ_.sum(axis=1)
+        return (μ_ * M.r).sum() + λ @ c + (η_ * μ_).sum()
+
+    assert np.allclose(fd_grad(lambda x: L(x, v, η), μ), 0, atol=1e-8)    # stationarity
+    assert np.allclose(fd_grad(lambda x: L(μ, x, η), v), 0, atol=1e-8)    # primal feasibility
+    assert np.all(μ >= 0) and np.all(η >= -1e-12)                         # μ >= 0, η >= 0
+    assert np.allclose(μ * η, 0)                                          # complementary slackness
 
 
 def test_dual_lp_without_full_support():
@@ -517,61 +548,6 @@ def test_dual_lp_without_full_support():
         res = linprog(-M.I[s], A_ub=A_ub, b_ub=-M.r.ravel(), A_eq=M.b[None], b_eq=[M.b @ v],
                       bounds=(None, None), method='highs')
         assert res.status == 0 and np.isclose(res.x[s], v[s], atol=1e-6)
-
-
-def test_lp_duality_proof():
-    """The proof's steps.  v* is dual feasible; μ* = δ_π* π* is primal feasible with the same
-    objective, so both are optimal (weak duality); and since δ_π* >= b > 0, complementary
-    slackness makes any dual optimum solve the backward pass for π*, so it equals v*."""
-    M = MDP()
-    v, q = M.v_star(), M.q_star()
-    π = greedy(q)
-    assert np.allclose(M.v_π(π), v)                       # a greedy policy attains v*
-    assert np.all(M.slack(v) >= -1e-12)                   # dual feasible
-    δ = M.δ_π(π)
-    μ = δ[:, None] * π
-    assert np.all(μ >= 0)                                 # primal feasible:
-    assert np.allclose(μ.sum(1), M.b + M.γ * np.einsum('sa,sat->t', μ, M.p))
-    assert np.isclose((μ * M.r).sum(), M.b @ v)           # equal objectives
-    assert np.all(δ >= M.b - 1e-15) and np.all(M.b > 0)   # δ_π* >= b > 0
-    # Weak duality: every primal-feasible value is below every dual-feasible value.
-    for _ in range(20):
-        π_ = M.policy()
-        λ = v + M.rng.uniform(0, 1) * np.ones(M.S)        # feasible: slack grows by (1-γ)c
-        assert M.J(π_) <= M.b @ λ + 1e-12
-    # Tight wherever μ* > 0: any such λ solves λ = r_π* + γ P_π* λ, whose only solution is v*.
-    assert np.allclose(np.linalg.solve(M.I - M.γ * M.P_π(π), M.r_π(π)), v)
-
-
-def test_least_element():
-    """The dual feasible set is closed under elementwise min and has least element v*:
-    every feasible λ satisfies λ >= v*, so every b > 0 picks out the same minimizer and the same
-    optimal policy is optimal from every start distribution."""
-    M = MDP()
-    v = M.v_star()
-    def feasible_above():                                 # v* + u with u >= γ p u for every a
-        u = M.rng.uniform(0, 2, M.S)
-        for _ in range(2000): u = np.maximum(u, M.γ * (M.p @ u).max(axis=1))
-        return v + u
-    for _ in range(50):
-        λ1, λ2 = feasible_above(), feasible_above()
-        assert np.all(M.slack(np.minimum(λ1, λ2)) >= -1e-10)
-    for _ in range(50):                                   # feasible points not built above v*:
-        λ = v + M.rng.normal(scale=5, size=M.S)          # start partly below v* and raise
-        assert np.any(λ < v)                              # λ <- max(λ, Tλ) until λ >= Tλ
-        for _ in range(5000):
-            new = np.maximum(λ, M.q(λ).max(axis=1))
-            if np.allclose(new, λ, atol=0, rtol=0): break
-            λ = new
-        assert np.all(M.slack(λ) >= -1e-10)                # feasible
-        assert np.all(λ >= v - 1e-9)                       # and above v*
-    policies = set()
-    for _ in range(10):
-        M.p0 = M.rng.dirichlet(np.full(M.S, 0.3)) + 1e-6; M.p0 /= M.p0.sum()
-        μ, λ, _ = M.lp()
-        assert np.allclose(λ, v, atol=1e-7)
-        policies.add(tuple(μ.argmax(axis=1)))
-    assert len(policies) == 1
 
 
 def figure_mdp():
@@ -662,43 +638,50 @@ def test_value_polytope_is_not_convex():
         assert np.isclose(M.J(π), (M.J(π1) + M.J(π2)) / 2)
 
 
-def test_kkt_at_optimum():
-    """The LP's Lagrangian  L(μ, λ, η) = Σ μ r + λ·(b + γ Σ μ p - Σ_a μ) + Σ η μ  is stationary at
-    μ* = δ_π* π*, λ = v*, η = v* - q*, and every other KKT condition holds."""
+def test_optimal_value_is_marginal_value():
+    """v* is the marginal value of probability: the derivative of the optimal return
+    J* = max_μ Σ μ r, as a function of the restart mass b, is v* (the envelope theorem:
+    dJ*/db is the partial derivative of the Lagrangian, which is the multiplier λ = v*)."""
     M = MDP()
-    v, q = M.v_star(), M.q_star()
-    π = greedy(q)
-    μ, η = M.δ_π(π)[:, None] * π, M.slack(v)
+    J_star = lambda b: (M.lp(b=b)[0] * M.r).sum()
+    # The optimal policy does not depend on b > 0, so J* = bᵀv* is linear near b and
+    # central differences are exact up to the LP's tolerance.
+    assert np.allclose(fd_grad(J_star, M.b, eps=1e-4), M.v_star(), atol=1e-6)
 
-    def L(μ_, λ, η_):
-        c = M.b + M.γ * np.einsum('sa,sat->t', μ_, M.p) - μ_.sum(axis=1)
-        return (μ_ * M.r).sum() + λ @ c + (η_ * μ_).sum()
 
-    assert np.allclose(fd_grad(lambda x: L(x, v, η), μ), 0, atol=1e-8)    # stationarity
-    assert np.allclose(fd_grad(lambda x: L(μ, x, η), v), 0, atol=1e-8)    # primal feasibility
-    assert np.all(μ >= 0) and np.all(η >= -1e-12)                         # μ >= 0, η >= 0
-    assert np.allclose(μ * η, 0)                                          # complementary slackness
+def test_least_element():
+    """The dual feasible set is closed under elementwise min and has least element v*:
+    every feasible λ satisfies λ >= v*, so every b > 0 picks out the same minimizer and the same
+    optimal policy is optimal from every start distribution."""
+    M = MDP()
+    v = M.v_star()
+    def feasible_above():                                 # v* + u with u >= γ p u for every a
+        u = M.rng.uniform(0, 2, M.S)
+        for _ in range(2000): u = np.maximum(u, M.γ * (M.p @ u).max(axis=1))
+        return v + u
+    for _ in range(50):
+        λ1, λ2 = feasible_above(), feasible_above()
+        assert np.all(M.slack(np.minimum(λ1, λ2)) >= -1e-10)
+    for _ in range(50):                                   # feasible points not built above v*:
+        λ = v + M.rng.normal(scale=5, size=M.S)          # start partly below v* and raise
+        assert np.any(λ < v)                              # λ <- max(λ, Tλ) until λ >= Tλ
+        for _ in range(5000):
+            new = np.maximum(λ, M.q(λ).max(axis=1))
+            if np.allclose(new, λ, atol=0, rtol=0): break
+            λ = new
+        assert np.all(M.slack(λ) >= -1e-10)                # feasible
+        assert np.all(λ >= v - 1e-9)                       # and above v*
+    policies = set()
+    for _ in range(10):
+        M.p0 = M.rng.dirichlet(np.full(M.S, 0.3)) + 1e-6; M.p0 /= M.p0.sum()
+        μ, λ, _ = M.lp()
+        assert np.allclose(λ, v, atol=1e-7)
+        policies.add(tuple(μ.argmax(axis=1)))
+    assert len(policies) == 1
 
 
 # ----------------------------------------------------------------------------
 # Algorithms Are Strategies for the Lagrangian
-
-def test_policy_iteration_is_block_coordinate():
-    """Solve for δ, solve for λ, then maximize L over π in the simplex: policy iteration.  It
-    reaches the LP's optimum, and J_π never decreases."""
-    M = MDP()
-    π, Js = M.policy(), []
-    for _ in range(100):
-        δ, λ = M.δ_π(π), M.v_π(π)                          # ∂_λ L = 0, ∂_δ L = 0
-        Js.append(M.L(π, δ, λ))                            # = J_π
-        new = greedy(M.grad_L(π, δ, λ)[0])                 # L is linear in π(.|s): greedy in δ q
-        if np.allclose(new, π): break
-        π = new
-    μ = M.lp()[0]
-    assert np.all(np.diff(Js) >= -1e-12)
-    assert np.isclose(Js[-1], (μ * M.r).sum())
-    assert len(Js) < 20
-
 
 def test_policy_iteration_skips_the_occupancy():
     """Scaling by δ(s) >= 0 doesn't change step 3: greedy in q_π gives the same iterates as greedy
@@ -717,6 +700,23 @@ def test_policy_iteration_skips_the_occupancy():
             if not unvisited:
                 assert np.allclose(π1, π2)
         assert np.isclose(M.J(π1), (M.lp()[0] * M.r).sum())
+
+
+def test_policy_iteration_is_block_coordinate():
+    """Solve for δ, solve for λ, then maximize L over π in the simplex: policy iteration.  It
+    reaches the LP's optimum, and J_π never decreases."""
+    M = MDP()
+    π, Js = M.policy(), []
+    for _ in range(100):
+        δ, λ = M.δ_π(π), M.v_π(π)                          # ∂_λ L = 0, ∂_δ L = 0
+        Js.append(M.L(π, δ, λ))                            # = J_π
+        new = greedy(M.grad_L(π, δ, λ)[0])                 # L is linear in π(.|s): greedy in δ q
+        if np.allclose(new, π): break
+        π = new
+    μ = M.lp()[0]
+    assert np.all(np.diff(Js) >= -1e-12)
+    assert np.isclose(Js[-1], (μ * M.r).sum())
+    assert len(Js) < 20
 
 
 def test_actor_critic_bias():
@@ -875,6 +875,17 @@ def test_average_reward_multiplier_is_gain():
     assert np.allclose(g + h, (M.r + M.p @ h).max(axis=1), atol=1e-8)
 
 
+def test_entropy_term_is_concave():
+    """-τ Σ μ(s,a) log π(a|s), with π = μ/Σ_a μ, is concave in μ (it is a sum of perspectives of
+    the entropy).  Check midpoint concavity at random pairs."""
+    M = MDP()
+    τ = 0.3
+    H = lambda μ: -τ * (μ * np.log(μ / μ.sum(axis=1, keepdims=True))).sum()
+    for _ in range(200):
+        μ1, μ2 = M.rng.uniform(0, 1, (2, M.S, M.A)) ** 3 + 1e-9
+        assert H((μ1 + μ2) / 2) >= (H(μ1) + H(μ2)) / 2 - 1e-12
+
+
 def test_entropy_regularized():
     """With τ times the occupancy-weighted entropy of π added to the objective, the Lagrangian
     conditions give τ log π(a|s) = q(s,a) - λ(s) and λ(s) = τ log Σ_a exp(q(s,a)/τ)."""
@@ -900,62 +911,6 @@ def test_entropy_regularized():
     assert np.isclose(J_τ(π), M.b @ λ)
     for _ in range(20):
         assert J_τ(M.policy()) <= J_τ(π) + 1e-12
-
-
-
-def test_entropy_term_is_concave():
-    """-τ Σ μ(s,a) log π(a|s), with π = μ/Σ_a μ, is concave in μ (it is a sum of perspectives of
-    the entropy).  Check midpoint concavity at random pairs."""
-    M = MDP()
-    τ = 0.3
-    H = lambda μ: -τ * (μ * np.log(μ / μ.sum(axis=1, keepdims=True))).sum()
-    for _ in range(200):
-        μ1, μ2 = M.rng.uniform(0, 1, (2, M.S, M.A)) ** 3 + 1e-9
-        assert H((μ1 + μ2) / 2) >= (H(μ1) + H(μ2)) / 2 - 1e-12
-
-
-def test_gradient_td_auxiliary_is_dual_variable():
-    """Gradient TD (Liu et al., 2015).  With features Φ and on-policy weights D = diag(δ_π), let
-    A = ΦᵀD(I - γP_π)Φ, b = ΦᵀD r_π, C = ΦᵀDΦ.  The saddle function L(θ, y) = (b - Aθ)ᵀy - ½ yᵀCy
-    has max_y L = ½ MSPBE(θ) = ½ ‖b - Aθ‖²_{C⁻¹}, attained at y*(θ) = C⁻¹(b - Aθ), and GTD2's
-    expected updates, θ += α Aᵀy and y += α (b - Aθ - Cy), are gradient descent in θ and ascent
-    in y on L.  So GTD2's auxiliary weight vector y is the dual variable, and the iteration
-    reaches the saddle point: the TD fixed point θ = A⁻¹b, with y = 0."""
-    M = MDP()
-    π = M.policy()
-    Φ = M.rng.normal(size=(M.S, 3))
-    D = np.diag(M.δ_π(π))
-    A = Φ.T @ D @ (np.eye(M.S) - M.γ * M.P_π(π)) @ Φ
-    b, C = Φ.T @ D @ M.r_π(π), Φ.T @ D @ Φ
-    L = lambda θ, y: (b - A @ θ) @ y - y @ C @ y / 2
-    mspbe = lambda θ: (b - A @ θ) @ np.linalg.solve(C, b - A @ θ)
-
-    θ = M.rng.normal(size=3)
-    y_star = np.linalg.solve(C, b - A @ θ)
-    assert np.allclose(fd_grad(lambda y: L(θ, y), y_star), 0, atol=1e-8)        # y* maximizes L
-    assert np.isclose(L(θ, y_star), mspbe(θ) / 2)
-    y = M.rng.normal(size=3)
-    assert np.allclose(fd_grad(lambda t: L(t, y), θ), -A.T @ y, atol=1e-8)       # GTD2's θ step
-    assert np.allclose(fd_grad(lambda u: L(θ, u), y), b - A @ θ - C @ y, atol=1e-8)  # its y step
-
-    α = 0.5 / np.linalg.norm(np.block([[np.zeros((3, 3)), A.T], [-A, -C]]), 2)
-    for _ in range(200_000):
-        θ, y = θ + α * A.T @ y, y + α * (b - A @ θ - C @ y)
-    assert np.allclose(θ, np.linalg.solve(A, b), atol=1e-6) and np.allclose(y, 0, atol=1e-6)
-
-
-if __name__ == '__main__':
-    import inspect
-    tests = [f for _, f in sorted(globals().items(), key=lambda kv: inspect.getsourcelines(kv[1])[1]
-                                  if inspect.isfunction(kv[1]) else 0)
-             if inspect.isfunction(f) and f.__name__.startswith('test_')]
-    for f in tests:
-        try:
-            f()
-            print(f'✓ {f.__name__}')
-        except pytest.skip.Exception as e:
-            print(f'- {f.__name__} (skipped: {e})')
-    print(f'{len(tests)} checks run')
 
 
 def constrained_lp(M, c, C, b=None):
@@ -1003,3 +958,47 @@ def test_constrained_policy_gradient():
     π, ν = M.policy(), 0.7
     f = lambda π_: M.J(π_) - ν * Mc.J(π_)
     assert np.allclose(fd_grad(f, π), M.δ_π(π)[:, None] * (M.q_π(π) - ν * Mc.q_π(π)), atol=1e-8)
+
+
+def test_gradient_td_auxiliary_is_dual_variable():
+    """Gradient TD (Liu et al., 2015).  With features Φ and on-policy weights D = diag(δ_π), let
+    A = ΦᵀD(I - γP_π)Φ, b = ΦᵀD r_π, C = ΦᵀDΦ.  The saddle function L(θ, y) = (b - Aθ)ᵀy - ½ yᵀCy
+    has max_y L = ½ MSPBE(θ) = ½ ‖b - Aθ‖²_{C⁻¹}, attained at y*(θ) = C⁻¹(b - Aθ), and GTD2's
+    expected updates, θ += α Aᵀy and y += α (b - Aθ - Cy), are gradient descent in θ and ascent
+    in y on L.  So GTD2's auxiliary weight vector y is the dual variable, and the iteration
+    reaches the saddle point: the TD fixed point θ = A⁻¹b, with y = 0."""
+    M = MDP()
+    π = M.policy()
+    Φ = M.rng.normal(size=(M.S, 3))
+    D = np.diag(M.δ_π(π))
+    A = Φ.T @ D @ (np.eye(M.S) - M.γ * M.P_π(π)) @ Φ
+    b, C = Φ.T @ D @ M.r_π(π), Φ.T @ D @ Φ
+    L = lambda θ, y: (b - A @ θ) @ y - y @ C @ y / 2
+    mspbe = lambda θ: (b - A @ θ) @ np.linalg.solve(C, b - A @ θ)
+
+    θ = M.rng.normal(size=3)
+    y_star = np.linalg.solve(C, b - A @ θ)
+    assert np.allclose(fd_grad(lambda y: L(θ, y), y_star), 0, atol=1e-8)        # y* maximizes L
+    assert np.isclose(L(θ, y_star), mspbe(θ) / 2)
+    y = M.rng.normal(size=3)
+    assert np.allclose(fd_grad(lambda t: L(t, y), θ), -A.T @ y, atol=1e-8)       # GTD2's θ step
+    assert np.allclose(fd_grad(lambda u: L(θ, u), y), b - A @ θ - C @ y, atol=1e-8)  # its y step
+
+    α = 0.5 / np.linalg.norm(np.block([[np.zeros((3, 3)), A.T], [-A, -C]]), 2)
+    for _ in range(200_000):
+        θ, y = θ + α * A.T @ y, y + α * (b - A @ θ - C @ y)
+    assert np.allclose(θ, np.linalg.solve(A, b), atol=1e-6) and np.allclose(y, 0, atol=1e-6)
+
+
+if __name__ == '__main__':
+    import inspect
+    tests = [f for _, f in sorted(globals().items(), key=lambda kv: inspect.getsourcelines(kv[1])[1]
+                                  if inspect.isfunction(kv[1]) else 0)
+             if inspect.isfunction(f) and f.__name__.startswith('test_')]
+    for f in tests:
+        try:
+            f()
+            print(f'✓ {f.__name__}')
+        except pytest.skip.Exception as e:
+            print(f'- {f.__name__} (skipped: {e})')
+    print(f'{len(tests)} checks run')

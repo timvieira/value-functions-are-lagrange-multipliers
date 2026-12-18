@@ -34,7 +34,7 @@ Items 1, 3 and 5 touch the article's claims, so each gets a draft for timv to ap
 Proposed additions. Formulas checked by hand only: each needs a ✓ test, and timv's yes to
 the exact equations, before it goes in.
 
-7. **The envelope theorem** (recommended, but as a framing, not a hammer). The
+7. **The envelope theorem** (DONE 2026-12-16: dJ*/db = v* test and the envelope footnote; the r and p rows went to the sequel.) The
    [envelope theorem](https://en.wikipedia.org/wiki/Envelope_theorem) says the derivative
    of an optimal value with respect to problem data is the partial derivative of the
    Lagrangian at the optimum. timv's notes read it as *partial optimization*: split the
@@ -202,5 +202,17 @@ Items marked (checked) were verified by hand.
 **Citations: fine.** All links resolve, and no misattributions. Notes: Manne (1960) is the
 average-cost LP (discounted: d'Epenoux, 1963); Altman's DOI resolves to the 2021 reprint;
 the NeurIPS year rule is "proceedings year" (2017 and 2021 are right for Barreto, Applegate).
+
+## Before the read-through (2026-12-18)
+
+- [ ] Phone pass: screenshots at phone width of wide equations, sidenotes and asides.
+- [ ] Code section pass: the `MDP` excerpt in Code matches test_value_functions.py.
+- [ ] "That's why the value function is a function of *every* state" (backward pass) overreaches:
+      the usual definition already covers every state.
+- [ ] Critic bias: "The total derivative already told us…", then a different proof. One line
+      (dδ_π/dπ in terms of M_π) would connect them.
+- [ ] "Where's the advantage?": one sentence on why the multipliers are unchanged.
+- [ ] "Forward pass" and "backward pass" are named before the autodiff connection.
+- [ ] Repetition pass: phrases and points echoed across sections.
 
 Then the publication checklist (issue #8): review the glossary first, then publish.
