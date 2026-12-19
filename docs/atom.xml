@@ -860,8 +860,11 @@ dual variable of a saddle-point problem
 (&lt;a href="https://auai.org/uai2015/proceedings/papers/38.pdf"&gt;Liu et al., 2015&lt;/a&gt;).&lt;a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_gradient_td_auxiliary_is_dual_variable" title="test_gradient_td_auxiliary_is_dual_variable" class="verified" target="_blank" data-snippets="test_value_functions.py::test_gradient_td_auxiliary_is_dual_variable"&gt;✓&lt;/a&gt; The analogy also runs in the other direction: approximating
 backprop's intermediate gradients with a learned function is what "synthetic
 gradients" do
-(&lt;a href="https://arxiv.org/abs/1608.05343"&gt;Jaderberg et al., 2017&lt;/a&gt;). I suspect that
-the two literatures have more to teach each other.&lt;/p&gt;
+(&lt;a href="https://arxiv.org/abs/1608.05343"&gt;Jaderberg et al., 2017&lt;/a&gt;), and the critic-bias
+Proposition carries over to them. In any program, using approximate multipliers in
+place of the backward pass biases the gradient by exactly the indirect effect, the
+residual of the backward-pass equation times how the intermediate variables depend
+on the parameters, the same way the TD error reaches the actor.&lt;a href="https://github.com/timvieira/value-functions-are-lagrange-multipliers/blob/main/test_value_functions.py#test_learned_adjoints_bias_the_gradient" title="test_learned_adjoints_bias_the_gradient" class="verified" target="_blank" data-snippets="test_value_functions.py::test_learned_adjoints_bias_the_gradient"&gt;✓&lt;/a&gt;&lt;/p&gt;
 &lt;h2 id="summary"&gt;Summary&lt;/h2&gt;
 &lt;p&gt;The value function does not have to be introduced as a definition.&lt;/p&gt;
 &lt;ul&gt;

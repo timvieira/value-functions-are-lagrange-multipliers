@@ -1005,6 +1005,29 @@ def test_gradient_td_auxiliary_is_dual_variable():
     assert np.allclose(θ, np.linalg.solve(A, b), atol=1e-6) and np.allclose(y, 0, atol=1e-6)
 
 
+def test_learned_adjoints_bias_the_gradient():
+    """The critic-bias Proposition for any program: synthetic gradients.  Program: h1 = tanh(W1 x),
+    h2 = tanh(W2 h1), J = w·h2, with Lagrangian L = w·h2 + λ1·(tanh(W1 x) - h1) + λ2·(tanh(W2 h1) - h2).
+    J = L for any multipliers, so dJ/dW1 = ∂L/∂W1 + (∂L/∂h1)(dh1/dW1).  With exact λ2 = w and a
+    learned λ1, the gradient error is the second term: the residual of the backward-pass equation
+    for h1 times dh1/dW1, i.e., (λ1_true - λ1) ⊙ (1 - h1²) xᵀ."""
+    rng = np.random.default_rng(0)
+    x, W1, W2, w = rng.normal(size=3), rng.normal(size=(4, 3)), rng.normal(size=(5, 4)), rng.normal(size=5)
+    J = lambda W1_: w @ np.tanh(W2 @ np.tanh(W1_ @ x))
+    h1 = np.tanh(W1 @ x); h2 = np.tanh(W2 @ h1)
+    L = lambda h1_, λ1, λ2: w @ h2 + λ1 @ (np.tanh(W1 @ x) - h1_) + λ2 @ (np.tanh(W2 @ h1_) - h2)
+    λ2 = w                                                   # exact adjoint of h2
+    λ1_true = W2.T @ ((1 - h2**2) * λ2)                      # exact adjoint of h1 (backprop)
+    λ1 = λ1_true + rng.normal(size=4)                        # a learned (synthetic) adjoint
+    used = np.outer(λ1 * (1 - h1**2), x)                     # ∂L/∂W1 with the learned adjoint
+    residual = fd_grad(lambda h: L(h, λ1, λ2), h1)           # ∂L/∂h1, the backward-pass residual
+    assert np.allclose(residual, λ1_true - λ1, atol=1e-8)
+    dh1 = np.einsum('i,j,ik->ijk', 1 - h1**2, x, np.eye(4))  # dh1[k]/dW1[i,j]
+    bias = np.einsum('k,ijk->ij', residual, dh1)
+    assert np.allclose(fd_grad(J, W1) - used, bias, atol=1e-8)
+    assert np.allclose(bias, np.outer((λ1_true - λ1) * (1 - h1**2), x), atol=1e-8)
+
+
 if __name__ == '__main__':
     import inspect
     tests = [f for _, f in sorted(globals().items(), key=lambda kv: inspect.getsourcelines(kv[1])[1]

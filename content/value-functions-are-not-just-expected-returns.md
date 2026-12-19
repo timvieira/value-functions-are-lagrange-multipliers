@@ -1087,8 +1087,11 @@ dual variable of a saddle-point problem
 ([Liu et al., 2015](https://auai.org/uai2015/proceedings/papers/38.pdf)).<a href="test_value_functions.py#test_gradient_td_auxiliary_is_dual_variable" title="test_gradient_td_auxiliary_is_dual_variable" class="verified" target="_blank">✓</a> The analogy also runs in the other direction: approximating
 backprop's intermediate gradients with a learned function is what "synthetic
 gradients" do
-([Jaderberg et al., 2017](https://arxiv.org/abs/1608.05343)). I suspect that
-the two literatures have more to teach each other.
+([Jaderberg et al., 2017](https://arxiv.org/abs/1608.05343)), and the critic-bias
+Proposition carries over to them. In any program, using approximate multipliers in
+place of the backward pass biases the gradient by exactly the indirect effect, the
+residual of the backward-pass equation times how the intermediate variables depend
+on the parameters, the same way the TD error reaches the actor.<a href="test_value_functions.py#test_learned_adjoints_bias_the_gradient" title="test_learned_adjoints_bias_the_gradient" class="verified" target="_blank">✓</a>
 
 
 ## Summary
