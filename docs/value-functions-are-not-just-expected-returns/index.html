@@ -1,25 +1,30 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html lang="en">
+
+
+
 <head>
   <meta charset="utf-8">
-  
-  <title>Value Functions Are Not Just Expected Returns &mdash; Graduate Descent</title>
-  
-
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap"
-        rel="stylesheet">
-
+  <title>Value Functions Are Not Just Expected Returns</title>
   <meta name="author" content="Tim Vieira">
-  <meta name="HandheldFriendly" content="True">
-  <meta name="MobileOptimized" content="320">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <link href="../favicon.png" rel="icon">
+  
+  
+  <link rel="icon" href="/critters/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/critters/icon.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/critters/touch-icon.png">
   <link rel="alternate" type="application/atom+xml" title="Graduate Descent Atom Feed" href="../atom.xml">
-  <link rel="stylesheet" href="../pygments.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  
+  <style>
+    @layer blog, post;
+    @import url(/blog/css/blog.css) layer(blog);
+    @import url(../pygments.css) layer(blog);
+  </style>
+  <link rel="stylesheet" href="/critters/frame.css">
+  <link rel="stylesheet" href="/critters/article.css">
 
-  <link rel="stylesheet" href="/blog/css/blog.css">
-
+  
   <!-- MathJax 3 -->
   <script>
     // A display equation wider than its column (e.g., on a phone) is shrunk to fit,
@@ -66,39 +71,34 @@
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  
+  
 </head>
 
 <body>
-  <header role="banner"><hgroup>
-    <h1><a href="https://timvieira.github.io/blog/">Graduate Descent</a></h1>
-    <nav role="navigation">
-      <a href="https://timvieira.github.io/">About</a>
-      <a href="https://timvieira.github.io/blog/">Archive</a>
-    </nav>
-  </hgroup></header>
-  <div id="main">
-    <div id="content">
+<div id="inside">
+<nav id="doors" aria-label="Sections"><canvas id="guide" data-act="guide" data-size="fit" aria-hidden="true"></canvas><div class="wrap"><a id="home" href="https://timvieira.github.io/" aria-label="Tim Vieira, home"><canvas data-act="badge" data-size="452x262" style="aspect-ratio:452/262"></canvas></a><a href="https://timvieira.github.io/#papers">Papers</a><a href="https://timvieira.github.io/blog/" aria-current="true">Blog</a><a href="https://timvieira.github.io/#about">About</a><a href="https://timvieira.github.io/#fun">Fun</a></div></nav>
 
 
-
-<div>
-  <article class="hentry" role="article">
-    <header>
-      <h1 class="entry-title" style="view-transition-name: title-value-functions-are-not-just-expected-returns">Value Functions Are Not Just Expected Returns</h1>
-      <p class="meta">
-        <time datetime="2026-12-18T00:00:00" pubdate>Dec 18, 2026</time>
-        <span class="byline author vcard">
-          by <span class="fn">Tim Vieira</span>
-        </span>
-        
-        <br>
-        <span class="tags">
-          <a class="tag" href="../index.html#tag=RL">RL</a> <a class="tag" href="../index.html#tag=Lagrange-multipliers">Lagrange-multipliers</a> <a class="tag" href="../index.html#tag=optimization">optimization</a> <a class="tag" href="../index.html#tag=linear-programming">linear-programming</a> <a class="tag" href="../index.html#tag=implicit-function-theorem">implicit-function-theorem</a> <a class="tag" href="../index.html#tag=gradient">gradient</a>
-        </span>
-        
-      </p>
+<main class="wrap">
+  <article class="post">
+    <header class="top">
+      <canvas data-post="Value Functions Are Not Just Expected Returns" aria-hidden="true"></canvas>
+      <div class="say">
+        <h1>Value Functions Are Not Just Expected Returns</h1>
+        <p>
+          <time datetime="2026-12-18T00:00:00">December 18, 2026</time>
+          <a href="https://timvieira.github.io/blog/#tag=rl">RL</a>
+          <a href="https://timvieira.github.io/blog/#tag=lagrange-multipliers">Lagrange-multipliers</a>
+          <a href="https://timvieira.github.io/blog/#tag=optimization">optimization</a>
+          <a href="https://timvieira.github.io/blog/#tag=linear-programming">linear-programming</a>
+          <a href="https://timvieira.github.io/blog/#tag=implicit-function-theorem">implicit-function-theorem</a>
+          <a href="https://timvieira.github.io/blog/#tag=gradient">gradient</a>
+          
+        </p>
+      </div>
     </header>
-    <div class="entry-content" style="view-transition-name: article-body">
+    <div class="entry-content">
       <p>The value function is usually introduced as an expected return: $\class{sym-41}{\val_\pol}(s)$ is
 the expected discounted reward of following the policy $\class{sym-0}{\pol}$ from state $s$.
 That's a perfectly good definition, but there is another one that explains
@@ -1153,39 +1153,15 @@ passes, matches a finite-difference derivative of the return.</p>
     </div>
     
   </article>
+</main>
 
-  <!--
-  <section>
-    <h1 class="comments">Comments</h1>
-    <div id="disqus_thread" aria-live="polite">
-      <noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-    </div>
-  </section>
-  -->
+
+
+<footer><button type="button" class="poke parade" style="margin:0" aria-label="Make the crowd jump"><canvas data-act="parade" data-size="autox120"></canvas></button></footer>
 </div>
+<noscript><style>canvas,.sift,.chips,footer{display:none!important}h2 span{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;font:900 34px/1.1 Jost,Futura,sans-serif}</style></noscript>
+<script src="/critters/critters.js"></script>
 
-
-
-      
-    </div>
-  </div>
-  <footer role="contentinfo"></footer>
-  <!--
-  
-  <script type="text/javascript">
-    var disqus_shortname = 'graduatedescent';
-    var disqus_identifier = 'https://timvieira.github.io/blog/value-functions-are-not-just-expected-returns/';
-    var disqus_url = 'https://timvieira.github.io/blog/value-functions-are-not-just-expected-returns/';
-    var disqus_title = 'Value Functions Are Not Just Expected Returns';
-    (function() {
-      var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-      dsq.src = "//" + disqus_shortname + '.disqus.com/embed.js';
-      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-  </script>
-  
-  -->
-  
 
 <script type="application/json" id="symbol-defs">{"sym-0": {"tex": "\\pol", "html": "<p>The policy: $\\pol(a \\mid s)$ is the probability of taking action $a$ in state $s$.<\/p>"}, "sym-1": {"tex": "\\pol^*", "html": "<p>An optimal policy, which maximizes $\\ret_\\pol$. It is greedy with respect to $\\qval^*$.<\/p>"}, "sym-2": {"tex": "\\pol_\\param", "html": "<p>A parametric policy with parameters $\\param$, e.g., log-linear: $\\pol_\\param(a \\mid s) \\propto \\exp\\big(\\bparam^\\top \\bfeat(s,a)\\big)$.<\/p>"}, "sym-3": {"tex": "\\param", "html": "<p>The parameters of the policy $\\pol_\\param$.<\/p>"}, "sym-4": {"tex": "\\bparam", "html": "<p>The parameters of the policy $\\pol_\\param$.<\/p>"}, "sym-5": {"tex": "\\bfeat", "html": "<p>The features of a state–action pair, $\\bfeat(s,a)$, used by a log-linear policy.<\/p>"}, "sym-6": {"tex": "\\disc", "html": "<p>The discount factor, $0 \\le \\disc < 1$.<\/p>"}, "sym-7": {"tex": "\\trans", "html": "<p>The transition probabilities: $\\trans(s' \\mid s,a)$ is the probability of moving to $s'$ after taking action $a$ in state $s$.<\/p>"}, "sym-8": {"tex": "\\init", "html": "<p>The initial-state distribution.<\/p>"}, "sym-9": {"tex": "\\binit", "html": "<p>The initial-state distribution, as a vector.<\/p>"}, "sym-10": {"tex": "\\rew", "html": "<p>The reward: $\\rew(s,a)$ is the reward for taking action $a$ in state $s$.<\/p>"}, "sym-11": {"tex": "\\brestart", "html": "<p>The restart mass, $\\brestart \\defeq (1-\\disc)\\, \\binit$: the right-hand side of the balance equations.<\/p>"}, "sym-12": {"tex": "\\restart", "html": "<p>The restart mass, $\\restart(s) \\defeq (1-\\disc)\\, \\init(s)$: the right-hand side of the balance equations.<\/p>"}, "sym-13": {"tex": "\\brew_\\pol", "html": "<p>The policy's expected reward in each state, $\\rew_\\pol(s) \\defeq \\sum_a \\pol(a \\mid s)\\, \\rew(s,a)$.<\/p>"}, "sym-14": {"tex": "\\rew_\\pol", "html": "<p>The policy's expected reward in state $s$, $\\rew_\\pol(s) \\defeq \\sum_a \\pol(a \\mid s)\\, \\rew(s,a)$.<\/p>"}, "sym-15": {"tex": "\\brew_{\\pol^*}", "html": "<p>The optimal policy's expected reward in each state: $\\brew_\\pol$ with $\\pol = \\pol^*$.<\/p>"}, "sym-16": {"tex": "\\bTrans_\\pol", "html": "<p>The policy's state-to-state transition matrix, $\\Trans_\\pol(s,s') \\defeq \\sum_a \\pol(a \\mid s)\\, \\trans(s' \\mid s,a)$.<\/p>"}, "sym-17": {"tex": "\\bTrans_{\\pol^*}", "html": "<p>The optimal policy's state-to-state transition matrix: $\\bTrans_\\pol$ with $\\pol = \\pol^*$.<\/p>"}, "sym-18": {"tex": "\\Trans_\\pol", "html": "<p>The policy's state-to-state transition matrix, $\\Trans_\\pol(s,s') \\defeq \\sum_a \\pol(a \\mid s)\\, \\trans(s' \\mid s,a)$.<\/p>"}, "sym-19": {"tex": "\\ret_\\pol", "html": "<p>The return of $\\pol$: the normalized expected discounted reward, $\\ret_\\pol \\defeq (1-\\disc)\\, \\E\\left[ \\sum_{t=0}^\\infty \\disc^t \\, \\rew(s_t, a_t) \\right] = \\bocc_\\pol^\\top \\brew_\\pol$.<\/p>"}, "sym-20": {"tex": "\\ret_{\\pol_\\param}", "html": "<p>The return of the parametric policy $\\pol_\\param$, a function of $\\param$.<\/p>"}, "sym-21": {"tex": "\\ret_{\\pol^*}", "html": "<p>The return of an optimal policy, $\\ret^*$.<\/p>"}, "sym-22": {"tex": "\\ret^*", "html": "<p>The optimal return, $\\ret^* = \\max_\\pol \\ret_\\pol = \\brestart^\\top \\bval^*$.<\/p>"}, "sym-23": {"tex": "\\ret", "html": "<p>The objective of the constrained problem, $\\ret(\\pol, \\bocc) \\defeq \\bocc^\\top \\brew_\\pol$, a function of the policy and a free vector $\\bocc$.<\/p>"}, "sym-24": {"tex": "\\bocc_\\pol", "html": "<p>The occupancy measure of $\\pol$: the solution of the balance equations, $\\bocc_\\pol^\\top = \\brestart^\\top + \\disc\\, \\bocc_\\pol^\\top \\bTrans_\\pol$.<\/p>"}, "sym-25": {"tex": "\\occ_\\pol", "html": "<p>The occupancy measure of $\\pol$: the solution of the balance equations, $\\occ_\\pol(s') = \\restart(s') + \\disc \\sum_s \\occ_\\pol(s)\\, \\Trans_\\pol(s,s')$.<\/p>"}, "sym-26": {"tex": "\\bocc_{\\pol^*}", "html": "<p>The occupancy measure of an optimal policy $\\pol^*$.<\/p>"}, "sym-27": {"tex": "\\occ_{\\pol^*}", "html": "<p>The occupancy measure of an optimal policy $\\pol^*$.<\/p>"}, "sym-28": {"tex": "\\pol_1", "html": "<p>One of two policies whose occupancy measures are averaged.<\/p>"}, "sym-29": {"tex": "\\pol_2", "html": "<p>One of two policies whose occupancy measures are averaged.<\/p>"}, "sym-30": {"tex": "\\occ_{\\pol_1}", "html": "<p>The occupancy measure of $\\pol_1$.<\/p>"}, "sym-31": {"tex": "\\occ_{\\pol_2}", "html": "<p>The occupancy measure of $\\pol_2$.<\/p>"}, "sym-32": {"tex": "\\bocc", "html": "<p>A free vector of state masses, which the balance equations pin to $\\bocc_\\pol$.<\/p>"}, "sym-33": {"tex": "\\occ", "html": "<p>A free vector of state masses, which the balance equations pin to $\\bocc_\\pol$.<\/p>"}, "sym-34": {"tex": "\\Lag", "html": "<p>The Lagrangian of the program for the return, $\\Lag(\\pol, \\bocc, \\bmult) \\defeq \\bocc^\\top \\brew_\\pol + \\left( \\brestart^\\top + \\disc\\, \\bocc^\\top \\bTrans_\\pol - \\bocc^\\top \\right) \\bmult$; In the linear program, $\\Lag(\\freq, \\bmult, \\slack)$ is that program's own Lagrangian, a different function with the same balance multipliers $\\bmult$.<\/p>"}, "sym-35": {"tex": "\\bmult", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\bval_\\pol$. At the optimum of the linear program, they are $\\bval^*$.<\/p>"}, "sym-36": {"tex": "\\mult", "html": "<p>The multipliers, one per balance equation. The backward pass sets them to $\\bval_\\pol$. At the optimum of the linear program, they are $\\bval^*$.<\/p>"}, "sym-37": {"tex": "\\bmult_\\pol", "html": "<p>The solution of the backward pass for $\\pol$, which is $\\bval_\\pol$.<\/p>"}, "sym-38": {"tex": "\\bmult^*", "html": "<p>The solution of the dual linear program, which is $\\bval^*$.<\/p>"}, "sym-39": {"tex": "\\bmult_0", "html": "<p>The critic's initial estimate of the multipliers.<\/p>"}, "sym-40": {"tex": "\\bval_\\pol", "html": "<p>The value function of $\\pol$: the solution of the backward pass, $\\bval_\\pol = \\brew_\\pol + \\disc \\bTrans_\\pol \\bval_\\pol$.<\/p>"}, "sym-41": {"tex": "\\val_\\pol", "html": "<p>The value function of $\\pol$: $\\val_\\pol(s)$ is the expected discounted reward of following $\\pol$ from state $s$.<\/p>"}, "sym-42": {"tex": "\\bval_{\\pol^*}", "html": "<p>The value function of an optimal policy, which is $\\bval^*$.<\/p>"}, "sym-43": {"tex": "\\bval^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $\\val^*(s) = \\max_a \\qval^*(s,a)$.<\/p>"}, "sym-44": {"tex": "\\val^*", "html": "<p>The optimal value function: the solution of the Bellman optimality equation, $\\val^*(s) = \\max_a \\qval^*(s,a)$.<\/p>"}, "sym-45": {"tex": "\\bval", "html": "<p>A saddle-point method's current estimate of $\\bval^*$: its iterate for $\\bmult$.<\/p>"}, "sym-46": {"tex": "\\qval_\\pol", "html": "<p>The action value of $\\pol$, $\\qval_\\pol(s,a) \\defeq \\rew(s,a) + \\disc \\sum_{s'} \\trans(s' \\mid s,a)\\, \\val_\\pol(s')$.<\/p>"}, "sym-47": {"tex": "\\qval^*", "html": "<p>The optimal action value: the action value $\\qval_\\pol$ of an optimal policy.<\/p>"}, "sym-48": {"tex": "\\qval_{\\bmult}", "html": "<p>The one-step lookahead, $\\qval_{\\bmult}(s,a) \\defeq \\rew(s,a) + \\disc \\sum_{s'} \\trans(s' \\mid s,a)\\, \\mult(s')$.<\/p>"}, "sym-49": {"tex": "\\qval_{\\bval_\\pol}", "html": "<p>The one-step lookahead with $\\bmult = \\bval_\\pol$, which is the action value $\\qval_\\pol$.<\/p>"}, "sym-50": {"tex": "\\hat{\\qval}", "html": "<p>The critic's estimate of the action value, as used by the actor.<\/p>"}, "sym-51": {"tex": "\\bsr_\\pol", "html": "<p>The successor representation, $\\bsr_\\pol \\defeq (\\bI - \\disc \\bTrans_\\pol)^{-1}$.<\/p>"}, "sym-52": {"tex": "\\sr_\\pol", "html": "<p>The successor representation, $\\bsr_\\pol \\defeq (\\bI - \\disc \\bTrans_\\pol)^{-1}$: $\\sr_\\pol(s, s')$ is the expected discounted number of visits to $s'$ starting from $s$.<\/p>"}, "sym-53": {"tex": "\\bFeat", "html": "<p>A matrix of state features, one row per state.<\/p>"}, "sym-54": {"tex": "\\bsucfeat_\\pol", "html": "<p>The successor features, $\\bsucfeat_\\pol = \\bsr_\\pol \\bFeat$.<\/p>"}, "sym-55": {"tex": "\\bweight", "html": "<p>A vector of weights on features.<\/p>"}, "sym-56": {"tex": "\\freq", "html": "<p>The state–action frequencies, $\\freq(s,a) \\defeq \\occ(s)\\, \\pol(a \\mid s)$: the variables of the linear program.<\/p>"}, "sym-57": {"tex": "\\freq^*", "html": "<p>The optimal state–action frequencies, $\\freq^*(s,a) = \\occ_{\\pol^*}(s)\\, \\pol^*(a \\mid s)$.<\/p>"}, "sym-58": {"tex": "\\slack", "html": "<p>The multipliers on the nonnegativity constraints $\\freq(s,a) \\ge 0$; the slack $\\slack(s,a) = \\mult(s) - \\qval_{\\bmult}(s,a)$.<\/p>"}, "sym-59": {"tex": "\\slack^*", "html": "<p>The optimal slack, the negated optimal advantage: $\\slack^*(s,a) = \\val^*(s) - \\qval^*(s,a)$.<\/p>"}, "sym-60": {"tex": "\\Bellman", "html": "<p>The Bellman optimality operator: the right side of the Bellman optimality equation, with $\\bmult$ in place of $\\bval^*$.<\/p>"}, "sym-61": {"tex": "\\btd", "html": "<p>The critic's expected temporal-difference error, $\\btd = \\brew_\\pol + \\disc \\bTrans_\\pol \\bmult - \\bmult$.<\/p>"}, "sym-62": {"tex": "\\bFisher_\\param", "html": "<p>The Fisher information matrix of the policy, weighted by $\\freq$.<\/p>"}, "sym-63": {"tex": "\\temp", "html": "<p>The temperature: the weight on the entropy regularizer.<\/p>"}, "sym-64": {"tex": "\\gain", "html": "<p>The multiplier on the normalization constraint $\\sum_{s,a} \\freq(s,a) = 1$ in the average-reward problem.<\/p>"}, "sym-65": {"tex": "\\gain^*", "html": "<p>The optimal average reward: the optimal multiplier on the normalization constraint.<\/p>"}, "sym-66": {"tex": "\\bias^*", "html": "<p>The optimal balance multipliers for the average-reward problem, which satisfy the average-reward Bellman equation.<\/p>"}}</script>
 <script defer src="/blog/js/symbols.js"></script>
@@ -1202,5 +1178,6 @@ document.querySelectorAll('.sidenote-number').forEach(function(el) {
   });
 });
 </script>
+
 </body>
 </html>
